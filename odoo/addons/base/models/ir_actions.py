@@ -834,10 +834,9 @@ class IrActionsServer(models.Model):
 
     @api.depends('state')
     def _compute_available_model_ids(self):
-        allowed_models = self.env['ir.model'].search(
-            [('model', 'in', list(self.env['ir.model.access']._get_allowed_models()))]
-        )
-        self.available_model_ids = allowed_models.ids
+        model_names = sorted(self.env['ir.access']._get_allowed_models())
+        models = self.env['ir.model'].sudo().search([('model', 'in', model_names)])
+        self.available_model_ids = models
 
     @api.depends('model_id', 'update_path', 'state')
     def _compute_crud_relations(self):

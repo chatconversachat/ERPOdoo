@@ -206,6 +206,39 @@ class IrAccess(models.Model):
 
         return Domain.OR(permissions) & Domain.AND(restrictions)
 
+    @ormcache('self.env.uid', 'model_name', 'operation', 'include_inherits', 'tuple(self._get_access_context())')
+    def _get_restriction_domain_for(self, model_name: str, operation: str, *, include_inherits=True) -> Domain:
+        """ Return the domain that combines the restrictions to perform
+        ``operation`` on the records of ``model_name``.
+        """
+        assert operation in OPERATIONS, "Invalid access operation"
+        shortop = 'd' if operation == 'unlink' else operation[0]  # one of 'rwcd'
+
+        # collect restrictions only
+        restrictions = []
+
+        # add access for parent models as restrictions
+        if include_inherits:
+            for parent_model_name, parent_field_name in self.env[model_name]._inherits.items():
+                domain = self._get_domain_for(parent_model_name, operation)
+                if domain.is_false():
+                    return Domain.FALSE
+                if not domain.is_true():
+                    restrictions.append(Domain(parent_field_name, 'any', domain))
+
+        # some domains have been pre-evaluated, evaluate only if needed
+        eval_context = None
+        for access in self._get_all_access().get(model_name, ()):
+            if shortop in access.operation and not access.group_id:
+                domain = access.domain
+                if not isinstance(domain, Domain):
+                    if eval_context is None:
+                        eval_context = self._eval_context()
+                    domain = Domain(safe_eval(domain, eval_context))
+                restrictions.append(domain)
+
+        return Domain.AND(restrictions)
+
     @ormcache(cache='stable')
     def _get_all_access(self) -> dict[str, tuple[AccessInfo, ...]]:
         """Return all the active access records as ``AccessInfo`` objects, grouped by model name."""
@@ -247,6 +280,20 @@ class IrAccess(models.Model):
             'time': time,
             'company_ids': self.env.companies.ids,
             'company_id': self.env.company.id,
+        }
+
+    def _get_allowed_models(self, operation='read') -> set[str]:
+        """ Return all the models for which the given operation is possible. """
+        assert operation in OPERATIONS, "Invalid access operation"
+        shortop = 'd' if operation == 'unlink' else operation[0]  # one of 'rwcd'
+        group_ids = set(self.env.user._get_group_ids())
+        return {
+            model_name
+            for model_name, accesses in self._get_all_access().items()
+            if any(
+                shortop in access.operation and access.group_id in group_ids
+                for access in accesses
+            )
         }
 
     def _make_model_access_error(self, model_name: str, operation: str) -> AccessError:
