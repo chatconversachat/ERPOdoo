@@ -148,11 +148,6 @@ class MigrationManager(object):
 
     def migrate_module(self, pkg, stage):
         assert stage in ('pre', 'post', 'end')
-        stageformat = {
-            'pre': '[>%s]',
-            'post': '[%s>]',
-            'end': '[$%s]',
-        }
         state = pkg.state if stage in ('pre', 'post') else getattr(pkg, 'load_state', None)
 
         if not (hasattr(pkg, 'update') or state == 'to upgrade') or state == 'to install':
@@ -219,7 +214,8 @@ class MigrationManager(object):
         for version in versions:
             if compare(version):
                 for pyfile in _get_migration_files(pkg, version, stage):
-                    exec_script(self.cr, installed_version, pyfile, pkg.name, stage, stageformat[stage] % version)
+                    exec_script(self.cr, installed_version, pyfile, pkg.name, stage, version)
+
 
 
 VALID_MIGRATE_PARAMS = list(itertools.product(
@@ -229,10 +225,16 @@ VALID_MIGRATE_PARAMS = list(itertools.product(
 
 def exec_script(cr, installed_version, pyfile, addon, stage, version=None):
     version = version or installed_version
+    fmt_version = {
+        'pre': '[>%s]',
+        'post': '[%s>]',
+        'end': '[$%s]',
+    }[stage] % version
     name, ext = os.path.splitext(os.path.basename(pyfile))
     if ext.lower() != '.py':
         return
     try:
+<<<<<<< ff8ec5af4a87d292b67fae5f435fecc34eb4581d
         mod = load_script(pyfile, name)
     except ImportError as e:
         raise ImportError('module %(addon)s: Unable to load %(stage)s-migration file %(file)s' % dict(locals(), file=pyfile)) from e
@@ -257,3 +259,32 @@ def exec_script(cr, installed_version, pyfile, addon, stage, version=None):
 
     _logger.info('module %(addon)s: Running migration %(version)s %(name)s' % dict(locals(), name=mod.__name__))  # noqa: G002
     mod.migrate(cr, installed_version)
+||||||| 08786e318e28384ff81b20cad4fe32c4755751df
+        mod = load_script(pyfile, name)
+        _logger.info('module %(addon)s: Running migration %(version)s %(name)s' % dict(locals(), name=mod.__name__))
+        migrate = mod.migrate
+    except ImportError:
+        _logger.exception('module %(addon)s: Unable to load %(stage)s-migration file %(file)s' % dict(locals(), file=pyfile))
+        raise
+    except AttributeError:
+        _logger.error('module %(addon)s: Each %(stage)s-migration file must have a "migrate(cr, installed_version)" function' % locals())
+    else:
+        migrate(cr, installed_version)
+    finally:
+        if mod:
+            del mod
+=======
+        mod = load_script(pyfile, f"odoo.upgrade.{addon}.{version}.{name}")
+        _logger.info('module %(addon)s: Running upgrade %(fmt_version)s %(name)s', locals())
+        migrate = mod.migrate
+    except ImportError:
+        _logger.exception('module %(addon)s: Unable to load %(stage)s-upgrade file %(pyfile)s', locals())
+        raise
+    except AttributeError:
+        _logger.error('module %(addon)s: Each %(stage)s-upgrade file must have a "migrate(cr, installed_version)" function', locals())
+    else:
+        migrate(cr, installed_version)
+    finally:
+        if mod:
+            del mod
+>>>>>>> 8910bcf5e3fdf3c3b583ab4531539d414179079f
