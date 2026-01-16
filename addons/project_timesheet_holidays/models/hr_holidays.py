@@ -23,10 +23,21 @@ class HrLeave(models.Model):
         """
         vals_list = []
         leave_ids = []
-        calendar_leaves_data = self.env['resource.calendar.leaves']._read_group([('holiday_id', 'in', self.ids)], ['holiday_id'], ['id:array_agg'])
+        leaves_with_active_employee = self.filtered(lambda l: l.employee_id.active)
+        calendar_leaves_data = self.env['resource.calendar.leaves']._read_group([('holiday_id', 'in', leaves_with_active_employee.ids)], ['holiday_id'], ['id:array_agg'])
         mapped_calendar_leaves = {leave: calendar_leave_ids[0] for leave, calendar_leave_ids in calendar_leaves_data}
+<<<<<<< e2ea9a5d186a4523f5134db75a7a10a07f3263c1
         for leave in self:
             project, task = leave.employee_id.company_id.internal_project_id, leave.employee_id.company_id.leave_timesheet_task_id
+||||||| 8452dc74847139c8a568378f2381ff3c874afd46
+        for leave in self:
+            if not leave.holiday_status_id.timesheet_generate:
+                continue
+=======
+        for leave in leaves_with_active_employee:
+            if not leave.holiday_status_id.timesheet_generate:
+                continue
+>>>>>>> 7acaf8807a55c92d976d6d89b2b4ff351c26e635
 
             if not project or not task or leave.holiday_status_id.time_type == 'other':
                 continue
