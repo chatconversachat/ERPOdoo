@@ -412,6 +412,7 @@ export class CalendarCommonRenderer extends Component {
         });
     }
     onEventResize(info) {
+        this.isDragging = true;
         this.fc.api.unselect();
         this.props.model.updateRecord(this.fcEventToRecord(info.event)).catch((e) => {
             info.revert();
