@@ -50,6 +50,8 @@ class TestUblImportBis3InvoiceBE(TestUblBis3Common, TestUblCiiBECommon):
 
     @freeze_time('2020-01-01')
     def test_import_lot_of_decimals_in_quantities(self):
+        # Clear the cursor cache to avoid missing error
+        self.env.cr.cache.pop('retrieved_tax_map', None)
         tax_21 = self.percent_tax(21.0)
 
         invoice = self._import_invoice_as_attachment_on(
