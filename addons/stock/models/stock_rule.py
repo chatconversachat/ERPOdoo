@@ -516,8 +516,7 @@ class StockRule(models.Model):
             valid_route_ids |= set(packaging_routes.ids)
         valid_route_ids |= set((product_id.route_ids | product_id.categ_id.total_route_ids).ids)
         if warehouse_ids:
-            filter_function = partial(self._filter_warehouse_routes, product_id, warehouse_ids)
-            valid_route_ids |= set(warehouse_ids.route_ids.filtered(filter_function).ids)
+            valid_route_ids |= warehouse_ids.route_ids.ids
         if valid_route_ids:
             domain &= Domain('route_id', 'in', list(valid_route_ids))
         res = self.env["stock.rule"]._read_group(
@@ -745,3 +744,4 @@ class StockRule(models.Model):
         if company_id:
             domain += [('company_id', '=', company_id)]
         return domain
+
