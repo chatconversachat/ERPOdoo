@@ -39,15 +39,13 @@
                             </t>
                             <t t-foreach="group.list.records" t-as="record" t-key="record.id">
                                 <KanbanRecord
-                                    archInfo="this.props.archInfo"
+                                    archInfo="this.props.archInfo.cardArchInfo"
                                     Compiler="this.props.Compiler"
                                     canResequence="!isGroupProcessing and !this.isProcessing(record.id) and this.canResequenceRecords"
                                     forceGlobalClick="this.props.forceGlobalClick"
-                                    group="group"
                                     groupByField="this.props.list.groupByField"
                                     getSelection.bind="this.getSelection"
                                     toggleSelection.bind="this.toggleSelection"
-                                    deleteRecord="this.props.deleteRecord"
                                     archiveRecord.bind="this.archiveRecord"
                                     openRecord="this.props.openRecord"
                                     readonly="this.props.readonly"
@@ -71,14 +69,13 @@
                 </t>
                 <t t-else="">
                     <KanbanRecord
-                        archInfo="this.props.archInfo"
+                        archInfo="this.props.archInfo.cardArchInfo"
                         Compiler="this.props.Compiler"
                         canResequence="!this.isProcessing(groupOrRecord.record.id) and this.canResequenceRecords"
                         forceGlobalClick="this.props.forceGlobalClick"
                         groupByField="this.props.list.groupByField"
                         getSelection.bind="this.getSelection"
                         toggleSelection.bind="this.toggleSelection"
-                        deleteRecord="this.props.deleteRecord"
                         archiveRecord="(record, active) => this.archiveRecord(record, active)"
                         openRecord="this.props.openRecord"
                         readonly="this.props.readonly"
@@ -117,12 +114,6 @@
 	    <t t-if="this.showNoContentHelper">
 			<ActionHelper noContentHelp="this.props.noContentHelp"/>
 	    </t>
-        </div>
-    </t>
-
-    <t t-name="web.KanbanDropdownMenuWrapper">
-        <div t-on-click="this.onClick" style="display:contents" t-custom-ref="rootRef">
-            <t t-slot="default"/>
         </div>
     </t>
 

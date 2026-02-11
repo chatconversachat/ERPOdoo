@@ -154,6 +154,7 @@ class IrUiView(models.Model):
                              ('calendar', 'Calendar'),
                              ('kanban', 'Kanban'),
                              ('search', 'Search'),
+                             ('card', "Card"),
                              ('qweb', 'QWeb')], string='View Type')
     arch = fields.Text(compute='_compute_arch', inverse='_inverse_arch', string='View Architecture',
                        help="""This field should be used when accessing view arch. It will use translation.
@@ -477,7 +478,7 @@ actual arch.
                     # Check if we know how to apply inheritances
                     sibling_primary_views._get_combined_archs()
 
-                if view.type == 'qweb':
+                if view.type == 'qweb': # qweb views not validated => no <qweb> root node
                     continue
             except (etree.ParseError, ValueError) as e:
                 err = ValidationError(_(
@@ -1466,6 +1467,13 @@ actual arch.
             'name_manager': name_manager,
         }
 
+        # Inline card into view
+        card_view_id = root.get('card')
+        # todo: remove attribute
+        if card_view_id:
+            [card_arch, _view] = model._get_view(view_id=int(card_view_id), view_type="card")
+            root.append(card_arch)
+
         is_compute_warning_info = options.get('is_compute_warning_info')
 
         self._postprocess_debug_to_cache(root)
@@ -2153,7 +2161,7 @@ actual arch.
                 self._log_view_warning(msg, node)
 
     def _is_qweb_based_view(self, view_type):
-        return view_type == 'kanban'
+        return view_type == 'kanban' or view_type == 'card'
 
     def _validate_attributes(self, node, name_manager, node_info):
         """ Generic validation of node attributes. """

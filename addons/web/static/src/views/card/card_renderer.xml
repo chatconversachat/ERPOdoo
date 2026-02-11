@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web.CardRenderer">
+        <article
+            role="link"
+            t-att-class="this.getRecordClasses()"
+            t-att-data-id="this.props.record.id"
+            t-att-tabindex="this.props.record.model.useSampleModel ? -1 : 0"
+            t-ref="root">
+                <t t-call="{{ this.templates[this.constructor.CARD_ATTRIBUTE] }}" t-call-context="this.renderingContext"/>
+                <t t-call="{{ this.constructor.menuTemplate }}"/>
+        </article>
+    </t>
+
+    <t t-name="web.CardDropdownMenuWrapper">
+        <div t-on-click="this.onClick" style="display:contents" t-custom-ref="rootRef">
+            <t t-slot="default"/>
+        </div>
+    </t>
+
+    <t t-name="web.CardCoverImageDialog">
+        <Dialog title.translate="Set a Cover Image" size="'md'">
+            <div t-if="this.attachments.length" class="o_card_cover_container grid gap-3 gap-lg-2">
+                <t t-foreach="this.attachments" t-as="attachment" t-key="attachment.id">
+                    <div class="o_card_cover_image position-relative overflow-hidden g-col-6 g-col-md-4 g-col-lg-3 border bg-white w-auto cursor-pointer rounded ratio ratio-1x1"
+                         t-att-class="{
+                            'o_selected border-2': this.state.selectedAttachmentId === attachment.id
+                         }"
+                    >
+                        <img t-attf-src="/web/image/{{attachment.id}}?unique=1"
+                            class="object-fit-cover h-100 w-100"
+                            alt="Attachment"
+                            t-on-click="() => this.selectAttachment(attachment, true)"
+                        />
+                    </div>
+                </t>
+            </div>
+            <t t-else="">There is no available image to be set as cover.</t>
+            <t t-set-slot="footer" t-slot-scope="dialog">
+                <FileInput
+                    autoOpen="!this.attachments.length"
+                    acceptedFileExtensions="'image/*'"
+                    onUpload.bind="this.onUpload"
+                    resModel="this.props.record.resModel"
+                    resId="this.props.record.resId">
+                        <button
+                            class="btn btn-primary"
+                            t-on-click="this.uploadImage"
+                        >
+                            <i class="fa fa-cloud-upload me-1" aria-hidden="true"/>
+                            Upload New
+                        </button>
+                </FileInput>
+                <button class="btn btn-secondary d-none d-md-inline-block" t-on-click="dialog.close">
+                    Discard
+                </button>
+
+                <t t-if="this.hasCoverImage">
+                    <button
+                        t-if="this.hasCoverImage"
+                        class="btn btn-danger ms-auto" t-on-click="this.removeCover"
+                    >
+                        Remove Cover
+                    </button>
+                </t>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="web.CardMenu">
+        <!-- TODO AAB: rename o_dropdown_kanban into o_card_menu -->
+        <div t-if="showMenu and !this.props.readonly" class="o_dropdown_kanban bg-transparent position-absolute end-0 top-0 w-auto">
+            <Dropdown menuClass="'o-dropdown--card-record-menu'" position="'bottom-end'">
+                <button class="btn o-no-caret rounded-0 px-1" title="Dropdown menu">
+                    <span class="oi oi-ellipsis-v"/>
+                </button>
+                <t t-set-slot="content">
+                    <CardDropdownMenuWrapper>
+                        <t t-call="{{ this.templates[this.constructor.MENU_ATTRIBUTE] }}" t-call-context="renderingContext"/>
+                    </CardDropdownMenuWrapper>
+                </t>
+            </Dropdown>
+        </div>
+    </t>
+
+</templates>

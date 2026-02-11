@@ -1,0 +1,19 @@
+.o_card {
+    --Kanban-background: #{$o-kanban-background};
+    --Kanban-gap: unset;
+    --Kanban-padding: 0;
+
+    --KanbanGroup-background: var(--Kanban-background);
+    --KanbanGroup-padding-h: #{$o-kanban-group-padding};
+    --KanbanGroup-padding-bottom: #{$o-kanban-group-padding};
+    --KanbanRecord-border-width: 0px;
+
+    --KanbanRecord-min-width: 240px;
+    --KanbanRecord-margin-v: #{$o-kanban-record-margin};
+    --KanbanRecord-margin-h: #{$o-kanban-record-margin};
+    --KanbanRecord-padding-v: #{$o-kanban-inside-vgutter};
+    --KanbanRecord-padding-h: #{$o-kanban-inside-hgutter};
+    --KanbanRecord-gap-v: #{$o-kanban-inner-hmargin};
+
+    --btn-active-border-color: transparent; // for menu dropdown toggler
+}

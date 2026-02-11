@@ -54,7 +54,6 @@ export class KanbanRenderer extends Component {
         "archInfo",
         "Compiler",
         "list",
-        "deleteRecord",
         "openRecord",
         "readonly?",
         "forceGlobalClick?",
