@@ -107,12 +107,54 @@ registerWebsitePreviewTour('edit_menus', {
         run: "click",
     },
     {
+<<<<<<< e2ea9a5d186a4523f5134db75a7a10a07f3263c1
         content: "It didn't save without URL input value. Fill url input.",
         trigger: ".modal:not(.o_inactive_modal) .modal-dialog .o_website_dialog input#url_input",
+||||||| 80908887b039c8a1d124fbb7d863550849453a38
+        trigger: ".modal:not(.o_inactive_modal) .modal-dialog .o_website_dialog input.is-invalid",
+    },
+    {
+        content: "It didn't save without a url. Fill url input.",
+        trigger: '.modal:not(.o_inactive_modal) .modal-dialog .o_website_dialog input:eq(1)',
+=======
+        trigger: ".modal:not(.o_inactive_modal) .modal-dialog .o_website_dialog input.is-invalid",
+    },
+    {
+        content: "It didn't save without a url. Fill url input. Enter a relative URL containing a space",
+        trigger: '.modal:not(.o_inactive_modal) .modal-dialog .o_website_dialog input:eq(1)',
+        run: "edit /url with space",
+    },
+    {
+        content: "Check that a warning is shown for relative URLs with spaces",
+        trigger: ".modal-dialog .o_website_dialog small.text-warning:not(.invisible)",
+    },
+    {
+        content: "Enter an absolute URL with spaces (should not show warning)",
+        trigger: ".modal-dialog .o_website_dialog input:eq(1)",
+        run: "edit http://example.com/url with space",
+    },
+    {
+        content: "Verify the warning is hidden for absolute URLs with spaces",
+        trigger: ".modal-dialog .o_website_dialog small.text-warning.invisible:not(:visible)",
+    },
+    {
+        content: "Clear the URL and enter a valid one without spaces",
+        trigger: ".modal-dialog .o_website_dialog input:eq(1)",
+>>>>>>> 775cb38fa6758d4addb8ae84a0b1897b9e7ea5a9
         run: "edit #",
     },
     {
+<<<<<<< e2ea9a5d186a4523f5134db75a7a10a07f3263c1
         content: "Confirm the new menu entry with # url",
+||||||| 80908887b039c8a1d124fbb7d863550849453a38
+        content: "Confirm the new menu entry",
+=======
+        content: "Verify the warning remains hidden when the URL has no spaces",
+        trigger: ".modal-dialog .o_website_dialog small.text-warning.invisible:not(:visible)",
+    },
+    {
+        content: "Confirm the new menu entry",
+>>>>>>> 775cb38fa6758d4addb8ae84a0b1897b9e7ea5a9
         trigger: ".modal:not(.o_inactive_modal) .modal-footer .btn-primary:contains(ok)",
         run: "click",
     },
