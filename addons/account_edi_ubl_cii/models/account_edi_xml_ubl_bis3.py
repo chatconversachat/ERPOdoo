@@ -2,22 +2,19 @@ from odoo import _, api, models
 from odoo.tools import formatLang, html2plaintext
 from odoo.tools.misc import str2bool, NON_BREAKING_SPACE
 from odoo.addons.account.tools import dict_to_xml
-from odoo.addons.account_edi_ubl_cii.models.account_edi_common import (
-    FloatFmt,
-    GST_COUNTRY_CODES,
-    EUROPEAN_ECONOMIC_AREA_COUNTRY_CODES,
-)
+from odoo.addons.account_edi_ubl_cii.models.account_edi_common import EUROPEAN_ECONOMIC_AREA_COUNTRY_CODES
 from odoo.addons.account_edi_ubl_cii.models.account_edi_xml_ubl_20 import UBL_NAMESPACES
 
 from stdnum.no import mva
 from stdnum.be import vat as be_vat
+import inspect
 
 CHORUS_PRO_PEPPOL_ID = "0009:11000201100044"
 
 
 class AccountEdiXmlUBLBIS3(models.AbstractModel):
     _name = "account.edi.xml.ubl_bis3"
-    _inherit = 'account.edi.xml.ubl_21'
+    _inherit = ['account.edi.xml.ubl_21', 'account.edi.ubl_pint']
     _description = "UBL BIS Billing 3.0.12"
 
     """
@@ -563,7 +560,132 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         vals['currency_dp'] = 2  # In BIS 3, always use 2 decimal places
 
     # -------------------------------------------------------------------------
-    # EXPORT: Templates for invoice header nodes
+    # EXPORT: PINT LAYER
+    # -------------------------------------------------------------------------
+
+    def _resolve_pint_layer(self, vals, *args, **kwargs):
+        method_name = inspect.stack()[1][3]
+        if (invoice := vals.get('invoice')) and invoice.move_type == 'out_invoice':
+            getattr(self.env['account.edi.ubl_pint_invoice'], method_name)(vals, *args, **kwargs)
+        elif (invoice := vals.get('invoice')) and invoice.move_type == 'out_refund':
+            getattr(self.env['account.edi.ubl_pint_credit_note'], method_name)(vals, *args, **kwargs)
+        else:
+            getattr(self.env['account.edi.ubl_pint'], method_name)(vals, *args, **kwargs)
+
+    def _ubl_add_id_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_issue_date_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_due_date_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_invoice_type_code_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_credit_note_type_code_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_notes_nodes(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_document_currency_code_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_tax_currency_code_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_buyer_reference_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_order_reference_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_billing_reference_nodes(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_invoice_delivery_nodes(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_get_payment_means_payee_financial_account_institution_branch_node_from_partner_bank(self, vals, partner_bank):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_payment_means_nodes(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_payment_terms_nodes(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_allowance_charge_nodes(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_legal_monetary_total_payable_rounding_amount_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_legal_monetary_total_prepaid_payable_amount_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_line_id_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_line_invoiced_quantity_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_line_credited_quantity_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_line_allowance_charge_nodes(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_line_extension_amount_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_line_period_nodes(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_line_pricing_reference_node(self, vals):
+        # EXTENDS account.edi.xml.ubl
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_line_tax_totals_nodes(self, vals):
+        # EXTENDS account.edi.xml.ubl
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_line_item_node(self, vals):
+        # EXTENDS account.edi.xml.ubl
+        self._resolve_pint_layer(vals)
+
+    def _ubl_add_line_price_node(self, vals):
+        # EXTENDS account.edi.xml.ubl
+        self._resolve_pint_layer(vals)
+
+    # -------------------------------------------------------------------------
+    # EXPORT: BIS3 LAYER
     # -------------------------------------------------------------------------
 
     def _can_export_selfbilling(self):
@@ -571,220 +693,47 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         return False
 
     def _ubl_add_customization_id_node(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_customization_id_node(vals)
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
         vals['document_node']['cbc:CustomizationID']['_text'] = 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0'
 
     def _ubl_add_profile_id_node(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_profile_id_node(vals)
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer(vals)
         vals['document_node']['cbc:ProfileID']['_text'] = 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0'
 
-    def _ubl_add_id_node(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_id_node(vals)
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
-        vals['document_node']['cbc:ID']['_text'] = invoice.name
-
-    def _ubl_add_issue_date_node(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_issue_date_node(vals)
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
-        vals['document_node']['cbc:IssueDate']['_text'] = invoice.invoice_date
-
-    def _ubl_add_due_date_node(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_due_date_node(vals)
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
-        vals['document_node']['cbc:DueDate']['_text'] = invoice.invoice_date_due
-
-    def _ubl_add_invoice_type_code_node(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_invoice_type_code_node(vals)
-        if vals['document_type'] != 'invoice':
-            return
-
-        vals['document_node']['cbc:InvoiceTypeCode']['_text'] = 380
-
-    def _ubl_add_credit_note_type_code_node(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_credit_note_type_code_node(vals)
-        if vals['document_type'] != 'credit_note':
-            return
-
-        vals['document_node']['cbc:CreditNoteTypeCode']['_text'] = 381
-
-    def _bis3_merge_notes_nodes(self, vals):
-        nodes = vals['document_node']['cbc:Note']
-        notes = []
-        for node in nodes:
-            notes.append(node['_text'])
-        if notes:
-            vals['document_node']['cbc:Note'] = [{'_text': ' '.join(notes)}]
-
-    def _ubl_add_notes_nodes(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_notes_nodes(vals)
-        invoice = vals.get('invoice')
-
-        if invoice:
-            terms_and_condition = html2plaintext(invoice.narration) if invoice.narration else None
-            if terms_and_condition:
-                vals['document_node']['cbc:Note'].append({'_text': terms_and_condition})
-
-        # WithholdingTaxTotal is not allowed.
-        # Instead, withholding tax amounts are reported as a PrepaidAmount.
-        AccountTax = self.env['account.tax']
-        base_lines = vals['base_lines']
-        currency = vals['currency']
-
-        def grouping_function(base_line, tax_data):
-            if not tax_data:
-                return
-            tax_grouping_key = self._ubl_default_tax_category_grouping_key(base_line, tax_data, vals, currency)
-            if not tax_grouping_key:
-                return
-            return tax_grouping_key['is_withholding']
-
-        base_lines_aggregated_values = AccountTax._aggregate_base_lines_tax_details(base_lines, grouping_function)
-        values_per_grouping_key = AccountTax._aggregate_base_lines_aggregated_values(base_lines_aggregated_values)
-        ubl_values = vals['_ubl_values']
-        ubl_values['tax_withholding_amount'] = 0.0
-        for grouping_key, values in values_per_grouping_key.items():
-            if not grouping_key:
-                continue
-
-            tax_amount = values['tax_amount_currency']
-            ubl_values['tax_withholding_amount'] -= tax_amount
-
-        if currency.is_zero(ubl_values['tax_withholding_amount']):
-            return
-
-        nodes = vals['document_node']['cbc:Note']
-        nodes.insert(0, {'_text': _(
-            "The prepaid amount of %s corresponds to the withholding tax applied.",
-            formatLang(self.env, ubl_values['tax_withholding_amount'], currency_obj=vals['currency']).replace(NON_BREAKING_SPACE, ''),
-        )})
-
-        # BIS3 allows only one Note.
-        self._bis3_merge_notes_nodes(vals)
-
-    def _ubl_add_document_currency_code_node(self, vals):
+    def _add_invoice_accounting_supplier_party_nodes(self, document_node, vals):
         # OVERRIDE
-        self._ubl_add_document_currency_code_node_foreign_currency(vals)
+        sub_vals = {
+            **vals,
+            'document_node': document_node,
+        }
+        self._ubl_add_accounting_supplier_party_node(sub_vals)
 
-    def _ubl_add_tax_currency_code_node(self, vals):
+    def _add_invoice_accounting_customer_party_nodes(self, document_node, vals):
         # OVERRIDE
-        self._ubl_add_tax_currency_code_node_company_currency_if_foreign_currency(vals)
+        sub_vals = {
+            **vals,
+            'document_node': document_node,
+        }
+        self._ubl_add_accounting_customer_party_node(sub_vals)
 
-    def _ubl_add_buyer_reference_node(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_buyer_reference_node(vals)
+    def _add_invoice_delivery_nodes(self, document_node, vals):
+        # OVERRIDE
+        sub_vals = {
+            **vals,
+            'document_node': document_node,
+        }
+        self._ubl_add_invoice_delivery_nodes(sub_vals)
 
-        # For B2G transactions in Germany: set the buyer_reference to the Leitweg-ID (code 0204)
-        customer = vals['customer']
-        if customer.peppol_eas == "0204":
-            vals['document_node']['cbc:BuyerReference']['_text'] = customer.peppol_endpoint
-        elif customer_ref := customer.commercial_partner_id.ref:
-            vals['document_node']['cbc:BuyerReference']['_text'] = customer_ref
-
-    def _ubl_add_order_reference_node(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_order_reference_node(vals)
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
-        order_ref_node = vals['document_node']['cac:OrderReference']
-        order_ref_node['cbc:ID']['_text'] = invoice.ref or invoice.name
-
-        if self.module_installed('sale'):
-            so_names = set(invoice.invoice_line_ids.sale_line_ids.order_id.mapped('name'))
-            if so_names:
-                order_ref_node['cbc:SalesOrderID']['_text'] = ",".join(so_names)
-
-    def _ubl_add_billing_reference_nodes(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_billing_reference_nodes(vals)
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
-        nodes = vals['document_node']['cac:BillingReference']
-        # [NL-R-001] For suppliers in the Netherlands, if the document is a creditnote, the document MUST
-        # contain an invoice reference (cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID)
-        if (
-            vals['supplier'].country_code == 'NL'
-            and vals['document_type'] == 'credit_note'
-            and invoice.ref
-        ):
-            nodes.append({
-                'cac:InvoiceDocumentReference': {
-                    'cbc:ID': {'_text': invoice.ref},
-                }
-            })
-
-    def _ubl_add_legal_monetary_total_payable_rounding_amount_node(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_legal_monetary_total_payable_rounding_amount_node(vals)
-        tax_withholding_amount = vals['_ubl_values'].get('tax_withholding_amount')
-        node = vals['legal_monetary_total_node']
-        payable_rounding_amount = node['cbc:PayableRoundingAmount']['_text']
-        if tax_withholding_amount and payable_rounding_amount is not None:
-            currency = vals['currency_id']
-            payable_rounding_amount += tax_withholding_amount
-            if currency.is_zero(payable_rounding_amount):
-                node['cbc:PayableRoundingAmount'] = {
-                    '_text': None,
-                    'currencyID': None,
-                }
-            else:
-                node['cbc:PayableRoundingAmount'] = {
-                    '_text': FloatFmt(payable_rounding_amount, min_dp=currency.decimal_places),
-                    'currencyID': currency.name,
-                }
-
-    def _ubl_add_legal_monetary_total_prepaid_payable_amount_node(self, vals, in_foreign_currency=True):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_legal_monetary_total_prepaid_payable_amount_node(vals, in_foreign_currency=in_foreign_currency)
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
-        currency = vals['currency_id'] if in_foreign_currency else vals['company_currency']
-        node = vals['legal_monetary_total_node']
-
-        if in_foreign_currency:
-            amount_total = invoice.amount_total
-            amount_residual = invoice.amount_residual
-        else:
-            amount_total = invoice.amount_total_signed * -invoice.direction_sign
-            amount_residual = invoice.amount_residual_signed * -invoice.direction_sign
-
-        node['cbc:PayableAmount']['_text'] = FloatFmt(
-            amount_residual,
-            min_dp=currency.decimal_places,
-        )
-        node['cbc:PrepaidAmount']['_text'] = FloatFmt(
-            amount_total
-            - amount_residual
-            # WithholdingTaxTotal is not allowed.
-            # Instead, withholding tax amounts are reported as a PrepaidAmount.
-            # Suppose an invoice of 1000 with a tax 21% +100 -100.
-            # The super will compute a PrepaidAmount or 0.0 and a PayableAmount or 1000.
-            # This extension is there to increase PrepaidAmount to 210 and PayableAmount to 1210.
-            + vals['_ubl_values']['tax_withholding_amount'],
-            min_dp=currency.decimal_places,
-        )
+    def _add_invoice_allowance_charge_nodes(self, document_node, vals):
+        # OVERRIDE
+        sub_vals = {
+            **vals,
+            'document_node': document_node,
+            'currency': vals['currency_id'],
+        }
+        self._ubl_add_allowance_charge_nodes(sub_vals)
 
     def _add_invoice_monetary_total_nodes(self, document_node, vals):
         # OVERRIDE
@@ -799,59 +748,8 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         }
         self._ubl_add_legal_monetary_total_node(sub_vals)
 
-    def _ubl_get_payment_means_payee_financial_account_institution_branch_node_from_partner_bank(self, vals, partner_bank):
-        # EXTENDS
-        node = super()._ubl_get_payment_means_payee_financial_account_institution_branch_node_from_partner_bank(vals, partner_bank)
-        if node:
-            node['cbc:ID']['schemeID'] = None
-            node['cac:FinancialInstitution'] = None
-        return node
-
-    def _ubl_add_payment_means_nodes(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_payment_means_nodes(vals)
-        nodes = vals['document_node']['cac:PaymentMeans']
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
-        if invoice.move_type == 'out_invoice':
-            if invoice.partner_bank_id:
-                payment_means_code, payment_means_name = 30, 'credit transfer'
-            else:
-                payment_means_code, payment_means_name = 'ZZZ', 'mutually defined'
-        else:
-            payment_means_code, payment_means_name = 57, 'standing agreement'
-
-        # TODO: This override is probably no longer necessary
-        # in Denmark payment code 30 is not allowed. we hardcode it to 1 ("unknown") for now
-        # as we cannot deduce this information from the invoice
-        customer = vals['customer'].commercial_partner_id
-        if customer.country_code == 'DK':
-            payment_means_code, payment_means_name = 1, 'unknown'
-
-        partner_bank = invoice.partner_bank_id
-        payment_means_node = {
-            'cbc:PaymentMeansCode': {
-                '_text': payment_means_code,
-                'name': payment_means_name,
-            },
-            'cbc:PaymentID': {'_text': invoice.payment_reference or invoice.name},
-        }
-
-        if partner_bank:
-            payment_means_node['cac:PayeeFinancialAccount'] = self._ubl_get_payment_means_payee_financial_account_node_from_partner_bank(vals, partner_bank)
-        else:
-            payment_means_node['cac:PayeeFinancialAccount'] = None
-
-        nodes.append(payment_means_node)
-
     def _add_invoice_payment_means_nodes(self, document_node, vals):
         # OVERRIDE
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
         sub_vals = {
             **vals,
             'document_node': document_node,
@@ -868,12 +766,128 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         }
         self._ubl_add_payment_terms_nodes(sub_vals)
 
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
+    def _add_invoice_tax_total_nodes(self, document_node, vals):
+        # OVERRIDE
+        sub_vals = {
+            **vals,
+            'document_node': document_node,
+            'currency': vals['currency_id'],
+        }
+        self._ubl_add_tax_totals_nodes(sub_vals)
 
-        nodes = document_node['cac:PaymentTerms']
-        nodes.append(self._ubl_get_payment_terms_node_from_payment_term(vals, invoice.invoice_payment_term_id))
+    def _add_invoice_monetary_total_vals(self, vals):
+        # OVERRIDE
+        pass
+
+    def _add_invoice_line_id_nodes(self, line_node, vals):
+        # OVERRIDE
+        sub_vals = {
+            **vals,
+            'line_node': line_node,
+            'base_line': vals['line_vals']['base_line'],
+        }
+        self._ubl_add_line_id_node(sub_vals)
+
+    def _add_invoice_line_allowance_charge_nodes(self, line_node, vals):
+        # OVERRIDE
+        sub_vals = {
+            **vals,
+            'line_node': line_node,
+            'base_line': vals['line_vals']['base_line'],
+        }
+        self._ubl_add_line_allowance_charge_nodes(sub_vals)
+
+    def _add_invoice_line_amount_nodes(self, line_node, vals):
+        # OVERRIDE
+        sub_vals = {
+            **vals,
+            'line_node': line_node,
+            'base_line': vals['line_vals']['base_line'],
+        }
+
+        if vals['document_type'] == 'credit_note':
+            self._ubl_add_line_credited_quantity_node(sub_vals)
+        else:
+            self._ubl_add_line_invoiced_quantity_node(sub_vals)
+
+        self._ubl_add_line_extension_amount_node(sub_vals)
+
+    def _add_invoice_line_period_nodes(self, line_node, vals):
+        # OVERRIDE
+        sub_vals = {
+            **vals,
+            'line_node': line_node,
+            'base_line': vals['line_vals']['base_line'],
+        }
+        self._ubl_add_line_period_nodes(sub_vals)
+
+    def _add_invoice_line_pricing_reference_nodes(self, line_node, vals):
+        # OVERRIDE
+        sub_vals = {
+            **vals,
+            'line_node': line_node,
+            'base_line': vals['line_vals']['base_line'],
+        }
+        self._ubl_add_line_pricing_reference_node(sub_vals)
+
+    def _add_invoice_line_tax_total_nodes(self, line_node, vals):
+        # OVERRIDE
+        sub_vals = {
+            **vals,
+            'line_node': line_node,
+            'base_line': vals['line_vals']['base_line'],
+        }
+        self._ubl_add_line_tax_totals_nodes(sub_vals)
+
+    def _add_invoice_line_tax_category_nodes(self, line_node, vals):
+        # OVERRIDE
+        pass
+
+    def _add_invoice_line_item_nodes(self, line_node, vals):
+        # OVERRIDE
+        sub_vals = {
+            **vals,
+            'line_node': line_node,
+            'base_line': vals['line_vals']['base_line'],
+        }
+        self._ubl_add_line_item_node(sub_vals)
+
+    def _add_invoice_line_price_nodes(self, line_node, vals):
+        # OVERRIDE
+        sub_vals = {
+            **vals,
+            'line_node': line_node,
+            'base_line': vals['line_vals']['base_line'],
+        }
+        self._ubl_add_line_price_node(sub_vals)
+
+    def _ubl_add_invoice_line_node(self, vals):
+        # OVERRIDE. For retro-compatibility, ensure '_get_invoice_line_node' is called.
+        sub_vals = {
+            **vals,
+            'base_line': vals['line_vals']['base_line'],
+        }
+        vals['line_node'].update(self._get_invoice_line_node(sub_vals))
+
+    def _ubl_add_credit_note_line_node(self, vals):
+        # OVERRIDE. For retro-compatbility, ensure '_get_invoice_line_node' is called.
+        sub_vals = {
+            **vals,
+            'base_line': vals['line_vals']['base_line'],
+        }
+        vals['line_node'].update(self._get_invoice_line_node(sub_vals))
+
+    def _add_invoice_line_nodes(self, document_node, vals):
+        # OVERRIDE
+        sub_vals = {
+            **vals,
+            'document_node': document_node,
+            'currency': vals['currency_id'],
+        }
+        if vals['document_type'] == 'invoice':
+            self._ubl_add_invoice_line_nodes(sub_vals)
+        elif vals['document_type'] == 'credit_note':
+            self._ubl_add_credit_note_line_nodes(sub_vals)
 
     def _add_invoice_header_nodes(self, document_node, vals):
         # OVERRIDE
@@ -899,6 +913,23 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         self._ubl_add_buyer_reference_node(sub_vals)
         self._ubl_add_order_reference_node(sub_vals)
         self._ubl_add_billing_reference_nodes(sub_vals)
+
+    def _add_invoice_config_vals(self, vals):
+        # EXTENDS account.edi.ubl
+        super()._add_invoice_config_vals(vals)
+        self._invoice_init_vals(vals, vals['invoice'])
+
+    def _setup_base_lines(self, vals):
+        # OVERRIDE
+        pass
+
+    def _add_invoice_base_lines_vals(self, vals):
+        # OVERRIDE
+        pass
+
+    def _add_invoice_line_vals(self, vals):
+        # OVERRIDE
+        pass
 
     # -------------------------------------------------------------------------
     # EXPORT: Constraints for new helpers
@@ -1084,6 +1115,8 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
                     'PEPPOL-COMMON-R043_customer': _('%s should have a valid KBO/BCE number in the Company ID field', vals['customer'].display_name),
                 })
         return constraints
+
+    # TODO: To delete; everything below
 
     # -------------------------------------------------------------------------
     # EXPORT: Gathering data
