@@ -1,9 +1,11 @@
 import { useState } from "@web/owl2/utils";
 import { Composer } from "@mail/core/common/composer";
 
+import { onWillUnmount } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 import { rpc } from "@web/core/network/rpc";
 import { isMobileOS } from "@web/core/browser/feature_detection";
+
 
 const MAX_STAR_RATING = 5;
 const DEFAULT_STAR_RATING = 4;
@@ -15,14 +17,9 @@ patch(Composer.prototype, {
         this.portalState = useState({
             hoveredRatingValue: undefined,
             ratingValue: DEFAULT_STAR_RATING,
-            /** @deprecated: use 'hoveredRatingValue' instead */
-            get starValue() {
-                return this.hoveredRatingValue;
-            },
-            /** @deprecated: use 'hoveredRatingValue' instead */
-            set starValue(val) {
-                this.hoveredRatingValue = val;
-            },
+        });
+        onWillUnmount(() => {
+            this.portalState.ratingValue = DEFAULT_STAR_RATING;
         });
     },
 
@@ -97,7 +94,6 @@ patch(Composer.prototype, {
         if (this.env.displayRating && !this.message) {
             postData.rating_value = this.portalState.ratingValue;
         }
-        this.portalState.ratingValue = DEFAULT_STAR_RATING;
         return postData;
     },
 });
