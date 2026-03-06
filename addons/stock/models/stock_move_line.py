@@ -672,7 +672,6 @@ class StockMoveLine(models.Model):
         mls_to_delete.unlink()
 
         mls_todo = (self - mls_to_delete)
-        mls_todo._check_company()
 
         # Now, we can actually move the quant.
         ml_ids_to_ignore = OrderedSet()
