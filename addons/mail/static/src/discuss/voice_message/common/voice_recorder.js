@@ -35,11 +35,19 @@ export function useVoiceRecorder() {
         elapsed: "00 : 00",
         onClick() {
             if (state.recording) {
-                stopRecording();
+                return stopRecording();
             } else {
-                startRecording();
+                return startRecording();
             }
         },
+        /**
+         * Stops the recording without uploading the file.
+         */
+        cancelRecording() {
+            if (state.recording) {
+                cleanUp();
+            }
+        }
     });
     /** @type {ReturnType<typeof import("@web/core/notifications/notification_service").notificationService.start>} */
     const dialog = useService("dialog");
@@ -142,17 +150,22 @@ export function useVoiceRecorder() {
         return patchable.makeFile(new File(buffer, filename(), { type }));
     }
 
+    /**
+     * @returns {Promise} a promise that resolves when the recording
+     * is finished and the file upload has been initiated
+     */
     function stopRecording() {
-        getMp3()
+        const promise = getMp3()
             .then((buffer) => {
                 const file = _makeFile(buffer, "audio/mp3");
                 if (file.size === 0) {
                     return;
                 }
-                component.attachmentUploader.uploadFile(file, { voice: true });
+                return component.attachmentUploader.uploadFile(file, { voice: true });
             })
             .catch(() => {});
         cleanUp();
+        return promise;
     }
 
     function cleanUp() {
