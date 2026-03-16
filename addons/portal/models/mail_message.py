@@ -148,14 +148,20 @@ class MailMessage(models.Model):
                     "author_id": {
                         "id": message.author_id.id,
                         "name": message.author_id.name,
+<<<<<<< c915c5c7e69d5b10f554657764638d6cc9659d71
                         "avatar_128_access_token": message.author_id._get_avatar_128_access_token(),
                     },
+||||||| b5069328734e623c12b0de50a177d501f7f0c995
+                    },
+=======
+                    } if message.author_id else False,
+>>>>>>> faf089885cbd91aef5c60e62ff32ff831f2c492c
                     "thread": {
                        "has_mail_thread": isinstance(self.env[values["model"]], self.pool["mail.thread"]),
                        "id": values["res_id"],
                        "model": values["model"],
                    },
-                }
+                },
             )
         return vals_list
 
