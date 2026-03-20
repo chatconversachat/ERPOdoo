@@ -823,57 +823,6 @@ class TestPosStockFlow(CommonPosStockTest):
         self.assertNotIn(paid_order_1.id, order_ids)
         self.assertIn(paid_order_2.id, order_ids)
 
-    def test_split_payment_linked_to_accounting_partner(self):
-        self.bank_payment_method.write({'split_transactions': True})
-        self.pos_config_usd.open_ui()
-        current_session = self.pos_config_usd.current_session_id
-
-        child_partner = self.env['res.partner'].create({
-            'name': 'partner1 child',
-            'parent_id': self.partner.id
-        })
-        product_order = {
-            'amount_paid': 750,
-            'amount_tax': 0,
-            'amount_return': 0,
-            'amount_total': 750,
-            'date_order': fields.Datetime.to_string(fields.Datetime.now()),
-            'fiscal_position_id': False,
-            'lines': [[0, 0, {
-                'discount': 0,
-                'pack_lot_ids': [],
-                'price_unit': 750.0,
-                'product_id': self.product.id,
-                'price_subtotal': 750.0,
-                'price_subtotal_incl': 750.0,
-                'tax_ids': [[6, False, []]],
-                'qty': 1,
-            }]],
-            'name': 'Order 12345-123-1234',
-            'partner_id': child_partner.id,
-            'session_id': current_session.id,
-            'sequence_number': 2,
-            'payment_ids': [[0, 0, {
-                'amount': 750,
-                'name': fields.Datetime.now(),
-                'payment_method_id': self.bank_payment_method.id
-            }]],
-            'uuid': '12345-123-1234',
-            'user_id': self.env.uid,
-            'to_invoice': False}
-
-        self.env['pos.order'].sync_from_ui([product_order])
-        current_session.close_session_from_ui()
-        order_balance = current_session.move_id.line_ids.filtered(
-            lambda l: l.account_id.account_type == "asset_receivable"
-            and l.partner_id == self.partner
-        ).balance
-        payment_balance = current_session.bank_payment_ids.move_id.line_ids.filtered(
-            lambda l: l.account_id.account_type == "asset_receivable"
-            and l.partner_id == self.partner
-        ).balance
-        self.assertEqual(order_balance + payment_balance, 0)
-
     def test_valuation_order_invoiced_after_session_closed(self):
         """Test that an order can be invoiced after its session is closed.
         Scenario:

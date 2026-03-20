@@ -45,7 +45,7 @@ class TestPosMargin(TestPoSCommon):
         self.assertEqual(round(self.pos_session.order_ids[2].margin_percent, 2), 0.42)
 
         # close session
-        self.pos_session.action_pos_session_validate()
+        self.pos_session.close_session_from_ui()
 
     def test_negative_margin(self):
         """
@@ -77,7 +77,7 @@ class TestPosMargin(TestPoSCommon):
         self.assertEqual(round(self.pos_session.order_ids[2].margin_percent, 2), -0.92)
 
         # close session
-        self.pos_session.action_pos_session_validate()
+        self.pos_session.close_session_from_ui()
 
     def test_full_margin(self):
         """
@@ -109,7 +109,7 @@ class TestPosMargin(TestPoSCommon):
         self.assertEqual(self.pos_session.order_ids[2].margin_percent, 1)
 
         # close session
-        self.pos_session.action_pos_session_validate()
+        self.pos_session.close_session_from_ui()
 
     def test_tax_margin(self):
         """
@@ -143,7 +143,7 @@ class TestPosMargin(TestPoSCommon):
         self.assertEqual(round(self.pos_session.order_ids[2].margin_percent, 2), 0.42)
 
         # close session
-        self.pos_session.action_pos_session_validate()
+        self.pos_session.close_session_from_ui()
 
     def test_other_currency_margin(self):
         """
@@ -181,7 +181,7 @@ class TestPosMargin(TestPoSCommon):
         self.assertEqual(round(self.pos_session.order_ids[2].margin_percent, 2), 0.42)
 
         # close session
-        self.pos_session.action_pos_session_validate()
+        self.pos_session.close_session_from_ui()
 
         # set the config back
         self.config = current_config
@@ -223,7 +223,7 @@ class TestPosMargin(TestPoSCommon):
         self.assertEqual(self.pos_session.order_ids[2].margin_percent, 0.4167)
 
         # close session
-        self.pos_session.action_pos_session_validate()
+        self.pos_session.close_session_from_ui()
 
         # set the config back
         self.config = current_config
@@ -258,4 +258,4 @@ class TestPosMargin(TestPoSCommon):
         self.assertEqual(round(self.pos_session.order_ids[2].margin_percent, 2), 0.42)
 
         # close session
-        self.pos_session.action_pos_session_validate()
+        self.pos_session.close_session_from_ui()
