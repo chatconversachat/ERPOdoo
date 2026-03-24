@@ -486,6 +486,7 @@ class MrpBom(models.Model):
             return
         # Searches for MOs using these BoMs to notify them that their BoM has been updated.
         list_of_domain_by_bom = []
+        list_of_domain_by_bom_to_unmark = []
         for bom in self:
             if bom.product_id:
                 domain_by_products = Domain('product_id', '=', bom.product_id.id)
@@ -493,6 +494,7 @@ class MrpBom(models.Model):
                 domain_by_products = Domain('product_id', 'in', bom.product_tmpl_id.product_variant_ids.ids)
             domain_for_confirmed_mo = Domain('state', '=', 'confirmed') & domain_by_products
             # Avoid confirmed MOs if the BoM's product was changed.
+<<<<<<< d58f4ed332af35f6de26a93f07adf05368731e20
             domain_by_states = Domain('state', '=', 'draft') | domain_for_confirmed_mo
             list_of_domain_by_bom.append(Domain('bom_id', '=', bom.id) & domain_by_states)
         productions = self.env['mrp.production'].search(Domain.OR(list_of_domain_by_bom))
@@ -663,6 +665,35 @@ class MrpBom(models.Model):
     def action_copy_existing_operations(self):
         self.ensure_one()
         return self.env['mrp.routing.workcenter'].with_context(bom_id=self.id).copy_existing_operations()
+||||||| fc58ff23f491a2063b10ffcd6393a08b90dc7975
+            domain_by_states = OR([[('state', '=', 'draft')], domain_for_confirmed_mo])
+            list_of_domain_by_bom.append(AND([[('bom_id', '=', bom.id)], domain_by_states]))
+        if list_of_domain_by_bom:
+            domain = OR(list_of_domain_by_bom)
+            productions = self.env['mrp.production'].search(domain)
+            if productions:
+                productions.is_outdated_bom = True
+=======
+            domain_by_states = OR([[('state', '=', 'draft')], domain_for_confirmed_mo])
+            list_of_domain_by_bom.append(AND([[('bom_id', '=', bom.id)], domain_by_states]))
+        if list_of_domain_by_bom:
+            domain = OR(list_of_domain_by_bom)
+            productions = self.env['mrp.production'].search(domain)
+            if productions:
+                productions.is_outdated_bom = True
+        # Manually sets the MO's bom to not outdated if product or its variant is changed.
+        if not self.env.context.get('skip_bom_outdated_unmark'):
+            for bom in self:
+                template_domain = [('state', '=', 'confirmed'), ('is_outdated_bom', '=', True), ('bom_id', '=', bom.id)]
+                if bom.product_id:
+                    template_domain.append(('product_id', '!=', bom.product_id.id))
+                else:
+                    template_domain.append(('product_tmpl_id', '!=', bom.product_tmpl_id.id))
+                list_of_domain_by_bom_to_unmark.append(template_domain)
+            if list_of_domain_by_bom_to_unmark:
+                unmark_domain = OR(list_of_domain_by_bom_to_unmark)
+                self.env['mrp.production'].search(unmark_domain).write({'is_outdated_bom': False})
+>>>>>>> 9e47deb52332c81d4db4bf49bc02d725a776430a
 
 
 class MrpBomLine(models.Model):
