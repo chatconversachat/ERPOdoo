@@ -2,8 +2,16 @@
 <template>
     <t t-name="hr.ButtonNewContract">
         <span class="w-100 d-flex justify-content-end">
+<<<<<<< b6b40bc733bbcf2577b568368639a313689fd75e
             <button class="btn btn-link p-0 o_field_widget text-end w-auto" t-on-click="this.onClickNewContractBtn"
                     t-custom-ref="datetime-picker-target-new-contract" t-if="this.props.record.resId and this.props.record.data.contract_date_start">New Contract</button>
+||||||| 6016ff05801e011293b3551e9afec71d714ad834
+            <button class="btn btn-link p-0 o_field_widget text-end w-auto" t-on-click="onClickNewContractBtn"
+                    t-ref="datetime-picker-target-new-contract" t-if="props.record.resId and props.record.data.contract_date_start">New Contract</button>
+=======
+            <button class="btn btn-link p-0 o_field_widget text-end w-auto text-nowrap" t-on-click="onClickNewContractBtn"
+                    t-ref="datetime-picker-target-new-contract" t-if="props.record.resId and props.record.data.contract_date_start">New Contract</button>
+>>>>>>> a4100a32cb4a06cee99d042051b9f9b311275604
         </span>
     </t>
 </template>
