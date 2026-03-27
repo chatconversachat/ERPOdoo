@@ -53,6 +53,7 @@ export function makePopover(addFn, component, options) {
  * @param {PopoverServiceAddOptions} [options]
  * @returns {PopoverHookReturnType}
  */
+// usePopover
 export function usePopover(component, options = {}) {
     let service;
     if (options.useBottomSheet) {

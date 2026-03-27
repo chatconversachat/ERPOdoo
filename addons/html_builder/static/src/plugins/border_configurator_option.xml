@@ -17,6 +17,7 @@
     </BuilderRow>
 
     <!-- TODO: handle the dependency with border_width_opt bg_color_opt-->
+    <!-- This is where to develop the 3rd feature. -->
     <BuilderRow t-if="this.props.withRoundCorner and this.state.hasBorder" label.translate="Round Corners">
         <BuilderNumberInput action="this.props.action" actionParam="{ mainParam: this.getStyleActionParam('radius'), extraClass: this.props.withBSClass and 'rounded' }" unit="'px'" min="0" composable="true"/>
     </BuilderRow>

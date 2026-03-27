@@ -58,6 +58,7 @@ export class AnimateText extends Component {
             editorBus: this.props.config.editorBus,
             services: this.props.config.editor.services,
         });
+        // usePopover example
         this.popover = usePopover(AnimateTextPopover, {
             env: this.__owl__.childEnv,
             onClose: () => {
