@@ -93,6 +93,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
                     "active": False,
                     "id": self.user_root.id,
                     "partner_id": self.partner_root.id,
+                    "in_meeting_until": False,
                     "share": False,
                 },
             ),
@@ -171,6 +172,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
                     "id": self.user_root.id,
                     "employee_ids": [],
                     "partner_id": self.partner_root.id,
+                    "in_meeting_until": False,
                     "share": False,
                 },
                 {
@@ -311,6 +313,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
                     "id": self.user_root.id,
                     "employee_ids": [],
                     "partner_id": self.partner_root.id,
+                    "in_meeting_until": False,
                     "share": False,
                 },
                 {
