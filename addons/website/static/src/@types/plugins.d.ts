@@ -13,7 +13,7 @@ declare module "plugins" {
     import { ChartOptionShared } from "@website/builder/plugins/options/chart_option_plugin";
     import { CookiesBarOptionShared } from "@website/builder/plugins/options/cookies_bar_option";
     import { DynamicSnippetCarouselOptionShared } from "@website/builder/plugins/options/dynamic_snippet_carousel_option_plugin";
-    import { on_dynamic_snippet_template_updated_handlers, DynamicSnippetOptionShared } from "@website/builder/plugins/options/dynamic_snippet_option_plugin";
+    import { on_dynamic_snippet_template_updated_handlers, DynamicSnippetOptionShared, dynamic_filter_search_domain_processors } from "@website/builder/plugins/options/dynamic_snippet_option_plugin";
     import { footer_templates_providers, FooterOptionShared } from "@website/builder/plugins/options/footer_option_plugin";
     import { gallery_items_providers, reorder_items_processors } from "@website/builder/plugins/options/gallery_element_option_plugin";
     import { GoogleMapsOptionShared } from "@website/builder/plugins/options/google_maps_option/google_maps_option_plugin";
@@ -86,6 +86,7 @@ declare module "plugins" {
         can_have_hover_effect_predicates: can_have_hover_effect_predicates;
 
         // Processors
+        dynamic_filter_search_domain_processors: dynamic_filter_search_domain_processors;
         reorder_items_processors: reorder_items_processors;
 
         // Providers

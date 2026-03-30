@@ -13,6 +13,9 @@
         &:not(.o_dynamic_snippet_loading):has(.dynamic_snippet_template:empty) {
             display: none !important;
         }
+        &:has(.o_dynamic_snippet_empty) {
+            display: none !important;
+        }
     }
     [data-url] {
         cursor: pointer;

@@ -9,7 +9,6 @@ export class DynamicSnippetProductsOptionPlugin extends Plugin {
     static shared = ["fetchCategories", "getModelNameFilter"];
     modelNameFilter = "product.product";
     resources = {
-        on_dynamic_snippet_template_updated_handlers: this.onTemplateUpdated.bind(this),
         on_snippet_dropped_handlers: this.onSnippetDropped.bind(this),
     };
     setup() {
@@ -36,14 +35,6 @@ export class DynamicSnippetProductsOptionPlugin extends Plugin {
     }
     getModelNameFilter() {
         return this.modelNameFilter;
-    }
-    onTemplateUpdated({ el, template }) {
-        if (el.matches(".s_dynamic_snippet_products")) {
-            this.dependencies.dynamicSnippetCarouselOption.updateTemplateSnippetCarousel(
-                el,
-                template
-            );
-        }
     }
     async fetchCategories() {
         if (!this.categories) {

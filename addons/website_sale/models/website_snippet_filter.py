@@ -17,17 +17,30 @@ class WebsiteSnippetFilter(models.Model):
         " cross selling",
     )
 
-    def _prepare_values(self, limit=None, search_domain=None, **kwargs):
+    def _prepare_values(self, limit=None, search_domain=None, search_domain_extra=None, **kwargs):
         website = self.env["website"].get_current_website()
         if (self.model_name or kwargs.get("res_model")) in {
             "product.product",
             "product.public.category",
         } and not website.has_ecommerce_access():
             return []
+
         hide_variants = False
-        if search_domain and "hide_variants" in search_domain:
-            hide_variants = True
-            search_domain.remove("hide_variants")
+        if search_domain_extra:
+            if search_domain_extra.pop("hide_variants", False):
+                hide_variants = True
+            if product_category := search_domain_extra.pop('product_category'):
+                if product_category == 'all':
+                    pass
+                elif product_category == 'current':
+                    pass # TODO: do the weird thing to ttry to recover the "ambient" category
+                else:
+                    pass # TODO: that should be an id
+            if product_name := search_domain_extra.pop('product_name'):
+                pass # TODO
+            if ribbon_ids := search_domain_extra.pop('ribbon_ids'):
+                pass # TODO
+
         update_limit_cache = False
         product_limit = limit or self.limit
         if hide_variants and self.filter_id.model_id == "product.product":
@@ -40,7 +53,7 @@ class WebsiteSnippetFilter(models.Model):
         res = super(
             WebsiteSnippetFilter,
             self.with_context(hide_variants=hide_variants, product_limit=product_limit),
-        )._prepare_values(limit=limit, search_domain=search_domain, **kwargs)
+        )._prepare_values(limit=limit, search_domain=search_domain, search_domain_extra=search_domain_extra, **kwargs)
         if update_limit_cache:
             update_limit_cache(stored_limit)
         return res
