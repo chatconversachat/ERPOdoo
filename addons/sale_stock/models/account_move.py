@@ -133,10 +133,26 @@ class AccountMoveLine(models.Model):
     def _get_cogs_qty(self):
         self.ensure_one()
         valuation_account = self.product_id.product_tmpl_id.get_product_accounts(fiscal_pos=self.move_id.fiscal_position_id)['stock_valuation']
+<<<<<<< 5d41d4dd84f1fd3d2292e8aa37b27ea60a112814
         posted_cogs_qty = sum(self.sale_line_ids.order_id.invoice_ids.filtered(lambda m: m.move_type == 'out_invoice').line_ids.filtered(
             lambda line: line.product_id == self.product_id and line.display_type == 'cogs' and line.account_id == valuation_account
         ).mapped('quantity'))
         posted_cogs_qty_prod_uom = self.product_uom_id._compute_quantity(posted_cogs_qty, self.product_id.uom_id)
+||||||| b5069328734e623c12b0de50a177d501f7f0c995
+        sale_lines = self.sale_line_ids
+        posted_cogs_qty = sum(sale_lines.order_id.invoice_ids.filtered(lambda m: m.move_type == 'out_invoice').line_ids.filtered(
+            lambda line: line.display_type == 'cogs' and line.account_id == valuation_account and line.cogs_origin_id.sale_line_ids & sale_lines
+        ).mapped('quantity'))
+        posted_cogs_qty_prod_uom = self.product_uom_id._compute_quantity(posted_cogs_qty, self.product_id.uom_id)
+=======
+        sale_lines = self.sale_line_ids
+        posted_cogs_lines = sale_lines.order_id.invoice_ids.filtered(lambda m: m.move_type == 'out_invoice').line_ids.filtered(
+            lambda line: line.display_type == 'cogs' and line.account_id == valuation_account and line.cogs_origin_id.sale_line_ids & sale_lines
+        )
+        posted_cogs_qty_prod_uom = sum(posted_cogs_lines.mapped(
+            lambda line: line.product_uom_id._compute_quantity(line.quantity, line.product_id.uom_id)
+        ))
+>>>>>>> 61edd831b1426c538a5e4e9fe2e560a28e7a2c1d
         return posted_cogs_qty_prod_uom + super()._get_cogs_qty()
 
     def _get_posted_cogs_value(self):
