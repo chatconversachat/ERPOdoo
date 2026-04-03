@@ -8,9 +8,19 @@
             openOnMouseEnter="false"
         >
             <button
+<<<<<<< 846830dfcb4ad03b08f883509d8116d50537bf4d
                 t-if="this.isPermissionGranted(this.props.kind)"
                 t-attf-class="o-mail-DeviceSelect-button btn btn-secondary o-dropdown-caret w-100"
                 t-att-data-kind="this.props.kind"
+||||||| df835eaf88dc9a8686d3c29558685c4bff0830af
+                t-if="isPermissionGranted(props.kind)"
+                t-attf-class="o-mail-DeviceSelect-button btn btn-secondary o-dropdown-caret {{ env.inDialog ? 'w-50' : 'w-100' }}"
+                t-att-data-kind="props.kind"
+=======
+                t-if="isPermissionGranted(props.kind)"
+                t-attf-class="o-mail-DeviceSelect-button btn btn-secondary o-dropdown-caret min-w-0 {{ env.inDialog ? 'w-50' : 'w-100' }}"
+                t-att-data-kind="props.kind"
+>>>>>>> b1a8af3d33ddebdf815ee8b31872f18ecb2a71db
              >
                 <i t-if="this.props.icon" t-att-class="this.props.icon"/>
                 <span
