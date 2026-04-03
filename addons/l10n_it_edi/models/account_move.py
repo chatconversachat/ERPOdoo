@@ -416,7 +416,7 @@ class AccountMove(models.Model):
         # EXTENDS 'account'
         self.ensure_one()
         if filetype == 'fatturapa':
-            if fatturapa_attachment := self.l10n_it_edi_attachment_file:
+            if (fatturapa_attachment := self.l10n_it_edi_attachment_file) and self.l10n_it_edi_attachment_name:
                 return [{
                     'filename': self.l10n_it_edi_attachment_name,
                     'filetype': 'xml',
@@ -1328,8 +1328,19 @@ class AccountMove(models.Model):
 
         # Extend created moves with the related attachments.
         for move, file_data in zip(moves, files_data):
+<<<<<<< b6b40bc733bbcf2577b568368639a313689fd75e
             attachment_ids = attachments_map.get(move.id)
             Attachment.browse(attachment_ids).name = move.l10n_it_edi_attachment_name
+||||||| a23b8f04043d6f0532c467f1fe30e19b190f6600
+            # TODO: write to l10n_it_edi_attachment_file directly
+            attachment = file_data['attachment']
+            attachment.write({'res_model': 'account.move', 'res_id': move.id, 'res_field': 'l10n_it_edi_attachment_file'})
+=======
+            # TODO: write to l10n_it_edi_attachment_file directly
+            attachment = file_data['attachment']
+            attachment.write({'res_model': 'account.move', 'res_id': move.id, 'res_field': 'l10n_it_edi_attachment_file'})
+            move.l10n_it_edi_attachment_name = file_data['name']
+>>>>>>> c807bd1b3afb705004373201294773b9316a3e79
 
             # Post the attachment in the chatter
             move.message_post(
