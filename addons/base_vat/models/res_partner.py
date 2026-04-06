@@ -19,6 +19,8 @@ _lt = LazyTranslate(__name__)
 _logger = logging.getLogger(__name__)
 
 
+COUNTRY_CODE_AS_VAT_PREFIX = {'IS', 'AL'}
+
 EU_EXTRA_VAT_CODES_INV = {v: k for k, v in EU_EXTRA_VAT_CODES.items()}
 
 _ref_vat = {
@@ -130,6 +132,10 @@ class ResPartner(models.Model):
                 prefixed_country = vat_prefix
             else:
                 do_eu_check = True
+
+        if country_code in COUNTRY_CODE_AS_VAT_PREFIX:
+            vat = vat_number
+            prefixed_country = vat_prefix
 
         code_to_check = prefixed_country or country.code
         vat = self._format_vat_number(code_to_check, vat)
