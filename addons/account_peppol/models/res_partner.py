@@ -255,6 +255,7 @@ class ResPartner(models.Model):
             self.account_peppol_is_endpoint_valid = False
         else:
             edi_identification = f'{self.peppol_eas}:{self.peppol_endpoint}'.lower()
+<<<<<<< ae643476214a496b565605fb91cbb3fab1d5b0a3
             self.write({
                 'account_peppol_validity_last_check': fields.Date.context_today(self),
                 'account_peppol_is_endpoint_valid': bool(self._check_peppol_participant_exists(edi_identification, ubl_cii_format=self.ubl_cii_format)),
@@ -272,6 +273,24 @@ class ResPartner(models.Model):
                         'peppol_endpoint': inverse_endpoint,
                         'account_peppol_is_endpoint_valid': True,
                     })
+||||||| 06c22e5a2f1b87302bf18e69d56b244240f0caf4
+            self.account_peppol_validity_last_check = fields.Date.context_today(self)
+            self.account_peppol_is_endpoint_valid = bool(self._check_peppol_participant_exists(edi_identification, ubl_cii_format=self.ubl_cii_format))
+
+            if (
+                not self.account_peppol_is_endpoint_valid
+                and self.peppol_eas in ('0208', '9925')
+            ):
+                inverse_eas = '9925' if self.peppol_eas == '0208' else '0208'
+                inverse_endpoint = f'BE{self.peppol_endpoint}' if self.peppol_eas == '0208' else self.peppol_endpoint[2:]
+                if self._check_peppol_participant_exists(f'{inverse_eas}:{inverse_endpoint}', ubl_cii_format=self.ubl_cii_format):
+                    self.peppol_eas = inverse_eas
+                    self.peppol_endpoint = inverse_endpoint
+                    self.account_peppol_is_endpoint_valid = True
+=======
+            self.account_peppol_validity_last_check = fields.Date.context_today(self)
+            self.account_peppol_is_endpoint_valid = bool(self._check_peppol_participant_exists(edi_identification, ubl_cii_format=self.ubl_cii_format))
+>>>>>>> 9b652463e6cde0ab8af03210e538ada7eed9ebba
         return False
 
     def _get_partners_to_skip_peppol_computation(self):
