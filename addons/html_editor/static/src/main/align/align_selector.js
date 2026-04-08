@@ -12,6 +12,7 @@ export class AlignSelector extends Component {
         getItems: Function,
         getDisplay: Function,
         onSelected: Function,
+        focusEditable: Function,
         ...toolbarButtonProps,
     };
     static components = { Dropdown, DropdownItem };
@@ -25,5 +26,10 @@ export class AlignSelector extends Component {
 
     onSelected(item) {
         this.props.onSelected(item);
+
+        // Delay focusing the editable until the dropdown has settled.
+        setTimeout(() => {
+            this.props.focusEditable();
+        });
     }
 }

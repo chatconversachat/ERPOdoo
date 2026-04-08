@@ -4,6 +4,7 @@ import { toolbarButtonProps } from "../toolbar/toolbar";
 import { closestElement } from "@html_editor/utils/dom_traversal";
 import { useDropdownAutoVisibility } from "@html_editor/dropdown_autovisibility_hook";
 import { useChildRef } from "@web/core/utils/hooks";
+import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 
 export class ListSelector extends Component {
     static template = "html_editor.ListSelector";
@@ -11,9 +12,9 @@ export class ListSelector extends Component {
         ...toolbarButtonProps,
         getButtons: Function,
         getListMode: Function,
-        key: Object,
+        focusEditable: Function,
     };
-    static components = { Dropdown };
+    static components = { Dropdown, DropdownItem };
 
     setup() {
         this.menuRef = useChildRef();
@@ -23,5 +24,14 @@ export class ListSelector extends Component {
         const { editableSelection: selection } = this.props.getSelection();
         const closestLI = closestElement(selection.anchorNode, "LI");
         return closestLI && this.props.getListMode(closestLI.parentNode);
+    }
+
+    onSelected(button) {
+        button.run();
+
+        // Delay focusing the editable until the dropdown has settled.
+        setTimeout(() => {
+            this.props.focusEditable();
+        });
     }
 }

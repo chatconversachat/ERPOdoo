@@ -12,6 +12,7 @@ export class ImageToolbarDropdown extends Component {
         ...toolbarButtonProps,
         name: String,
         icon: { type: String, optional: true },
+        focusEditable: Function,
         onSelected: Function,
         items: Array,
         getDisplay: { type: Function, optional: true },
@@ -29,5 +30,10 @@ export class ImageToolbarDropdown extends Component {
 
     onSelected(item) {
         this.props.onSelected(item);
+
+        // Delay focusing the editable until the dropdown has settled.
+        setTimeout(() => {
+            this.props.focusEditable();
+        });
     }
 }

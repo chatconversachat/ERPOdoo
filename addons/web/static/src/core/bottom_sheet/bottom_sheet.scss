@@ -248,7 +248,7 @@
 
     .o_bottom_sheet_body:not(.o_custom_bottom_sheet) {
         // Dropdown
-        .dropdown-item {
+        .dropdown-item:not(.dropdown-item_active_noarrow) {
             &.active, &.selected {
                 @extend %BottomSheet-Entry-active;
             }
