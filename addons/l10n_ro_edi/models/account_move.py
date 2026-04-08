@@ -41,7 +41,15 @@ class AccountMove(models.Model):
                 - Refused: Validation error from the SPV
         """,
     )
+<<<<<<< b5069328734e623c12b0de50a177d501f7f0c995
     l10n_ro_edi_index = fields.Char(string='E-Factura Index', readonly=True, copy=False)
+||||||| 5aba71bb263e95fae50d1aa7e4829918082f0a1a
+    l10n_ro_edi_attachment_id = fields.Many2one(comodel_name='ir.attachment')
+    l10n_ro_edi_index = fields.Char(string='E-Factura Index', readonly=True)
+=======
+    l10n_ro_edi_attachment_id = fields.Many2one(comodel_name='ir.attachment', copy=False)
+    l10n_ro_edi_index = fields.Char(string='E-Factura Index', readonly=True, copy=False)
+>>>>>>> d3f456f2e32b67ecd611d0f4311fee9ead50a2c1
 
     ################################################################################
     # Compute Methods
@@ -78,7 +86,173 @@ class AccountMove(models.Model):
         ):
             return 'account.edi.xml.ubl_ro'
 
+<<<<<<< b5069328734e623c12b0de50a177d501f7f0c995
         return super()._get_import_file_type(file_data)
+||||||| 5aba71bb263e95fae50d1aa7e4829918082f0a1a
+    def _l10n_ro_edi_create_document_invoice_sent(self, values: dict):
+        """ Shorthand for creating a ``l10n_ro_edi.document`` of state ``invoice_sent``.
+
+        :param values: dictionary of {'key_loading': <str>, 'attachment_raw': <bytes>}
+        :return: ``l10n_ro_edi.document`` object """
+        self.ensure_one()
+        document = self.env['l10n_ro_edi.document'].sudo().create({
+            'invoice_id': self.id,
+            'state': 'invoice_sent',
+            'key_loading': values['key_loading'],
+        })
+        attachment_values = self._l10n_ro_edi_create_attachment_values(
+            raw=values['attachment_raw'],
+            res_model=document._name,
+            res_id=document.id,
+        )
+        document.attachment_id = self.env['ir.attachment'].sudo().create(attachment_values)
+        return document
+
+    def _l10n_ro_edi_create_document_invoice_sending_failed(self, values: dict):
+        """ Shorthand for creating a ``l10n_ro_edi.document`` of state ``invoice_sending_failed``.
+        The ``attachment_raw`` and ``key_loading`` dictionary values is optional in case the error is from pre_send.
+
+        :param values: dictionary of {
+            'error': <str>,
+            'key_loading': <optional str>,
+            'attachment_raw': <optional str>,
+        }
+        :return: ``l10n_ro_edi.document`` object """
+        self.ensure_one()
+        document = self.env['l10n_ro_edi.document'].sudo().create({
+            'invoice_id': self.id,
+            'state': 'invoice_sending_failed',
+            'message': values['error'],
+        })
+        if values.get('key_loading'):
+            document.key_loading = values['key_loading']
+        if values.get('attachment_raw'):
+            attachment_values = self._l10n_ro_edi_create_attachment_values(
+                raw=values['attachment_raw'],
+                res_model=document._name,
+                res_id=document.id,
+            )
+            document.attachment_id = self.env['ir.attachment'].sudo().create(attachment_values)
+        return document
+
+    def _l10n_ro_edi_create_document_invoice_validated(self, values: dict):
+        """ Shorthand for creating a ``l10n_ro_edi.document`` of state `invoice_validated`.
+        The created attachment are saved on both the document and on the invoice.
+
+        :param values: dictionary containing 'key_loading', 'key_signature', 'key_certificate', and 'attachment_raw'
+        :return: ``l10n_ro_edi.document`` object """
+        self.ensure_one()
+        document = self.env['l10n_ro_edi.document'].sudo().create({
+            'invoice_id': self.id,
+            'state': 'invoice_validated',
+            'key_loading': values['key_loading'],
+            'key_signature': values['key_signature'],
+            'key_certificate': values['key_certificate'],
+        })
+        attachment = self.env['ir.attachment'].sudo().create(self._l10n_ro_edi_create_attachment_values(values['attachment_raw']))
+        document.attachment_id = self.l10n_ro_edi_attachment_id = attachment
+        return document
+
+    def _l10n_ro_edi_get_attachment_file_name(self):
+        """ Returns the signature file attachment's name from ``l10n_ro_edi.document``/``invoice_validated`` """
+        self.ensure_one()
+        return f"ciusro_{self.name.replace('/', '_')}.xml"
+
+    def _l10n_ro_edi_get_failed_documents(self):
+        """ Shorthand for getting all l10n_ro_edi.document in invoice_sending_failed state """
+        self.ensure_one()
+        return self.l10n_ro_edi_document_ids.filtered(lambda d: d.state == 'invoice_sending_failed')
+
+    def _l10n_ro_edi_get_sent_and_failed_documents(self):
+        """ Shorthand for getting all l10n_ro_edi.document in ``invoice_sent`` and ``invoice_sending_failed`` state """
+        self.ensure_one()
+        return self.l10n_ro_edi_document_ids.filtered(lambda d: d.state in ('invoice_sent', 'invoice_sending_failed'))
+=======
+    def _l10n_ro_edi_create_document_invoice_sent(self, values: dict):
+        """ Shorthand for creating a ``l10n_ro_edi.document`` of state ``invoice_sent``.
+
+        :param values: dictionary of {'key_loading': <str>, 'attachment_raw': <bytes>}
+        :return: ``l10n_ro_edi.document`` object """
+        self.ensure_one()
+        document = self.env['l10n_ro_edi.document'].sudo().create({
+            'invoice_id': self.id,
+            'state': 'invoice_sent',
+            'key_loading': values['key_loading'],
+        })
+        attachment_values = self._l10n_ro_edi_create_attachment_values(
+            raw=values['attachment_raw'],
+            res_model=document._name,
+            res_id=document.id,
+        )
+        document.attachment_id = self.env['ir.attachment'].sudo().create(attachment_values)
+        return document
+
+    def _l10n_ro_edi_create_document_invoice_sending_failed(self, values: dict):
+        """ Shorthand for creating a ``l10n_ro_edi.document`` of state ``invoice_sending_failed``.
+        The ``attachment_raw`` and ``key_loading`` dictionary values is optional in case the error is from pre_send.
+
+        :param values: dictionary of {
+            'error': <str>,
+            'key_loading': <optional str>,
+            'attachment_raw': <optional str>,
+        }
+        :return: ``l10n_ro_edi.document`` object """
+        self.ensure_one()
+        document = self.env['l10n_ro_edi.document'].sudo().create({
+            'invoice_id': self.id,
+            'state': 'invoice_sending_failed',
+            'message': values['error'],
+        })
+        if values.get('key_loading'):
+            document.key_loading = values['key_loading']
+        if values.get('attachment_raw'):
+            attachment_values = self._l10n_ro_edi_create_attachment_values(
+                raw=values['attachment_raw'],
+                res_model=document._name,
+                res_id=document.id,
+            )
+            document.attachment_id = self.env['ir.attachment'].sudo().create(attachment_values)
+        return document
+
+    def _l10n_ro_edi_create_document_invoice_validated(self, values: dict):
+        """ Shorthand for creating a ``l10n_ro_edi.document`` of state `invoice_validated`.
+        The created attachment are saved on both the document and on the invoice.
+
+        :param values: dictionary containing 'key_loading', 'key_signature', 'key_certificate', and 'attachment_raw'
+        :return: ``l10n_ro_edi.document`` object """
+        self.ensure_one()
+        self._l10n_ro_edi_get_sent_and_failed_documents().unlink()
+        document = self.env['l10n_ro_edi.document'].sudo().create({
+            'invoice_id': self.id,
+            'state': 'invoice_validated',
+            'key_loading': values['key_loading'],
+            'key_signature': values['key_signature'],
+            'key_certificate': values['key_certificate'],
+        })
+        attachment = self.env['ir.attachment'].sudo().create(self._l10n_ro_edi_create_attachment_values(values['attachment_raw']))
+        document.attachment_id = self.l10n_ro_edi_attachment_id = attachment
+        return document
+
+    def _l10n_ro_edi_get_attachment_file_name(self):
+        """ Returns the signature file attachment's name from ``l10n_ro_edi.document``/``invoice_validated`` """
+        self.ensure_one()
+        return f"ciusro_{self.name.replace('/', '_')}.xml"
+
+    def _l10n_ro_edi_get_failed_documents(self):
+        """ Shorthand for getting all l10n_ro_edi.document in invoice_sending_failed state """
+        self.ensure_one()
+        return self.l10n_ro_edi_document_ids.filtered(lambda d: d.state == 'invoice_sending_failed')
+
+    def _l10n_ro_edi_get_sent_documents(self):
+        """ Shorthand for getting all l10n_ro_edi.document in invoice_sent state """
+        self.ensure_one()
+        return self.l10n_ro_edi_document_ids.filtered(lambda d: d.state == 'invoice_sent')
+
+    def _l10n_ro_edi_get_sent_and_failed_documents(self):
+        """ Shorthand for getting all l10n_ro_edi.document in ``invoice_sent`` and ``invoice_sending_failed`` state """
+        self.ensure_one()
+        return self.l10n_ro_edi_document_ids.filtered(lambda d: d.state in ('invoice_sent', 'invoice_sending_failed'))
+>>>>>>> d3f456f2e32b67ecd611d0f4311fee9ead50a2c1
 
     ################################################################################
     # Send Logics
@@ -105,16 +279,48 @@ class AccountMove(models.Model):
         The state of the document deletion/creation are as follows:
 
          - Pre-check any errors from the invoice's pre_send check before sending
+<<<<<<< b5069328734e623c12b0de50a177d501f7f0c995
          - Send to E-Factura
+||||||| 5aba71bb263e95fae50d1aa7e4829918082f0a1a
+
+            - if error -> delete all error documents, create a new error document
+            - else -> continue to the next step
+
+         - Send to E-Factura, and based on the result:
+
+            - if error -> delete all error documents, create a new error document
+            - if success -> delete all error & sending documents, create a new sending document
+=======
+
+            - if error -> create a new error document (previous documents are preserved for traceability)
+            - else -> continue to the next step
+
+         - Send to E-Factura, and based on the result:
+
+            - if error -> create a new error document (previous documents are preserved for traceability)
+            - if success -> delete any existing sent document, create a new sent document
+>>>>>>> d3f456f2e32b67ecd611d0f4311fee9ead50a2c1
 
         :param xml_data: string of the xml data to be sent
         :return: the `list` of errors that occured during the sending and processing of data, if any
         """
         self.ensure_one()
+<<<<<<< b5069328734e623c12b0de50a177d501f7f0c995
         if errors := self._l10n_ro_edi_get_pre_send_errors(xml_data):
             self.message_post(body=_("The invoice is not ready to be sent: %s", ", ".join(errors)))
             return errors
+||||||| 5aba71bb263e95fae50d1aa7e4829918082f0a1a
+        if errors := self._l10n_ro_edi_get_pre_send_errors(xml_data, True):
+            self._l10n_ro_edi_get_failed_documents().unlink()
+            self._l10n_ro_edi_create_document_invoice_sending_failed({'error': '\n'.join(errors)})
+            return
+=======
+        if errors := self._l10n_ro_edi_get_pre_send_errors(xml_data, True):
+            self._l10n_ro_edi_create_document_invoice_sending_failed({'error': '\n'.join(errors)})
+            return
+>>>>>>> d3f456f2e32b67ecd611d0f4311fee9ead50a2c1
 
+        self.l10n_ro_edi_index = False
         self.env['res.company']._with_locked_records(self)
         result = _request_ciusro_send_invoice(
             company=self.company_id,
@@ -122,6 +328,7 @@ class AccountMove(models.Model):
             move_type=self.move_type,
             is_b2b=self.partner_id.commercial_partner_id.is_company,
         )
+<<<<<<< b5069328734e623c12b0de50a177d501f7f0c995
         if 'error' in result:
             self.message_post(body=_(
                 "Error when trying to send the e-Factura to the SPV: %s",
@@ -135,6 +342,26 @@ class AccountMove(models.Model):
             'attachment': base64.b64encode(xml_data),
         })
         if result['key_loading']:
+||||||| 5aba71bb263e95fae50d1aa7e4829918082f0a1a
+        result['attachment_raw'] = xml_data
+        if 'error' in result:  # result == {'error': <str>, 'attachment_raw': <bytes>}
+            self._l10n_ro_edi_get_failed_documents().unlink()
+            self._l10n_ro_edi_create_document_invoice_sending_failed(result)
+            self.message_post(body=_("Error when trying to send the E-Factura to the SPV: %s",
+                                     result['error']))
+        else:  # result == {'key_loading': <str>, 'attachment_raw': <bytes>}; initial sending successful
+            self._l10n_ro_edi_get_sent_and_failed_documents().unlink()
+            self._l10n_ro_edi_create_document_invoice_sent(result)
+=======
+        result['attachment_raw'] = xml_data
+        if 'error' in result:  # result == {'error': <str>, 'attachment_raw': <bytes>}
+            self._l10n_ro_edi_create_document_invoice_sending_failed(result)
+            self.message_post(body=_("Error when trying to send the E-Factura to the SPV: %s",
+                                     result['error']))
+        else:  # result == {'key_loading': <str>, 'attachment_raw': <bytes>}; initial sending successful
+            self._l10n_ro_edi_get_sent_documents().unlink()
+            self._l10n_ro_edi_create_document_invoice_sent(result)
+>>>>>>> d3f456f2e32b67ecd611d0f4311fee9ead50a2c1
             self.l10n_ro_edi_index = result['key_loading']
             self.message_post(body=_(
                 "The e-Factura has been sent and is now being validated by the SPV with index key: %s",
@@ -168,8 +395,30 @@ class AccountMove(models.Model):
         document_ids_to_delete = []
 
         for invoice in invoices_to_fetch:
+<<<<<<< b5069328734e623c12b0de50a177d501f7f0c995
             self.env['res.company']._with_locked_records(invoice)
             result = _request_ciusro_fetch_status(
+||||||| 5aba71bb263e95fae50d1aa7e4829918082f0a1a
+            if errors := invoice._l10n_ro_edi_get_pre_send_errors():
+                to_delete_documents |= invoice._l10n_ro_edi_get_failed_documents()
+                invoice._l10n_ro_edi_create_document_invoice_sending_failed({'error': '\n'.join(errors)})
+                continue
+
+            active_sending_document = invoice.l10n_ro_edi_document_ids.filtered(lambda d: d.state == 'invoice_sent')[0]
+            previous_raw = active_sending_document.attachment_id.sudo().raw
+            self.env['res.company']._with_locked_records(invoices_to_fetch)
+            result = self.env['l10n_ro_edi.document']._request_ciusro_fetch_status(
+=======
+            if errors := invoice._l10n_ro_edi_get_pre_send_errors():
+                to_delete_documents |= invoice._l10n_ro_edi_get_sent_documents()
+                invoice._l10n_ro_edi_create_document_invoice_sending_failed({'error': '\n'.join(errors)})
+                continue
+
+            active_sending_document = invoice.l10n_ro_edi_document_ids.filtered(lambda d: d.state == 'invoice_sent')[0]
+            previous_raw = active_sending_document.attachment_id.sudo().raw
+            self.env['res.company']._with_locked_records(invoices_to_fetch)
+            result = self.env['l10n_ro_edi.document']._request_ciusro_fetch_status(
+>>>>>>> d3f456f2e32b67ecd611d0f4311fee9ead50a2c1
                 company=invoice.company_id,
                 key_loading=invoice.l10n_ro_edi_index,
                 session=session,
@@ -177,6 +426,7 @@ class AccountMove(models.Model):
             if not result:  # SPV is still processing the XML (no answer yet); do nothing
                 invoice.message_post(body=_("SPV has not finished processing the invoice, try again later."))
                 continue
+<<<<<<< b5069328734e623c12b0de50a177d501f7f0c995
 
             if 'error' in result:  # Fetch error
                 invoice.message_post(body=_(
@@ -268,7 +518,39 @@ class AccountMove(models.Model):
                 error_message = _(
                     "The invoice has probably been refused by the SPV. We were unable to recover the reason of the refusal because "
                     "the invoice had not received its index. Duplicate the invoice and attempt to send it again."
+||||||| 5aba71bb263e95fae50d1aa7e4829918082f0a1a
+            elif 'error' in result:  # Fetch error / SPV finished validating the XML and sends back a disapproval answer
+                to_delete_documents |= invoice._l10n_ro_edi_get_sent_and_failed_documents()
+                result['key_loading'] = invoice.l10n_ro_edi_index
+                result['attachment_raw'] = previous_raw
+                invoice._l10n_ro_edi_create_document_invoice_sending_failed(result)
+                invoice.message_post(body=_("Error when trying to fetch the E-Factura from the SPV: %s",
+                                            result['error']))
+            else:  # result == {'key_download': <str>}; SPV finished validation and sends us an approval answer
+                # use the obtained key_download to immediately make a download request and process them
+                final_result = self.env['l10n_ro_edi.document']._request_ciusro_download_answer(
+                    company=invoice.company_id,
+                    key_download=result['key_download'],
+                    session=session,
+                    status=result['state_status'],
+=======
+            elif 'error' in result:  # Fetch error / SPV finished validating the XML and sends back a disapproval answer
+                to_delete_documents |= invoice._l10n_ro_edi_get_sent_documents()
+                result['key_loading'] = invoice.l10n_ro_edi_index
+                result['attachment_raw'] = previous_raw
+                invoice._l10n_ro_edi_create_document_invoice_sending_failed(result)
+                invoice.message_post(body=_("Error when trying to fetch the E-Factura from the SPV: %s",
+                                            result['error']))
+            else:  # result == {'key_download': <str>}; SPV finished validation and sends us an approval answer
+                # use the obtained key_download to immediately make a download request and process them
+                final_result = self.env['l10n_ro_edi.document']._request_ciusro_download_answer(
+                    company=invoice.company_id,
+                    key_download=result['key_download'],
+                    session=session,
+                    status=result['state_status'],
+>>>>>>> d3f456f2e32b67ecd611d0f4311fee9ead50a2c1
                 )
+<<<<<<< b5069328734e623c12b0de50a177d501f7f0c995
                 invoice.message_post(body=error_message)
                 self.env['l10n_ro_edi.document'].sudo().create({
                     'invoice_id': invoice.id,
@@ -501,6 +783,31 @@ class AccountMove(models.Model):
                     "It was not possible to retrieve the PDF from the SPV for the following reason: %s",
                     pdf['error']
                     ))
+||||||| 5aba71bb263e95fae50d1aa7e4829918082f0a1a
+                to_delete_documents |= invoice._l10n_ro_edi_get_sent_and_failed_documents()
+                final_result['key_loading'] = invoice.l10n_ro_edi_index
+                if final_result.get('error'):
+                    final_error_message = final_result['error'].replace('\t', '')
+                    final_result.update({
+                        'attachment_raw': previous_raw,
+                        'error': final_error_message,
+                    })
+                    invoice._l10n_ro_edi_create_document_invoice_sending_failed(final_result)
+                    invoice.message_post(body=_("Error when trying to download the E-Factura answer from the SPV: %s",
+                                                final_error_message))
+=======
+                to_delete_documents |= invoice._l10n_ro_edi_get_sent_documents()
+                final_result['key_loading'] = invoice.l10n_ro_edi_index
+                if final_result.get('error'):
+                    final_error_message = final_result['error'].replace('\t', '')
+                    final_result.update({
+                        'attachment_raw': previous_raw,
+                        'error': final_error_message,
+                    })
+                    invoice._l10n_ro_edi_create_document_invoice_sending_failed(final_result)
+                    invoice.message_post(body=_("Error when trying to download the E-Factura answer from the SPV: %s",
+                                                final_error_message))
+>>>>>>> d3f456f2e32b67ecd611d0f4311fee9ead50a2c1
                 else:
                     pdf_attachment_id = self.env['ir.attachment'].sudo().create({
                         'name': f"ciusro_{message['answer']['invoice']['name'].replace('/', '_')}.pdf",
