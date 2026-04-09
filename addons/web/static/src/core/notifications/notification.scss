@@ -14,30 +14,36 @@
           -webkit-box-orient: vertical;
     }
 
+    .o_notification_close {
+        flex-shrink: 0;
+    }
+
     @include media-breakpoint-up(md) {
         inset: ($o-navbar-height * 1.15) $o-notification-margin auto $o-notification-margin;
         left: auto;
         min-width: $o-notification-min-width-md;
         max-width: $o-notification-max-width-md;
-
-        .o_notification_close {
-            position: absolute;
-            top: 0;
-            right: 0;
-        }
     }
 
     @include media-breakpoint-down(md) {
         inset: auto $o-notification-margin ($o-navbar-height * 0.25) $o-notification-margin;
 
         .o_notification_content {
-          -webkit-line-clamp: 2;
+            -webkit-line-clamp: 2;
+            flex: 0 1 auto;
+            width: auto;
         }
 
-        .o_notification_inner {
-            display: flex;
-            align-items: center;
-            flex-direction: row-reverse;
+        .o_notification_body {
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .o_notification_buttons {
+            flex: 0 0 auto;
+            width: auto;
+            margin-left: auto;
         }
     }
 
