@@ -44,10 +44,6 @@ const deepSerialization = (
             uuidMapping[targetModel] = {};
         }
         if (X2MANY_TYPES.has(field.type) && record[fieldName]) {
-            if (fieldName === "child_prep_line_ids") {
-                //create the prep_line and prep_order before original order is created
-                continue;
-            }
             if (DYNAMIC_MODELS.includes(relatedModel)) {
                 const toUpdate = [];
                 const toCreate = [];

@@ -13,11 +13,11 @@ class PosPrepLine(models.Model):
     uuid = fields.Char(string='Uuid', readonly=True, default=lambda self: str(uuid4()), copy=False)
     cancelled = fields.Float("Quantity of cancelled product")
     combo_line_ids = fields.One2many('pos.prep.line', 'combo_parent_id')
+    product_id = fields.Many2one('product.product', string="Product ID")
+    attribute_value_ids = fields.Many2many('product.template.attribute.value', 'pos_prep_line_product_template_attribute_value_rel', string="Selected Attributes")
 
     # PoS orderline computed fields, we cannot use related fields because the pos line can be deleted
     combo_parent_id = fields.Many2one('pos.prep.line', compute="_compute_combo_fields", store=True, index='btree_not_null')
-    product_id = fields.Many2one('product.product', compute="_compute_combo_fields", store=True)
-    attribute_value_ids = fields.Many2many('product.template.attribute.value', compute="_compute_combo_fields", store=True)
 
     # Prep orderlines group for splitting
     child_prep_line_ids = fields.One2many('pos.prep.line', 'parent_prep_line_id')
@@ -29,8 +29,6 @@ class PosPrepLine(models.Model):
             pos_line = line.pos_order_line_id
             if not pos_line.exists():
                 continue
-            line.attribute_value_ids = pos_line.attribute_value_ids
-            line.product_id = pos_line.product_id
             if pos_line.combo_parent_id:
                 line.combo_parent_id = pos_line.combo_parent_id.prep_line_ids
 

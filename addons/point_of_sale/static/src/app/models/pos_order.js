@@ -969,7 +969,6 @@ const dataMaker = (prepOrPosLine, quantity) => {
     const line = prepOrPosLine.pos_order_line_id || prepOrPosLine;
     const product = line.product_id;
     const attributes = line.attribute_value_ids || [];
-    const trackingStr = product.tracking == "lot" ? _t("Lot:") : _t("SN:");
     return {
         lines: [line],
         data: {
@@ -986,7 +985,6 @@ const dataMaker = (prepOrPosLine, quantity) => {
             group: line?.getCourse?.() || false,
             combo_line_ids: line?.combo_line_ids,
             combo_parent_uuid: line?.combo_parent_id?.uuid,
-            pack_lot_lines: line.pack_lot_ids?.map((l) => `${trackingStr} ${l.lot_name}`),
         },
     };
 };

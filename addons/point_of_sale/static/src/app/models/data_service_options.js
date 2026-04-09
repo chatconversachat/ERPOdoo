@@ -31,10 +31,6 @@ export class DataServiceOptions {
                 key: "uuid",
                 condition: (record) => !record.prep_order_id,
             },
-            "pos.pack.operation.lot": {
-                key: "uuid",
-                condition: (record) => !record.order_id?.finalized && !record.order_id,
-            },
         };
     }
 
@@ -56,7 +52,6 @@ export class DataServiceOptions {
             "pos.order.line": ["uuid"],
             "pos.payment": ["uuid"],
             "product.attribute.custom.value": ["uuid"],
-            "pos.pack.operation.lot": ["uuid"],
             "product.template": ["pos_categ_ids", "write_date"],
             "product.product": ["pos_categ_ids", "barcode"],
             "account.fiscal.position": ["tax_ids"],
