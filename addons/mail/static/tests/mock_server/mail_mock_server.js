@@ -1008,7 +1008,9 @@ function _process_request_for_all(store, name, params, context = {}) {
             ],
             makeKwArgs({ limit: 100 })
         );
-        const memberCount = DiscussChannelMember.search_count([["channel_id", "=", params.channel_id]]);
+        const memberCount = DiscussChannelMember.search_count([
+            ["channel_id", "=", params.channel_id],
+        ]);
         store.add(DiscussChannel.browse(params.channel_id), { member_count: memberCount });
         store.add(DiscussChannelMember.browse(memberIds));
     }
