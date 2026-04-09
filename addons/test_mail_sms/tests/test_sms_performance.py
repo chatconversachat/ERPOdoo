@@ -21,7 +21,7 @@ class TestSMSPerformance(BaseMailPerformance, sms_common.SMSCase):
         })
 
         # prepare recipients to test for more realistic workload
-        cls.partners = cls.env['res.partner'].with_context(cls._test_context).create([
+        cls.partners = cls.env['res.partner'].create([
             {
                 'country_id': cls.env.ref('base.be').id,
                 'email': 'test%s@example.com' % x,
