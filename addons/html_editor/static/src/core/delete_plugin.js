@@ -1104,9 +1104,15 @@ export class DeletePlugin extends Plugin {
             // TODO ABD: add test
             return true;
         }
-        const isZwnbspLinkPad = (node) =>
-            isButton(node.previousSibling) || isButton(node.nextSibling);
-        if (isZwnbsp(textNode) && isZwnbspLinkPad(textNode)) {
+        // FEFFs to the right of a button are considered visible, such that the
+        // user can backspace the cursor into the button without deleting its
+        // first character. FEFFs to the left of an empty button are considered
+        // visible such that the user can delete the empty button without
+        // deleting also the first visble character to its left.
+        const isEmptyButton = (node) => isButton(node) && /^\ufeff*$/.test(node.textContent);
+        const shouldSkipZwnbspLinkPad = (node) =>
+            isButton(node.previousSibling) || isEmptyButton(node.nextSibling);
+        if (isZwnbsp(textNode) && shouldSkipZwnbspLinkPad(textNode)) {
             return true;
         }
         // ZWS and ZWNBSP are invisible.
