@@ -198,6 +198,11 @@
                 t-value="opt_wsale_attributes_top"
             />
 
+            <t t-set="_nb_filter_sections" t-value="(
+                (len(attributes) if opt_wsale_attributes else 0)
+                + (1 if opt_wsale_filter_tags and all_tags else 0)
+                + (1 if opt_wsale_filter_price and available_min_price != available_max_price else 0)
+            )"/>
             <div id="wrap" class="o_wsale_products_page">
                 <div class="oe_structure oe_empty oe_structure_not_nearest" id="oe_structure_website_sale_products_1"/>
                 <div
@@ -840,7 +845,7 @@
                 />
                 <t
                     t-set="_expand_attributes"
-                    t-value="_status == 'active' or len(attributes) &lt; 4"
+                    t-value="_status == 'active' or _nb_filter_sections &lt; 4"
                 />
                 <div
                     t-if="current_attribute_pavs"
@@ -910,15 +915,16 @@
                 <t t-if="opt_wsale_filter_tags and (opt_wsale_attributes or opt_wsale_attributes_top)">
                     <t t-set="_status" t-value="'inactive'"/>
                     <t t-foreach="all_tags" t-as="v" t-if="v.id in tags" t-set="_status" t-value="'active'"/>
+                    <t t-set="_expand_tags" t-value="_status == 'active' or _nb_filter_sections &lt; 4"/>
                     <div t-if="all_tags">
                         <h2 class="accordion-header mb-0" t-attf-id="o_wsale_offcanvas_tags_header">
                             <button
-                                t-attf-class="o_wsale_offcanvas_title accordion-button border-top rounded-0 {{not tags and 'collapsed'}}"
+                                t-attf-class="o_wsale_offcanvas_title accordion-button border-top rounded-0 {{'' if _expand_tags else 'collapsed'}}"
                                 type="button"
                                 t-att-data-status="_status"
                                 data-bs-toggle="collapse"
                                 t-attf-data-bs-target="#o_wsale_offcanvas_tags"
-                                t-att-aria-expanded="_status == 'active' and 'True' or 'False'"
+                                t-att-aria-expanded="_expand_tags"
                                 t-attf-aria-controls="o_wsale_offcanvas_tags"
                             >
                                 <b>Tags</b>
@@ -926,8 +932,8 @@
                         </h2>
                         <div
                             t-attf-id="o_wsale_offcanvas_tags"
-                            t-attf-class="accordion-collapse collapse {{(_status == 'active') and 'show'}}"
-                            t-att-aria-expanded="(_status == 'active') and 'True' or 'False'"
+                            t-attf-class="accordion-collapse collapse {{'show' if _expand_tags else ''}}"
+                            t-att-aria-expanded="_expand_tags"
                             t-attf-aria-labelledby="o_wsale_offcanvas_tags_header"
                         >
                             <div class="accordion-body pt-0">
@@ -1470,22 +1476,23 @@
             t-attf-class="position-relative {{_classes}}"
         >
             <t t-if="is_sidebar_collapsible">
+                <t t-set="_expand_price" t-value="isFilteringByPrice or _nb_filter_sections &lt; 4"/>
                 <div class="accordion-item">
                     <div class="accordion-header h6 mb-0">
                         <button
-                            class="accordion-button px-0 bg-transparent shadow-none"
+                            t-attf-class="accordion-button px-0 bg-transparent shadow-none {{'' if _expand_price else 'collapsed'}}"
                             type="button"
                             data-bs-toggle="collapse"
                             t-attf-data-bs-target="#o_wsale_price_range_option_inner"
                             t-attf-aria-controls="o_wsale_price_range_option_inner"
-                            aria-expanded="true"
+                            t-att-aria-expanded="_expand_price"
                         >
                             <b>Price Range</b>
                         </button>
                     </div>
                     <div
                         id="o_wsale_price_range_option_inner"
-                        class="accordion-collapse collapse show"
+                        t-attf-class="accordion-collapse collapse {{'show' if _expand_price else ''}}"
                     >
                         <input
                             type="range"
@@ -1525,18 +1532,19 @@
     </template>
 
     <template id="website_sale.filter_products_tags" name="Filter by Tags" active="True">
+        <t t-set="_expand_tags" t-value="bool(tags) or _nb_filter_sections &lt; 4"/>
         <div t-if="all_tags" class="accordion-item">
             <div class="accordion-header h6 mb-0">
-                <button class="accordion-button px-0 bg-transparent shadow-none"
+                <button t-attf-class="accordion-button px-0 bg-transparent shadow-none {{'' if _expand_tags else 'collapsed'}}"
                         type="button"
                         data-bs-toggle="collapse"
-                        aria-expanded="true"
+                        t-att-aria-expanded="_expand_tags"
                         t-attf-data-bs-target="#o_wsale_tags_option_inner"
                         t-attf-aria-controls="o_wsale_tags_option_inner">
                     <b>Tags</b>
                 </button>
             </div>
-            <div id="o_wsale_tags_option_inner" class="accordion-collapse collapse show">
+            <div id="o_wsale_tags_option_inner" t-attf-class="accordion-collapse collapse {{'show' if _expand_tags else ''}}">
                 <div class="flex-column mb-3">
                     <t t-call="website_sale.filter_products_tags_list" all_tags="all_tags"/>
                 </div>
