@@ -21,7 +21,7 @@ from odoo.addons.account.tools.partner_identifiers import (
     validate_identifier,
     validation_error_message,
 )
-from odoo.addons.base_vat.models.res_partner import _ref_vat
+from odoo.addons.base_setup.models.res_partner import _ref_vat
 
 _logger = logging.getLogger(__name__)
 
@@ -885,32 +885,6 @@ class ResPartner(models.Model):
         frontend_writable_fields.update({'invoice_sending_method', 'invoice_edi_format'})
 
         return frontend_writable_fields
-
-    def _check_vat(self, validation="error"):
-        for partner in self:
-            vat, _country_code = self._run_vat_checks(partner.commercial_partner_id.country_id, partner.vat,
-                                               partner_name=partner.name, validation=validation)
-            if vat != partner.vat:  # To avoid unnecessary queries (perf tested)
-                partner.vat = vat
-
-    @api.model
-    def _run_vat_checks(self, country, vat, partner_name='', validation='error'):
-        """ Checks a VAT number syntactically to ensure its validity upon saving.
-
-        :param country: a country to check for
-        :param vat: a string with the VAT number to check.
-        :param partner_name: to put into the error message
-        :param validation: if False, it will only return the formatted vat without checking if it valid.
-            if 'error', an incorrect number will raise and if 'setnull' it will just return an empty vat
-
-        :return: A two-elements tuple with:
-
-            1. The vat number
-            2. The country code of the country the VAT number was validated for, if it was validated.
-               False if it could not be validated against the provided or guessed country.
-        """
-        assert validation in (False, 'error', 'setnull')
-        return vat, country and country.code or ''
 
     def _get_vat_required_valid(self, company=None):
         """ Hook for determining VAT validity with more complex VAT requirements. (like VIES)"""
