@@ -742,10 +742,20 @@ class Transaction:
             env.cr.cache.clear()
             break  # all envs of the transaction share the same cursor
 
+    def clear_all(self) -> None:
+        """ Clear the transaction, access and environments. """
+        for env in self.envs:
+            reset_cached_properties(env)
+        self._recent_envs.clear()
+        self.access_read.clear()
+        self.clear()
+
     def reset(self) -> None:
-        """ Reset the transaction.  This clears the transaction, and reassigns
-            the registry on all its environments.  This operation is strongly
-            recommended after reloading the registry.
+        """ Reset the transaction.
+
+        This clears the transaction, and reassigns the registry on all its
+        environments. Use it *only after a commit or rollback* when the registry
+        may have changed!
         """
         # get the registry and rebuild the stack of states
         self.registry = Registry(self.registry.db_name)
@@ -756,19 +766,14 @@ class Transaction:
                 registry_sequence=self._registry_sequence,
             ) for state in self._state_stack]
 
-        for env in self.envs:
-            reset_cached_properties(env)
-        self.access_read.clear()
-        # make all environments weak
-        self._recent_envs.clear()
-        self.clear()
+        self.clear_all()
 
     @contextmanager
     def committing(self):
         """ Context for committing the connection. """
         assert not self._state_stack, "Pending savepoints not released, cannot commit!"
         yield
-        self.clear()
+        self.clear_all()
 
     @contextmanager
     def rollbacking(self):
@@ -801,9 +806,7 @@ class Transaction:
             self.reset()
             return
 
-        self.clear()
-        for env in self.envs:
-            reset_cached_properties(env)
+        self.clear_all()
 
 
 class TransactionState(typing.NamedTuple):

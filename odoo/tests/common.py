@@ -190,7 +190,7 @@ def flushing_cursor(cr: Cursor):
     registry = cr.transaction.registry
     if registry.cache_invalidated:
         registry.signal_changes()
-    cr.transaction.clear()
+    cr.transaction.clear_all()
 
     yield
 
