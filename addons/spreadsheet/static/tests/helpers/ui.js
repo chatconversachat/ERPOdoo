@@ -5,7 +5,7 @@ import { getFixture } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
 import { Component, xml } from "@odoo/owl";
 import { useSpreadsheetNotificationStore } from "@spreadsheet/hooks";
-import { PublicReadonlySpreadsheet } from "@spreadsheet/public_readonly_app/public_readonly";
+// import { PublicReadonlySpreadsheet } from "addons/spreadsheet_dashboard/static/src/public/public_readonly";
 import { getMockEnv, mountWithCleanup } from "@web/../tests/web_test_helpers";
 
 class Parent extends Component {
@@ -42,13 +42,12 @@ export async function mountSpreadsheet(model) {
  * Mount public spreadsheet component with the given data
  * @returns {Promise<HTMLElement>}
  */
-export async function mountPublicSpreadsheet(dataUrl, mode, downloadExcelUrl = "") {
+export async function mountPublicSpreadsheetDashboard(dataUrl, mode) {
     const env = getMockEnv();
     env.isFrozenSpreadsheet = () => true;
     const component = await mountWithCleanup(PublicReadonlySpreadsheet, {
         props: {
             dataUrl,
-            downloadExcelUrl,
             mode,
         },
         noMainContainer: true,
