@@ -12,6 +12,8 @@ import {
 } from "@odoo/hoot-dom";
 import { animationFrame } from "@odoo/hoot-mock";
 import { mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { SwitchCompanyMenu } from "@web/webclient/switch_company_menu/switch_company_menu";
+import { user } from "@web/core/user";
 
 class BasicHookParent extends Component {
     static props = [];
@@ -399,4 +401,51 @@ test("set focused element as active item", async () => {
     expect(component.inputRef.el).toBeFocused();
     expect(component.navigation.activeItem).not.toBeEmpty();
     expect(component.navigation.activeItem.el).toBe(component.inputRef.el);
+});
+
+test("focus not stolen from search input during typing, hovering, and clearing", async () => {
+    const companies = Array.from({ length: 10 }, (_, i) => ({
+        id: i + 1,
+        name: `Company ${i + 1}`,
+        sequence: i,
+        child_ids: [],
+        parent_id: false,
+    }));
+
+    patchWithCleanup(user, {
+        allowedCompaniesWithAncestors: companies,
+        allowedCompanies: companies,
+        activeCompanies: [companies[0]],
+    });
+
+    await mountWithCleanup(SwitchCompanyMenu);
+
+    await click(".dropdown-toggle");
+    await animationFrame();
+
+    const searchInput = ".dropdown-menu input";
+    const inputEl = queryOne(searchInput);
+
+    // Check initial focus
+    expect(searchInput).toHaveCount(1);
+    expect(searchInput).toBeFocused();
+
+    await hover(".dropdown-menu .o_switch_company_item:nth-child(2)");
+    await animationFrame();
+    expect(searchInput).toBeFocused();
+
+    inputEl.value = "Company 2";
+    await manuallyDispatchProgrammaticEvent(inputEl, "input");
+    await animationFrame();
+
+    expect(".dropdown-menu .o_switch_company_item").toHaveCount(1);
+
+    expect(searchInput).toBeFocused();
+
+    inputEl.value = "";
+    await manuallyDispatchProgrammaticEvent(inputEl, "input");
+    await animationFrame();
+
+    expect(".dropdown-menu .o_switch_company_item").toHaveCount(10);
+    expect(searchInput).toBeFocused();
 });
