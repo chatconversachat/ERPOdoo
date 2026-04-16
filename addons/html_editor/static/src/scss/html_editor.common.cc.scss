@@ -315,7 +315,7 @@
         // Those color classes color multiple elements when applied on a snippet.
         // Those rules are not important so that they can be overridden through
         // bg and text utility classes.
-        :root :where(.o_cc#{$index}) {
+        .o_cc#{$index} {
             @include o-cc-emit-styles($index);
         }
     }
@@ -597,7 +597,7 @@
 
 
     // ── Navbar ───────────────────────────────────────────────────────────────
-    :where(.navbar) {
+    :where(.navbar), &:where(.navbar) {
         // Mirrors the "light" navbar variable pattern: color at reduced opacity,
         // full opacity on active, slightly reduced for hover/brand.
         --navbar-color:               #{rgba($text-color, .55)};
@@ -614,7 +614,7 @@
 
 
     // ── Cards ─────────────────────────────────────────────────────────────────
-    :where(.card), &.card {
+    :where(.card), &:where(.card) {
         --card-color: #{$text-color};
         --card-bg: #{$bg-color};
         --card-border-color: #{$-border-color};

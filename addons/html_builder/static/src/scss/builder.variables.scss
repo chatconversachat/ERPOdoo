@@ -236,9 +236,10 @@ $o-we-sidebar-content-field-toggle-control-bg: $o-we-fg-lighter !default;
 @mixin o-apply-colors($identifier, $with-extras: true, $background: $body-bg) {
     $-related-color: o-related-color($identifier, $max-recursions: 10);
     @if type-of($-related-color) == 'number' {
-        // This is a preset to be applied, just extend it. This should probably
-        // be avoided and use the class in XML if possible.
-        @extend .o_cc#{$-related-color};
+        // Apply preset styles directly instead of using @extend to avoid
+        // specificity issues. This emits the same CSS vars and properties
+        // that .o_cc#{N} would provide, without the coupling.
+        @include o-cc-emit-styles($-related-color);
     } @else {
         $-color: o-color($-related-color);
         @if $-color {
