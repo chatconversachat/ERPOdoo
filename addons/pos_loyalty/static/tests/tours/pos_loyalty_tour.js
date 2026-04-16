@@ -215,7 +215,7 @@ registry.category("web_tour.tours").add("PosCouponTour5", {
             ProductScreen.clickPartnerButton(),
             ProductScreen.clickCustomer("AAAA"),
             ProductScreen.addOrderline("Test Product 1", "1", "100"),
-            PosLoyalty.pointsAwardedAre("115"),
+            PosLoyalty.pointsAwardedAre("100"),
             PosLoyalty.clickDiscountButton(),
             Dialog.confirm(),
             ProductScreen.totalAmountIs("92.00"),
