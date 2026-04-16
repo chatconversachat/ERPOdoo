@@ -1,10 +1,10 @@
 import { BaseOptionComponent } from "@html_builder/core/base_option_component";
 import { useDomState } from "@html_builder/core/utils";
+import { onWillStart } from "@odoo/owl";
 import { getModelName } from "./utils";
 import { FormActionFieldsOption } from "./form_action_fields_option";
 import { session } from "@web/session";
 import { selectElements } from "@html_editor/utils/dom_traversal";
-import { getParsedDataFor } from "@website/js/utils";
 import { registry } from "@web/core/registry";
 
 export class FormOption extends BaseOptionComponent {
@@ -13,6 +13,17 @@ export class FormOption extends BaseOptionComponent {
     static dependencies = ["websiteFormOption"];
     static components = { FormActionFieldsOption };
     static async cleanForSave(el, { dependencies, services }) {
+        await dependencies.websiteFormOption.getDefaultEmailTo();
+        for (const formEl of selectElements(
+            el,
+            ".s_website_form form[data-model_name='mail.mail']"
+        )) {
+            dependencies.websiteFormOption.addHiddenField(
+                formEl,
+                dependencies.websiteFormOption.getEmailToValue(formEl),
+                "email_to"
+            );
+        }
         for (const sigEl of el.querySelectorAll("input[name=website_form_signature]")) {
             sigEl.remove();
         }
@@ -40,7 +51,7 @@ export class FormOption extends BaseOptionComponent {
 
     setup() {
         super.setup();
-        const { prepareFormModel, applyFormModel, fetchModels } =
+        const { prepareFormModel, applyFormModel, fetchModels, getDefaultEmailTo } =
             this.dependencies.websiteFormOption;
         this.hasRecaptchaKey = !!session.recaptcha_public_key;
 
@@ -51,13 +62,7 @@ export class FormOption extends BaseOptionComponent {
             ".s_website_form_field:not(.s_website_form_dnone)"
         );
         this.showEndMessage = false;
-        // Get the email_to value from the data-for attribute if it exists. We
-        // use it if there is no value on the email_to input.
-        this.formId = el.id;
-        const dataForValues = getParsedDataFor(this.formId, el.ownerDocument);
-        if (dataForValues) {
-            this.dataForEmailTo = dataForValues["email_to"];
-        }
+        onWillStart(() => getDefaultEmailTo());
         this.state = useDomState(async (el) => {
             const modelName = getModelName(el);
 
