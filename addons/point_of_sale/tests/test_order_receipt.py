@@ -3,6 +3,7 @@
 import base64
 import logging
 from datetime import datetime
+from unittest.mock import patch
 
 from odoo.tools import DEFAULT_SERVER_DATE_FORMAT, DEFAULT_SERVER_DATETIME_FORMAT
 from odoo.tests import tagged
@@ -215,3 +216,31 @@ class TestPosOrderReceipt(TestPointOfSaleHttpCommon):
 
         logo_image = data['backend_data']['image']['logo']
         self.assertTrue(logo_image.startswith('data:image/svg+xml;base64,'))
+
+    def test_action_send_basic_receipt(self):
+        session = self.env['pos.session'].create({
+            'config_id': self.main_pos_config.id,
+            'user_id': self.env.user.id,
+            'state': 'opened',
+        })
+        order = self.env['pos.order'].create({
+            'partner_id': self.example_partner.id,
+            'config_id': self.main_pos_config.id,
+            'session_id': session.id,
+            'amount_total': 10.00,
+            'amount_tax': 0.00,
+            'amount_paid': 10.00,
+            'amount_return': 0.00,
+            'state': 'paid',
+        })
+        with patch.object(self.env.registry['pos.order'], 'order_receipt_generate_image', return_value=b'Receipt'):
+            order.action_send_receipt('test1@example.com')
+            attachments = self.env['ir.attachment'].search([('res_model', '=', 'pos.order'), ('res_id', '=', order.id)])
+            self.assertEqual(len(attachments), 1, "Should have 1 attachment when basic receipt is False")
+
+            attachments.unlink()
+
+            self.main_pos_config.basic_receipt = True
+            order.action_send_receipt('test2@example.com')
+            attachments = self.env['ir.attachment'].search([('res_model', '=', 'pos.order'), ('res_id', '=', order.id)])
+            self.assertEqual(len(attachments), 2, "Should have 2 attachments when basic receipt is True")
