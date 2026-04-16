@@ -1117,551 +1117,550 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         return constraints
 
     # TODO: To delete; everything below
-
     # -------------------------------------------------------------------------
     # EXPORT: Gathering data
     # -------------------------------------------------------------------------
 
-    def _ubl_add_values_company(self, vals, company):
-        # EXTENDS account.edi.ubl
-        super()._ubl_add_values_company(vals, company)
-
-    def _add_invoice_config_vals(self, vals):
-        # EXTENDS account.edi.ubl
-        super()._add_invoice_config_vals(vals)
-        invoice = vals['invoice']
-        self._ubl_add_values_company(vals, invoice.company_id)
-        self._ubl_add_values_currency(vals, invoice.currency_id)
-        self._ubl_add_values_customer(vals, invoice.partner_id)
-        self._ubl_add_values_delivery(vals, invoice.partner_shipping_id or invoice.partner_id)
-
-    def _setup_base_lines(self, vals):
-        # OVERRIDE
-        AccountTax = self.env['account.tax']
-        company = vals['company']
-
-        # Avoid negative unit price.
-        self._ubl_turn_base_lines_price_unit_as_always_positive(vals)
-
-        # Manage taxes for emptying.
-        vals['base_lines'] = self._ubl_turn_emptying_taxes_as_new_base_lines(vals['base_lines'], company, vals)
-
-        vals['_ubl_values'] = {}
-        for base_line in vals['base_lines']:
-            base_line['_ubl_values'] = {}
-
-        # Global rounding of tax_details using 6 digits.
-        AccountTax._round_raw_total_excluded(vals['base_lines'], company)
-        AccountTax._round_raw_total_excluded(vals['base_lines'], company, in_foreign_currency=False)
-        AccountTax._add_and_round_raw_gross_total_excluded_and_discount(vals['base_lines'], company)
-        AccountTax._add_and_round_raw_gross_total_excluded_and_discount(vals['base_lines'], company, in_foreign_currency=False)
-        AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company)
-        AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company, in_foreign_currency=False)
-
-    def _add_invoice_line_vals(self, vals):
-        # OVERRIDE
-        # Those temporary values are wrongly computed and the similar data are added to the base lines in
-        # 'setup_base_lines' because we need to compute them on all lines at once instead of on each line
-        # separately.
-        pass
-
-    # -------------------------------------------------------------------------
-    # EXPORT: Build Nodes
-    # -------------------------------------------------------------------------
-
-    def _ubl_default_tax_category_grouping_key(self, base_line, tax_data, vals, currency):
-        # EXTENDS
-        # Recycling contribution taxes / excises should not appear anywhere as taxes but as allowances/charges.
-        # Cash rounding lines should not appear as lines but in PayableRoundingAmount.
-        # Since this method produces a default 0% tax automatically when no tax is set on the line by default,
-        # we have to do something here to avoid it.
-        if (
-            self._ubl_is_cash_rounding_base_line(base_line)
-            or self._ubl_is_recycling_contribution_tax(tax_data)
-            or self._ubl_is_excise_tax(tax_data)
-        ):
-            return
-        return super()._ubl_default_tax_category_grouping_key(base_line, tax_data, vals, currency)
-
-    def _add_invoice_line_id_nodes(self, line_node, vals):
-        # OVERRIDE
-        sub_vals = {
-            **vals,
-            'line_node': line_node,
-            'base_line': vals['line_vals']['base_line'],
-        }
-        self._ubl_add_line_id_node(sub_vals)
-
-    def _add_invoice_line_note_nodes(self, line_node, vals):
-        # OVERRIDE
-        sub_vals = {
-            **vals,
-            'line_node': line_node,
-            'base_line': vals['line_vals']['base_line'],
-        }
-        self._ubl_add_line_note_nodes(sub_vals)
-
-    def _add_invoice_line_allowance_charge_nodes(self, line_node, vals):
-        # OVERRIDE
-        sub_vals = {
-            **vals,
-            'line_node': line_node,
-            'base_line': vals['line_vals']['base_line'],
-        }
-        self._ubl_add_line_allowance_charge_nodes(sub_vals)
-
-        # Discount.
-        self._ubl_add_line_allowance_charge_nodes_for_discount(sub_vals)
-
-        # Recycling contribution taxes.
-        self._ubl_add_line_allowance_charge_nodes_for_recycling_contribution_taxes(sub_vals)
-
-        # Excise taxes.
-        self._ubl_add_line_allowance_charge_nodes_for_excise_taxes(sub_vals)
-
-    def _add_invoice_line_amount_nodes(self, line_node, vals):
-        # OVERRIDE
-        sub_vals = {
-            **vals,
-            'line_node': line_node,
-            'base_line': vals['line_vals']['base_line'],
-        }
-
-        if vals['document_type'] == 'credit_note':
-            self._ubl_add_line_credited_quantity_node(sub_vals)
-        else:
-            self._ubl_add_line_invoiced_quantity_node(sub_vals)
-
-        self._ubl_add_line_extension_amount_node(sub_vals)
-
-    def _ubl_add_line_period_nodes(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_line_period_nodes(vals)
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
-        base_line = vals['line_vals']['base_line']
-        nodes = vals['line_node']['cac:InvoicePeriod']
-        if base_line.get('deferred_start_date') or base_line.get('deferred_end_date'):
-            nodes.append({
-                'cbc:StartDate': {'_text': base_line['deferred_start_date']},
-                'cbc:EndDate': {'_text': base_line['deferred_end_date']},
-            })
-
-    def _add_invoice_line_period_nodes(self, line_node, vals):
-        # OVERRIDE
-        sub_vals = {
-            **vals,
-            'line_node': line_node,
-            'base_line': vals['line_vals']['base_line'],
-        }
-        self._ubl_add_line_period_nodes(sub_vals)
-
-    def _add_invoice_line_tax_total_nodes(self, line_node, vals):
-        # OVERRIDE
-        sub_vals = {
-            **vals,
-            'line_node': line_node,
-            'base_line': vals['line_vals']['base_line'],
-        }
-        self._ubl_add_line_tax_totals_nodes(sub_vals)
-
-    def _add_invoice_line_item_nodes(self, line_node, vals):
-        # OVERRIDE
-        sub_vals = {
-            **vals,
-            'line_node': line_node,
-            'base_line': vals['line_vals']['base_line'],
-        }
-        self._ubl_add_line_item_node(sub_vals)
-
-    def _add_invoice_line_pricing_reference_nodes(self, line_node, vals):
-        # OVERRIDE
-        sub_vals = {
-            **vals,
-            'line_node': line_node,
-            'base_line': vals['line_vals']['base_line'],
-        }
-        self._ubl_add_line_pricing_reference_node(sub_vals)
-
-    def _add_invoice_line_tax_category_nodes(self, line_node, vals):
-        # OVERRIDE
-        pass
-
-    def _add_invoice_line_price_nodes(self, line_node, vals):
-        # OVERRIDE
-        sub_vals = {
-            **vals,
-            'line_node': line_node,
-            'base_line': vals['line_vals']['base_line'],
-        }
-        self._ubl_add_line_price_node(sub_vals)
-
-    def _line_nodes_filter_base_lines(self, vals, filter_function=None):
-        # EXTENDS account.edi.xml.ubl
-        # Early payment discount lines should not appear as lines but as allowances/charges.
-        # Cash rounding lines should not appear as lines but in PayableRoundingAmount.
-        def new_filter_function(base_line):
-            if self._ubl_is_early_payment_base_line(base_line) or self._ubl_is_cash_rounding_base_line(base_line):
-                return False
-            return not filter_function or filter_function(base_line)
-
-        return super()._line_nodes_filter_base_lines(vals, filter_function=new_filter_function)
-
-    def _ubl_add_invoice_line_node(self, vals):
-        # OVERRIDE. For retro-compatibility, ensure '_get_invoice_line_node' is called.
-        sub_vals = {
-            **vals,
-            'base_line': vals['line_vals']['base_line'],
-        }
-        vals['line_node'].update(self._get_invoice_line_node(sub_vals))
-
-    def _ubl_add_credit_note_line_node(self, vals):
-        # OVERRIDE. For retro-compatbility, ensure '_get_invoice_line_node' is called.
-        sub_vals = {
-            **vals,
-            'base_line': vals['line_vals']['base_line'],
-        }
-        vals['line_node'].update(self._get_invoice_line_node(sub_vals))
-
-    def _add_invoice_line_nodes(self, document_node, vals):
-        # OVERRIDE
-        sub_vals = {
-            **vals,
-            'document_node': document_node,
-            'currency': vals['currency_id'],
-        }
-        if vals['document_type'] == 'invoice':
-            self._ubl_add_invoice_line_nodes(sub_vals)
-        elif vals['document_type'] == 'credit_note':
-            self._ubl_add_credit_note_line_nodes(sub_vals)
-
-    def _ubl_get_partner_address_node(self, vals, partner):
-        # EXTENDS account.edi.ubl
-        node = super()._ubl_get_partner_address_node(vals, partner)
-        node['cbc:CountrySubentityCode'] = None
-        node['cac:Country']['cbc:Name'] = None
-        return node
-
-    def _ubl_add_party_endpoint_id_node(self, vals):
-        # EXTENDS account.edi.ubl
-        super()._ubl_add_party_endpoint_id_node(vals)
-        partner = vals['party_vals']['partner']
-        commercial_partner = partner.commercial_partner_id
-        if commercial_partner.peppol_endpoint and commercial_partner.peppol_eas:
-            vals['party_node']['cbc:EndpointID']['_text'] = commercial_partner.peppol_endpoint
-            vals['party_node']['cbc:EndpointID']['schemeID'] = commercial_partner.peppol_eas
-
-    def _ubl_add_party_identification_nodes(self, vals):
-        # EXTENDS account.edi.ubl
-        super()._ubl_add_party_identification_nodes(vals)
-        nodes = vals['party_node']['cac:PartyIdentification']
-        partner = vals['party_vals']['partner']
-        commercial_partner = partner.commercial_partner_id
-        country_code = commercial_partner.country_code
-        if country_code == 'BE' and commercial_partner.company_registry:
-            nodes.append({
-                'cbc:ID': {
-                    '_text': be_vat.compact(commercial_partner.company_registry),
-                    'schemeID': '0208',
-                },
-            })
-        elif commercial_partner.ref and country_code != 'DK':  # DK-R-013
-            nodes.append({
-                'cbc:ID': {
-                    '_text': commercial_partner.ref,
-                    'schemeID': None,
-                },
-            })
-
-    def _ubl_add_party_tax_scheme_nodes(self, vals):
-        # EXTENDS account.edi.ubl
-        super()._ubl_add_party_tax_scheme_nodes(vals)
-        nodes = vals['party_node']['cac:PartyTaxScheme']
-        partner = vals['party_vals']['partner']
-        commercial_partner = partner.commercial_partner_id
-
-        if commercial_partner.vat and commercial_partner.vat != '/':
-            vat = commercial_partner.vat
-            country_code = commercial_partner.country_id.code
-            if country_code in GST_COUNTRY_CODES:
-                tax_scheme_id = 'GST'
-            else:
-                tax_scheme_id = 'VAT'
-
-            if country_code == 'HU' and not vat.upper().startswith('HU'):
-                vat = 'HU' + vat[:8]
-
-            nodes.append({
-                'cbc:CompanyID': {'_text': vat},
-                'cac:TaxScheme': {
-                    'cbc:ID': {'_text': tax_scheme_id},
-                },
-            })
-        elif commercial_partner.peppol_endpoint and commercial_partner.peppol_eas:
-            # TaxScheme based on partner's EAS/Endpoint.
-            nodes.append({
-                'cbc:CompanyID': {'_text': commercial_partner.peppol_endpoint},
-                'cac:TaxScheme': {
-                    'cbc:ID': {'_text': commercial_partner.peppol_eas},
-                },
-            })
-
-    def _ubl_add_party_legal_entity_nodes(self, vals):
-        # EXTENDS account.edi.ubl
-        super()._ubl_add_party_legal_entity_nodes(vals)
-        nodes = vals['party_node']['cac:PartyLegalEntity']
-        partner = vals['party_vals']['partner']
-        commercial_partner = partner.commercial_partner_id
-
-        if commercial_partner.peppol_eas in ('0106', '0190'):
-            nl_id = commercial_partner.peppol_endpoint
-        else:
-            nl_id = commercial_partner.company_registry
-
-        if commercial_partner.country_code == 'NL' and nl_id:
-            # For NL, VAT can be used as a Peppol endpoint, but KVK/OIN has to be used as PartyLegalEntity/CompanyID
-            # To implement a workaround on stable, company_registry field is used without recording whether
-            # the number is a KVK or OIN, and the length of the number (8 = KVK, 20 = OIN) is used to determine the type
-            nodes.append({
-                'cbc:RegistrationName': {'_text': commercial_partner.name},
-                'cbc:CompanyID': {
-                    '_text': nl_id,
-                    'schemeID': '0190' if len(nl_id) == 20 else '0106',
-                },
-            })
-        elif commercial_partner.country_code == 'LU' and commercial_partner.company_registry:
-            nodes.append({
-                'cbc:RegistrationName': {'_text': commercial_partner.name},
-                'cbc:CompanyID': {
-                    '_text': commercial_partner.company_registry,
-                    'schemeID': None,
-                },
-            })
-        elif commercial_partner.country_code == 'SE' and commercial_partner.company_registry:
-            nodes.append({
-                'cbc:RegistrationName': {'_text': commercial_partner.name},
-                'cbc:CompanyID': {
-                    '_text': ''.join(char for char in commercial_partner.company_registry if char.isdigit()),
-                },
-            })
-        elif commercial_partner.country_code == 'BE' and commercial_partner.company_registry:
-            nodes.append({
-                'cbc:RegistrationName': {'_text': commercial_partner.name},
-                'cbc:CompanyID': {
-                    '_text': be_vat.compact(commercial_partner.company_registry),
-                    'schemeID': '0208',
-                },
-            })
-        elif (
-            commercial_partner.country_code == 'DK'
-            and commercial_partner.peppol_eas == '0184'
-            and commercial_partner.peppol_endpoint
-        ):
-            nodes.append({
-                'cbc:RegistrationName': {'_text': commercial_partner.name},
-                'cbc:CompanyID': {
-                    '_text': commercial_partner.peppol_endpoint,
-                    'schemeID': '0184',
-                },
-            })
-        elif commercial_partner.vat and commercial_partner.vat != '/':
-            nodes.append({
-                'cbc:RegistrationName': {'_text': commercial_partner.name},
-                'cbc:CompanyID': {
-                    '_text': commercial_partner.vat,
-                    'schemeID': None,
-                },
-            })
-        elif commercial_partner.peppol_endpoint:
-            nodes.append({
-                'cbc:RegistrationName': {'_text': commercial_partner.name},
-                'cbc:CompanyID': {
-                    '_text': commercial_partner.peppol_endpoint,
-                    'schemeID': None,
-                },
-            })
-
-    def _ubl_add_accounting_supplier_party_tax_scheme_nodes(self, vals):
-        # EXTENDS account.edi.ubl
-        super()._ubl_add_accounting_supplier_party_tax_scheme_nodes(vals)
-        nodes = vals['party_node']['cac:PartyTaxScheme']
-        partner = vals['party_vals']['partner']
-        commercial_partner = partner.commercial_partner_id
-
-        if commercial_partner.country_code == 'NO':
-            nodes.append({
-                'cbc:CompanyID': {'_text': "Foretaksregisteret"},
-                'cac:TaxScheme': {
-                    'cbc:ID': {'_text': "TAX"},
-                },
-            })
-
-        if commercial_partner.country_code == 'SE':
-            nodes.append({
-                'cbc:CompanyID': {'_text': "GODKÄND FÖR F-SKATT"},
-                'cac:TaxScheme': {
-                    'cbc:ID': {'_text': "TAX"},
-                },
-            })
-
-    def _add_invoice_accounting_supplier_party_nodes(self, document_node, vals):
-        # OVERRIDE
-        sub_vals = {
-            **vals,
-            'document_node': document_node,
-        }
-        self._ubl_add_accounting_supplier_party_node(sub_vals)
-
-    def _add_invoice_accounting_customer_party_nodes(self, document_node, vals):
-        # OVERRIDE
-        sub_vals = {
-            **vals,
-            'document_node': document_node,
-        }
-        self._ubl_add_accounting_customer_party_node(sub_vals)
-
-    def _ubl_get_delivery_node_from_delivery_address(self, vals):
-        # EXTENDS account.edi.ubl
-        node = super()._ubl_get_delivery_node_from_delivery_address(vals)
-        invoice = vals['invoice']
-
-        if invoice.delivery_date:
-            node['cbc:ActualDeliveryDate']['_text'] = invoice.delivery_date
-
-        # Intracom delivery inside European area.
-        customer = vals['customer']
-        supplier = vals['supplier']
-        if (
-            customer.country_id.code in EUROPEAN_ECONOMIC_AREA_COUNTRY_CODES
-            and supplier.country_id.code in EUROPEAN_ECONOMIC_AREA_COUNTRY_CODES
-            and supplier.country_id != customer.country_id
-        ):
-            node['cbc:ActualDeliveryDate']['_text'] = invoice.invoice_date
-        return node
-
-    def _add_invoice_delivery_nodes(self, document_node, vals):
-        # OVERRIDE
-        sub_vals = {
-            **vals,
-            'document_node': document_node,
-        }
-        self._ubl_add_invoice_delivery_nodes(sub_vals)
-        # Retro-compatibility with the "old" code.
-        if document_node['cac:Delivery']:
-            document_node['cac:Delivery'] = document_node['cac:Delivery'][0]
-
-    def _add_invoice_allowance_charge_nodes(self, document_node, vals):
-        # OVERRIDE
-        sub_vals = {
-            **vals,
-            'document_node': document_node,
-            'currency': vals['currency_id'],
-        }
-        self._ubl_add_allowance_charge_nodes(sub_vals)
-
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
-        # Early payment discount lines are treated as allowances/charges.
-        self._ubl_add_allowance_charge_nodes_early_payment_discount(sub_vals)
-
-    def _ubl_get_tax_subtotal_node(self, vals, tax_subtotal):
-        # EXTENDS account.edi.xml.ubl
-        node = super()._ubl_get_tax_subtotal_node(vals, tax_subtotal)
-
-        # [BR-S-08]/[BR-E-08]/[BR-Z-08]/... cac:TaxSubtotal -> cbc:TaxableAmount should be
-        # computed based on the cbc:LineExtensionAmount of each line linked to the tax.
-        # This applies to all tax category codes (S, E, Z, AE, etc.) as each has a
-        # corresponding BR-*-08 schematron rule requiring this consistency.
-        currency = tax_subtotal['currency']
-        corresponding_line_node_amounts = [
-            line_node['cbc:LineExtensionAmount']['_text']
-            for tax_category_node in node['cac:TaxCategory']
-            for line_key in ('cac:InvoiceLine', 'cac:CreditNoteLine', 'cac:DebitNoteLine')
-            for line_node in vals['document_node'].get(line_key, [])
-            for line_node_tax_category_node in line_node['cac:Item']['cac:ClassifiedTaxCategory']
-            if (
-                line_node_tax_category_node['cbc:ID']['_text'] == tax_category_node['cbc:ID']['_text']
-                and line_node_tax_category_node['cbc:Percent']['_text'] == tax_category_node['cbc:Percent']['_text']
-                and line_node_tax_category_node['_currency'] == tax_category_node['_currency']
-            )
-        ] + [
-            -allowance_node['cbc:Amount']['_text']
-            for tax_category_node in node['cac:TaxCategory']
-            for allowance_node in vals['document_node']['cac:AllowanceCharge']
-            if allowance_node['cbc:ChargeIndicator']['_text'] == 'false'
-            for allowance_node_tax_category_node in allowance_node['cac:TaxCategory']
-            if (
-                allowance_node_tax_category_node['cbc:ID']['_text'] == tax_category_node['cbc:ID']['_text']
-                and allowance_node_tax_category_node['cbc:Percent']['_text'] == tax_category_node['cbc:Percent']['_text']
-                and allowance_node_tax_category_node['_currency'] == tax_category_node['_currency']
-            )
-        ] + [
-            allowance_node['cbc:Amount']['_text']
-            for tax_category_node in node['cac:TaxCategory']
-            for allowance_node in vals['document_node']['cac:AllowanceCharge']
-            if allowance_node['cbc:ChargeIndicator']['_text'] == 'true'
-            for allowance_node_tax_category_node in allowance_node['cac:TaxCategory']
-            if (
-                allowance_node_tax_category_node['cbc:ID']['_text'] == tax_category_node['cbc:ID']['_text']
-                and allowance_node_tax_category_node['cbc:Percent']['_text'] == tax_category_node['cbc:Percent']['_text']
-                and allowance_node_tax_category_node['_currency'] == tax_category_node['_currency']
-            )
-        ]
-        if corresponding_line_node_amounts:
-            node['cbc:TaxableAmount'] = {
-                '_text': FloatFmt(sum(corresponding_line_node_amounts), min_dp=currency.decimal_places),
-                'currencyID': currency.name,
-            }
-
-        return node
-
-    def _ubl_tax_totals_node_grouping_key(self, base_line, tax_data, vals, currency):
-        # EXTENDS account.edi.xml.ubl
-        tax_total_keys = super()._ubl_tax_totals_node_grouping_key(base_line, tax_data, vals, currency)
-
-        # WithholdingTaxTotal is not allowed.
-        # Instead, withholding tax amounts are reported as a PrepaidAmount.
-        if tax_total_keys['tax_total_key'] and tax_total_keys['tax_total_key']['is_withholding']:
-            tax_total_keys['tax_total_key'] = None
-
-        tax_category_key = tax_total_keys['tax_category_key']
-        if (
-            tax_category_key
-            and tax_category_key['tax_category_code'] == 'E'
-            and not tax_category_key.get('tax_exemption_reason')
-            ):
-            tax_category_key['tax_exemption_reason'] = _("Exempt from tax")
-        # In case of multi-currencies, there will be 2 TaxTotals but the one expressed in
-        # foreign currency must not have any TaxSubtotal.
-        company_currency = vals['company'].currency_id
-        if (
-            tax_total_keys['tax_subtotal_key']
-            and company_currency != vals['currency']
-            and tax_total_keys['tax_subtotal_key']['currency'] == company_currency
-        ):
-            tax_total_keys['tax_subtotal_key'] = None
-
-        return tax_total_keys
-
-    def _add_invoice_tax_total_nodes(self, document_node, vals):
-        # OVERRIDE
-        sub_vals = {
-            **vals,
-            'document_node': document_node,
-            'currency': vals['currency_id'],
-        }
-        self._ubl_add_tax_totals_nodes(sub_vals)
-
-    def _add_invoice_monetary_total_vals(self, vals):
-        # OVERRIDE
-        pass
-
-    def _import_invoice_ubl_cii(self, invoice, file_data, new=False):
-        """
-        :param account.move invoice:
-        """
-        return self._ubl_import_invoice(invoice, file_data, new=new)
+    # def _ubl_add_values_company(self, vals, company):
+    #     # EXTENDS account.edi.ubl
+    #     super()._ubl_add_values_company(vals, company)
+    #
+    # def _add_invoice_config_vals(self, vals):
+    #     # EXTENDS account.edi.ubl
+    #     super()._add_invoice_config_vals(vals)
+    #     invoice = vals['invoice']
+    #     self._ubl_add_values_company(vals, invoice.company_id)
+    #     self._ubl_add_values_currency(vals, invoice.currency_id)
+    #     self._ubl_add_values_customer(vals, invoice.partner_id)
+    #     self._ubl_add_values_delivery(vals, invoice.partner_shipping_id or invoice.partner_id)
+    #
+    # def _setup_base_lines(self, vals):
+    #     # OVERRIDE
+    #     AccountTax = self.env['account.tax']
+    #     company = vals['company']
+    #
+    #     # Avoid negative unit price.
+    #     self._ubl_turn_base_lines_price_unit_as_always_positive(vals)
+    #
+    #     # Manage taxes for emptying.
+    #     vals['base_lines'] = self._ubl_turn_emptying_taxes_as_new_base_lines(vals['base_lines'], company, vals)
+    #
+    #     vals['_ubl_values'] = {}
+    #     for base_line in vals['base_lines']:
+    #         base_line['_ubl_values'] = {}
+    #
+    #     # Global rounding of tax_details using 6 digits.
+    #     AccountTax._round_raw_total_excluded(vals['base_lines'], company)
+    #     AccountTax._round_raw_total_excluded(vals['base_lines'], company, in_foreign_currency=False)
+    #     AccountTax._add_and_round_raw_gross_total_excluded_and_discount(vals['base_lines'], company)
+    #     AccountTax._add_and_round_raw_gross_total_excluded_and_discount(vals['base_lines'], company, in_foreign_currency=False)
+    #     AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company)
+    #     AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company, in_foreign_currency=False)
+    #
+    # def _add_invoice_line_vals(self, vals):
+    #     # OVERRIDE
+    #     # Those temporary values are wrongly computed and the similar data are added to the base lines in
+    #     # 'setup_base_lines' because we need to compute them on all lines at once instead of on each line
+    #     # separately.
+    #     pass
+    #
+    # # -------------------------------------------------------------------------
+    # # EXPORT: Build Nodes
+    # # -------------------------------------------------------------------------
+    #
+    # def _ubl_default_tax_category_grouping_key(self, base_line, tax_data, vals, currency):
+    #     # EXTENDS
+    #     # Recycling contribution taxes / excises should not appear anywhere as taxes but as allowances/charges.
+    #     # Cash rounding lines should not appear as lines but in PayableRoundingAmount.
+    #     # Since this method produces a default 0% tax automatically when no tax is set on the line by default,
+    #     # we have to do something here to avoid it.
+    #     if (
+    #         self._ubl_is_cash_rounding_base_line(base_line)
+    #         or self._ubl_is_recycling_contribution_tax(tax_data)
+    #         or self._ubl_is_excise_tax(tax_data)
+    #     ):
+    #         return
+    #     return super()._ubl_default_tax_category_grouping_key(base_line, tax_data, vals, currency)
+    #
+    # def _add_invoice_line_id_nodes(self, line_node, vals):
+    #     # OVERRIDE
+    #     sub_vals = {
+    #         **vals,
+    #         'line_node': line_node,
+    #         'base_line': vals['line_vals']['base_line'],
+    #     }
+    #     self._ubl_add_line_id_node(sub_vals)
+    #
+    # def _add_invoice_line_note_nodes(self, line_node, vals):
+    #     # OVERRIDE
+    #     sub_vals = {
+    #         **vals,
+    #         'line_node': line_node,
+    #         'base_line': vals['line_vals']['base_line'],
+    #     }
+    #     self._ubl_add_line_note_nodes(sub_vals)
+    #
+    # def _add_invoice_line_allowance_charge_nodes(self, line_node, vals):
+    #     # OVERRIDE
+    #     sub_vals = {
+    #         **vals,
+    #         'line_node': line_node,
+    #         'base_line': vals['line_vals']['base_line'],
+    #     }
+    #     self._ubl_add_line_allowance_charge_nodes(sub_vals)
+    #
+    #     # Discount.
+    #     self._ubl_add_line_allowance_charge_nodes_for_discount(sub_vals)
+    #
+    #     # Recycling contribution taxes.
+    #     self._ubl_add_line_allowance_charge_nodes_for_recycling_contribution_taxes(sub_vals)
+    #
+    #     # Excise taxes.
+    #     self._ubl_add_line_allowance_charge_nodes_for_excise_taxes(sub_vals)
+    #
+    # def _add_invoice_line_amount_nodes(self, line_node, vals):
+    #     # OVERRIDE
+    #     sub_vals = {
+    #         **vals,
+    #         'line_node': line_node,
+    #         'base_line': vals['line_vals']['base_line'],
+    #     }
+    #
+    #     if vals['document_type'] == 'credit_note':
+    #         self._ubl_add_line_credited_quantity_node(sub_vals)
+    #     else:
+    #         self._ubl_add_line_invoiced_quantity_node(sub_vals)
+    #
+    #     self._ubl_add_line_extension_amount_node(sub_vals)
+    #
+    # def _ubl_add_line_period_nodes(self, vals):
+    #     # EXTENDS account.edi.xml.ubl
+    #     super()._ubl_add_line_period_nodes(vals)
+    #     invoice = vals.get('invoice')
+    #     if not invoice:
+    #         return
+    #
+    #     base_line = vals['line_vals']['base_line']
+    #     nodes = vals['line_node']['cac:InvoicePeriod']
+    #     if base_line.get('deferred_start_date') or base_line.get('deferred_end_date'):
+    #         nodes.append({
+    #             'cbc:StartDate': {'_text': base_line['deferred_start_date']},
+    #             'cbc:EndDate': {'_text': base_line['deferred_end_date']},
+    #         })
+    #
+    # def _add_invoice_line_period_nodes(self, line_node, vals):
+    #     # OVERRIDE
+    #     sub_vals = {
+    #         **vals,
+    #         'line_node': line_node,
+    #         'base_line': vals['line_vals']['base_line'],
+    #     }
+    #     self._ubl_add_line_period_nodes(sub_vals)
+    #
+    # def _add_invoice_line_tax_total_nodes(self, line_node, vals):
+    #     # OVERRIDE
+    #     sub_vals = {
+    #         **vals,
+    #         'line_node': line_node,
+    #         'base_line': vals['line_vals']['base_line'],
+    #     }
+    #     self._ubl_add_line_tax_totals_nodes(sub_vals)
+    #
+    # def _add_invoice_line_item_nodes(self, line_node, vals):
+    #     # OVERRIDE
+    #     sub_vals = {
+    #         **vals,
+    #         'line_node': line_node,
+    #         'base_line': vals['line_vals']['base_line'],
+    #     }
+    #     self._ubl_add_line_item_node(sub_vals)
+    #
+    # def _add_invoice_line_pricing_reference_nodes(self, line_node, vals):
+    #     # OVERRIDE
+    #     sub_vals = {
+    #         **vals,
+    #         'line_node': line_node,
+    #         'base_line': vals['line_vals']['base_line'],
+    #     }
+    #     self._ubl_add_line_pricing_reference_node(sub_vals)
+    #
+    # def _add_invoice_line_tax_category_nodes(self, line_node, vals):
+    #     # OVERRIDE
+    #     pass
+    #
+    # def _add_invoice_line_price_nodes(self, line_node, vals):
+    #     # OVERRIDE
+    #     sub_vals = {
+    #         **vals,
+    #         'line_node': line_node,
+    #         'base_line': vals['line_vals']['base_line'],
+    #     }
+    #     self._ubl_add_line_price_node(sub_vals)
+    #
+    # def _line_nodes_filter_base_lines(self, vals, filter_function=None):
+    #     # EXTENDS account.edi.xml.ubl
+    #     # Early payment discount lines should not appear as lines but as allowances/charges.
+    #     # Cash rounding lines should not appear as lines but in PayableRoundingAmount.
+    #     def new_filter_function(base_line):
+    #         if self._ubl_is_early_payment_base_line(base_line) or self._ubl_is_cash_rounding_base_line(base_line):
+    #             return False
+    #         return not filter_function or filter_function(base_line)
+    #
+    #     return super()._line_nodes_filter_base_lines(vals, filter_function=new_filter_function)
+    #
+    # def _ubl_add_invoice_line_node(self, vals):
+    #     # OVERRIDE. For retro-compatibility, ensure '_get_invoice_line_node' is called.
+    #     sub_vals = {
+    #         **vals,
+    #         'base_line': vals['line_vals']['base_line'],
+    #     }
+    #     vals['line_node'].update(self._get_invoice_line_node(sub_vals))
+    #
+    # def _ubl_add_credit_note_line_node(self, vals):
+    #     # OVERRIDE. For retro-compatbility, ensure '_get_invoice_line_node' is called.
+    #     sub_vals = {
+    #         **vals,
+    #         'base_line': vals['line_vals']['base_line'],
+    #     }
+    #     vals['line_node'].update(self._get_invoice_line_node(sub_vals))
+    #
+    # def _add_invoice_line_nodes(self, document_node, vals):
+    #     # OVERRIDE
+    #     sub_vals = {
+    #         **vals,
+    #         'document_node': document_node,
+    #         'currency': vals['currency_id'],
+    #     }
+    #     if vals['document_type'] == 'invoice':
+    #         self._ubl_add_invoice_line_nodes(sub_vals)
+    #     elif vals['document_type'] == 'credit_note':
+    #         self._ubl_add_credit_note_line_nodes(sub_vals)
+    #
+    # def _ubl_get_partner_address_node(self, vals, partner):
+    #     # EXTENDS account.edi.ubl
+    #     node = super()._ubl_get_partner_address_node(vals, partner)
+    #     node['cbc:CountrySubentityCode'] = None
+    #     node['cac:Country']['cbc:Name'] = None
+    #     return node
+    #
+    # def _ubl_add_party_endpoint_id_node(self, vals):
+    #     # EXTENDS account.edi.ubl
+    #     super()._ubl_add_party_endpoint_id_node(vals)
+    #     partner = vals['party_vals']['partner']
+    #     commercial_partner = partner.commercial_partner_id
+    #     if commercial_partner.peppol_endpoint and commercial_partner.peppol_eas:
+    #         vals['party_node']['cbc:EndpointID']['_text'] = commercial_partner.peppol_endpoint
+    #         vals['party_node']['cbc:EndpointID']['schemeID'] = commercial_partner.peppol_eas
+    #
+    # def _ubl_add_party_identification_nodes(self, vals):
+    #     # EXTENDS account.edi.ubl
+    #     super()._ubl_add_party_identification_nodes(vals)
+    #     nodes = vals['party_node']['cac:PartyIdentification']
+    #     partner = vals['party_vals']['partner']
+    #     commercial_partner = partner.commercial_partner_id
+    #     country_code = commercial_partner.country_code
+    #     if country_code == 'BE' and commercial_partner.company_registry:
+    #         nodes.append({
+    #             'cbc:ID': {
+    #                 '_text': be_vat.compact(commercial_partner.company_registry),
+    #                 'schemeID': '0208',
+    #             },
+    #         })
+    #     elif commercial_partner.ref and country_code != 'DK':  # DK-R-013
+    #         nodes.append({
+    #             'cbc:ID': {
+    #                 '_text': commercial_partner.ref,
+    #                 'schemeID': None,
+    #             },
+    #         })
+    #
+    # def _ubl_add_party_tax_scheme_nodes(self, vals):
+    #     # EXTENDS account.edi.ubl
+    #     super()._ubl_add_party_tax_scheme_nodes(vals)
+    #     nodes = vals['party_node']['cac:PartyTaxScheme']
+    #     partner = vals['party_vals']['partner']
+    #     commercial_partner = partner.commercial_partner_id
+    #
+    #     if commercial_partner.vat and commercial_partner.vat != '/':
+    #         vat = commercial_partner.vat
+    #         country_code = commercial_partner.country_id.code
+    #         if country_code in GST_COUNTRY_CODES:
+    #             tax_scheme_id = 'GST'
+    #         else:
+    #             tax_scheme_id = 'VAT'
+    #
+    #         if country_code == 'HU' and not vat.upper().startswith('HU'):
+    #             vat = 'HU' + vat[:8]
+    #
+    #         nodes.append({
+    #             'cbc:CompanyID': {'_text': vat},
+    #             'cac:TaxScheme': {
+    #                 'cbc:ID': {'_text': tax_scheme_id},
+    #             },
+    #         })
+    #     elif commercial_partner.peppol_endpoint and commercial_partner.peppol_eas:
+    #         # TaxScheme based on partner's EAS/Endpoint.
+    #         nodes.append({
+    #             'cbc:CompanyID': {'_text': commercial_partner.peppol_endpoint},
+    #             'cac:TaxScheme': {
+    #                 'cbc:ID': {'_text': commercial_partner.peppol_eas},
+    #             },
+    #         })
+    #
+    # def _ubl_add_party_legal_entity_nodes(self, vals):
+    #     # EXTENDS account.edi.ubl
+    #     super()._ubl_add_party_legal_entity_nodes(vals)
+    #     nodes = vals['party_node']['cac:PartyLegalEntity']
+    #     partner = vals['party_vals']['partner']
+    #     commercial_partner = partner.commercial_partner_id
+    #
+    #     if commercial_partner.peppol_eas in ('0106', '0190'):
+    #         nl_id = commercial_partner.peppol_endpoint
+    #     else:
+    #         nl_id = commercial_partner.company_registry
+    #
+    #     if commercial_partner.country_code == 'NL' and nl_id:
+    #         # For NL, VAT can be used as a Peppol endpoint, but KVK/OIN has to be used as PartyLegalEntity/CompanyID
+    #         # To implement a workaround on stable, company_registry field is used without recording whether
+    #         # the number is a KVK or OIN, and the length of the number (8 = KVK, 20 = OIN) is used to determine the type
+    #         nodes.append({
+    #             'cbc:RegistrationName': {'_text': commercial_partner.name},
+    #             'cbc:CompanyID': {
+    #                 '_text': nl_id,
+    #                 'schemeID': '0190' if len(nl_id) == 20 else '0106',
+    #             },
+    #         })
+    #     elif commercial_partner.country_code == 'LU' and commercial_partner.company_registry:
+    #         nodes.append({
+    #             'cbc:RegistrationName': {'_text': commercial_partner.name},
+    #             'cbc:CompanyID': {
+    #                 '_text': commercial_partner.company_registry,
+    #                 'schemeID': None,
+    #             },
+    #         })
+    #     elif commercial_partner.country_code == 'SE' and commercial_partner.company_registry:
+    #         nodes.append({
+    #             'cbc:RegistrationName': {'_text': commercial_partner.name},
+    #             'cbc:CompanyID': {
+    #                 '_text': ''.join(char for char in commercial_partner.company_registry if char.isdigit()),
+    #             },
+    #         })
+    #     elif commercial_partner.country_code == 'BE' and commercial_partner.company_registry:
+    #         nodes.append({
+    #             'cbc:RegistrationName': {'_text': commercial_partner.name},
+    #             'cbc:CompanyID': {
+    #                 '_text': be_vat.compact(commercial_partner.company_registry),
+    #                 'schemeID': '0208',
+    #             },
+    #         })
+    #     elif (
+    #         commercial_partner.country_code == 'DK'
+    #         and commercial_partner.peppol_eas == '0184'
+    #         and commercial_partner.peppol_endpoint
+    #     ):
+    #         nodes.append({
+    #             'cbc:RegistrationName': {'_text': commercial_partner.name},
+    #             'cbc:CompanyID': {
+    #                 '_text': commercial_partner.peppol_endpoint,
+    #                 'schemeID': '0184',
+    #             },
+    #         })
+    #     elif commercial_partner.vat and commercial_partner.vat != '/':
+    #         nodes.append({
+    #             'cbc:RegistrationName': {'_text': commercial_partner.name},
+    #             'cbc:CompanyID': {
+    #                 '_text': commercial_partner.vat,
+    #                 'schemeID': None,
+    #             },
+    #         })
+    #     elif commercial_partner.peppol_endpoint:
+    #         nodes.append({
+    #             'cbc:RegistrationName': {'_text': commercial_partner.name},
+    #             'cbc:CompanyID': {
+    #                 '_text': commercial_partner.peppol_endpoint,
+    #                 'schemeID': None,
+    #             },
+    #         })
+    #
+    # def _ubl_add_accounting_supplier_party_tax_scheme_nodes(self, vals):
+    #     # EXTENDS account.edi.ubl
+    #     super()._ubl_add_accounting_supplier_party_tax_scheme_nodes(vals)
+    #     nodes = vals['party_node']['cac:PartyTaxScheme']
+    #     partner = vals['party_vals']['partner']
+    #     commercial_partner = partner.commercial_partner_id
+    #
+    #     if commercial_partner.country_code == 'NO':
+    #         nodes.append({
+    #             'cbc:CompanyID': {'_text': "Foretaksregisteret"},
+    #             'cac:TaxScheme': {
+    #                 'cbc:ID': {'_text': "TAX"},
+    #             },
+    #         })
+    #
+    #     if commercial_partner.country_code == 'SE':
+    #         nodes.append({
+    #             'cbc:CompanyID': {'_text': "GODKÄND FÖR F-SKATT"},
+    #             'cac:TaxScheme': {
+    #                 'cbc:ID': {'_text': "TAX"},
+    #             },
+    #         })
+    #
+    # def _add_invoice_accounting_supplier_party_nodes(self, document_node, vals):
+    #     # OVERRIDE
+    #     sub_vals = {
+    #         **vals,
+    #         'document_node': document_node,
+    #     }
+    #     self._ubl_add_accounting_supplier_party_node(sub_vals)
+    #
+    # def _add_invoice_accounting_customer_party_nodes(self, document_node, vals):
+    #     # OVERRIDE
+    #     sub_vals = {
+    #         **vals,
+    #         'document_node': document_node,
+    #     }
+    #     self._ubl_add_accounting_customer_party_node(sub_vals)
+    #
+    # def _ubl_get_delivery_node_from_delivery_address(self, vals):
+    #     # EXTENDS account.edi.ubl
+    #     node = super()._ubl_get_delivery_node_from_delivery_address(vals)
+    #     invoice = vals['invoice']
+    #
+    #     if invoice.delivery_date:
+    #         node['cbc:ActualDeliveryDate']['_text'] = invoice.delivery_date
+    #
+    #     # Intracom delivery inside European area.
+    #     customer = vals['customer']
+    #     supplier = vals['supplier']
+    #     if (
+    #         customer.country_id.code in EUROPEAN_ECONOMIC_AREA_COUNTRY_CODES
+    #         and supplier.country_id.code in EUROPEAN_ECONOMIC_AREA_COUNTRY_CODES
+    #         and supplier.country_id != customer.country_id
+    #     ):
+    #         node['cbc:ActualDeliveryDate']['_text'] = invoice.invoice_date
+    #     return node
+    #
+    # def _add_invoice_delivery_nodes(self, document_node, vals):
+    #     # OVERRIDE
+    #     sub_vals = {
+    #         **vals,
+    #         'document_node': document_node,
+    #     }
+    #     self._ubl_add_invoice_delivery_nodes(sub_vals)
+    #     # Retro-compatibility with the "old" code.
+    #     if document_node['cac:Delivery']:
+    #         document_node['cac:Delivery'] = document_node['cac:Delivery'][0]
+    #
+    # def _add_invoice_allowance_charge_nodes(self, document_node, vals):
+    #     # OVERRIDE
+    #     sub_vals = {
+    #         **vals,
+    #         'document_node': document_node,
+    #         'currency': vals['currency_id'],
+    #     }
+    #     self._ubl_add_allowance_charge_nodes(sub_vals)
+    #
+    #     invoice = vals.get('invoice')
+    #     if not invoice:
+    #         return
+    #
+    #     # Early payment discount lines are treated as allowances/charges.
+    #     self._ubl_add_allowance_charge_nodes_early_payment_discount(sub_vals)
+    #
+    # def _ubl_get_tax_subtotal_node(self, vals, tax_subtotal):
+    #     # EXTENDS account.edi.xml.ubl
+    #     node = super()._ubl_get_tax_subtotal_node(vals, tax_subtotal)
+    #
+    #     # [BR-S-08]/[BR-E-08]/[BR-Z-08]/... cac:TaxSubtotal -> cbc:TaxableAmount should be
+    #     # computed based on the cbc:LineExtensionAmount of each line linked to the tax.
+    #     # This applies to all tax category codes (S, E, Z, AE, etc.) as each has a
+    #     # corresponding BR-*-08 schematron rule requiring this consistency.
+    #     currency = tax_subtotal['currency']
+    #     corresponding_line_node_amounts = [
+    #         line_node['cbc:LineExtensionAmount']['_text']
+    #         for tax_category_node in node['cac:TaxCategory']
+    #         for line_key in ('cac:InvoiceLine', 'cac:CreditNoteLine', 'cac:DebitNoteLine')
+    #         for line_node in vals['document_node'].get(line_key, [])
+    #         for line_node_tax_category_node in line_node['cac:Item']['cac:ClassifiedTaxCategory']
+    #         if (
+    #             line_node_tax_category_node['cbc:ID']['_text'] == tax_category_node['cbc:ID']['_text']
+    #             and line_node_tax_category_node['cbc:Percent']['_text'] == tax_category_node['cbc:Percent']['_text']
+    #             and line_node_tax_category_node['_currency'] == tax_category_node['_currency']
+    #         )
+    #     ] + [
+    #         -allowance_node['cbc:Amount']['_text']
+    #         for tax_category_node in node['cac:TaxCategory']
+    #         for allowance_node in vals['document_node']['cac:AllowanceCharge']
+    #         if allowance_node['cbc:ChargeIndicator']['_text'] == 'false'
+    #         for allowance_node_tax_category_node in allowance_node['cac:TaxCategory']
+    #         if (
+    #             allowance_node_tax_category_node['cbc:ID']['_text'] == tax_category_node['cbc:ID']['_text']
+    #             and allowance_node_tax_category_node['cbc:Percent']['_text'] == tax_category_node['cbc:Percent']['_text']
+    #             and allowance_node_tax_category_node['_currency'] == tax_category_node['_currency']
+    #         )
+    #     ] + [
+    #         allowance_node['cbc:Amount']['_text']
+    #         for tax_category_node in node['cac:TaxCategory']
+    #         for allowance_node in vals['document_node']['cac:AllowanceCharge']
+    #         if allowance_node['cbc:ChargeIndicator']['_text'] == 'true'
+    #         for allowance_node_tax_category_node in allowance_node['cac:TaxCategory']
+    #         if (
+    #             allowance_node_tax_category_node['cbc:ID']['_text'] == tax_category_node['cbc:ID']['_text']
+    #             and allowance_node_tax_category_node['cbc:Percent']['_text'] == tax_category_node['cbc:Percent']['_text']
+    #             and allowance_node_tax_category_node['_currency'] == tax_category_node['_currency']
+    #         )
+    #     ]
+    #     if corresponding_line_node_amounts:
+    #         node['cbc:TaxableAmount'] = {
+    #             '_text': FloatFmt(sum(corresponding_line_node_amounts), min_dp=currency.decimal_places),
+    #             'currencyID': currency.name,
+    #         }
+    #
+    #     return node
+    #
+    # def _ubl_tax_totals_node_grouping_key(self, base_line, tax_data, vals, currency):
+    #     # EXTENDS account.edi.xml.ubl
+    #     tax_total_keys = super()._ubl_tax_totals_node_grouping_key(base_line, tax_data, vals, currency)
+    #
+    #     # WithholdingTaxTotal is not allowed.
+    #     # Instead, withholding tax amounts are reported as a PrepaidAmount.
+    #     if tax_total_keys['tax_total_key'] and tax_total_keys['tax_total_key']['is_withholding']:
+    #         tax_total_keys['tax_total_key'] = None
+    #
+    #     tax_category_key = tax_total_keys['tax_category_key']
+    #     if (
+    #         tax_category_key
+    #         and tax_category_key['tax_category_code'] == 'E'
+    #         and not tax_category_key.get('tax_exemption_reason')
+    #         ):
+    #         tax_category_key['tax_exemption_reason'] = _("Exempt from tax")
+    #     # In case of multi-currencies, there will be 2 TaxTotals but the one expressed in
+    #     # foreign currency must not have any TaxSubtotal.
+    #     company_currency = vals['company'].currency_id
+    #     if (
+    #         tax_total_keys['tax_subtotal_key']
+    #         and company_currency != vals['currency']
+    #         and tax_total_keys['tax_subtotal_key']['currency'] == company_currency
+    #     ):
+    #         tax_total_keys['tax_subtotal_key'] = None
+    #
+    #     return tax_total_keys
+    #
+    # def _add_invoice_tax_total_nodes(self, document_node, vals):
+    #     # OVERRIDE
+    #     sub_vals = {
+    #         **vals,
+    #         'document_node': document_node,
+    #         'currency': vals['currency_id'],
+    #     }
+    #     self._ubl_add_tax_totals_nodes(sub_vals)
+    #
+    # def _add_invoice_monetary_total_vals(self, vals):
+    #     # OVERRIDE
+    #     pass
+    #
+    # def _import_invoice_ubl_cii(self, invoice, file_data, new=False):
+    #     """
+    #     :param account.move invoice:
+    #     """
+    #     return self._ubl_import_invoice(invoice, file_data, new=new)
