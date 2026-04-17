@@ -64,6 +64,7 @@ class TestHrAttendanceOvertime(HttpCase):
         })
         cls.other_employee = cls.env['hr.employee'].create({
             'name': 'Yolanda',
+            'work_email': 'yolo@employee.com',
             'company_id': cls.company.id,
             'tz': 'UTC',
             'date_version': date(2020, 1, 1),
@@ -73,6 +74,7 @@ class TestHrAttendanceOvertime(HttpCase):
         })
         cls.jpn_employee = cls.env['hr.employee'].create({
             'name': 'Sacha',
+            'work_email': 'sacha@employee.com',
             'company_id': cls.company.id,
             'tz': 'Asia/Tokyo',
             'date_version': date(2020, 1, 1),
@@ -84,6 +86,7 @@ class TestHrAttendanceOvertime(HttpCase):
 
         cls.honolulu_employee = cls.env['hr.employee'].create({
             'name': 'Susan',
+            'work_email': 'susan@employee.com',
             'company_id': cls.company.id,
             'tz': 'Pacific/Honolulu',
             'date_version': date(2020, 1, 1),
@@ -106,6 +109,7 @@ class TestHrAttendanceOvertime(HttpCase):
 
         cls.no_contract_employee = cls.env['hr.employee'].create({
             'name': 'No Contract',
+            'work_email': 'nocontract@employee.com',
             'company_id': cls.company.id,
             'tz': 'UTC',
             'resource_calendar_id': cls.company.resource_calendar_id.id,
@@ -114,6 +118,7 @@ class TestHrAttendanceOvertime(HttpCase):
         })
         cls.future_contract_employee = cls.env['hr.employee'].create({
             'name': 'Future contract',
+            'work_email': 'future@employee.com',
             'company_id': cls.company.id,
             'tz': 'UTC',
             'resource_calendar_id': cls.company.resource_calendar_id.id,
@@ -123,6 +128,7 @@ class TestHrAttendanceOvertime(HttpCase):
 
         cls.flexible_employee = cls.env['hr.employee'].create({
             'name': 'Flexi',
+            'work_email': 'flexi@employee.com',
             'company_id': cls.company.id,
             'tz': 'UTC',
             'resource_calendar_id': False,
@@ -1178,10 +1184,12 @@ class TestHrAttendanceOvertime(HttpCase):
 
             employee_be = self.env['hr.employee'].with_company(company_be).create({
                 'name': 'Hans Belgian',
+                'work_email': 'hans@employee.com',
                 'ruleset_id': ruleset_be.id,
             })
             employee_de = self.env['hr.employee'].with_company(company_de).create({
                 'name': 'Henry German',
+                'work_email': 'henry@employee.com',
                 'ruleset_id': ruleset_de.id,
             })
 
@@ -1248,10 +1256,12 @@ class TestHrAttendanceOvertime(HttpCase):
 
             employee_be = self.env['hr.employee'].with_company(company_be).create({
                 'name': 'Hans Belgian',
+                'work_email': 'hans@employee.com',
                 'ruleset_id': ruleset_be.id,
             })
             employee_de = self.env['hr.employee'].with_company(company_de).create({
                 'name': 'Henry German',
+                'work_email': 'henry@employee.com',
                 'ruleset_id': ruleset_de.id,
             })
 

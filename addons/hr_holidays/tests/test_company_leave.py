@@ -50,6 +50,7 @@ class TestCompanyLeave(TransactionCase):
 
         cls.employee = cls.env['hr.employee'].create({
             'name': 'My Employee',
+            'work_email': 'mr@employee.com',
             'company_id': cls.company.id,
             'tz': "Europe/Brussels",
         })
