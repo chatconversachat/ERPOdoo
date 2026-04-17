@@ -13,7 +13,7 @@ export class FieldChangeReplicationPlugin extends Plugin {
     /** @type {import("plugins").BuilderResources} */
     resources = {
         on_new_records_handled_handlers: this.handleMutations.bind(this),
-        on_normalized_pending_mutations_handlers: withSequence(
+        on_pending_mutations_normalized_handlers: withSequence(
             9000,
             this.onNormalizedPendingMutations.bind(this)
         ),
