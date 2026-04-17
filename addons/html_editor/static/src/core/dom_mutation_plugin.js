@@ -110,7 +110,6 @@ const OBSERVER_OPTIONS = {
 
 /**
  * @typedef { Object } DomMutationShared
- * @property { DomMutationPlugin['stage'] } stage
  * @property { DomMutationPlugin['ignore'] } ignore
  * @property { DomMutationPlugin['hasStagedMutations'] } hasStagedMutations
  * @property { DomMutationPlugin['stageCustomMutation'] } stageCustomMutation
@@ -137,7 +136,6 @@ export class DomMutationPlugin extends Plugin {
     static id = "domMutation";
     static dependencies = ["domReference", "sanitize"];
     static shared = [
-        "stage",
         "ignore",
         "hasStagedMutations",
         "stageCustomMutation",
