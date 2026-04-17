@@ -10,7 +10,7 @@ declare module "plugins" {
     import { DialogShared } from "@html_editor/core/dialog_plugin";
     import { DomMutationShared } from "@html_editor/core/dom_mutation_plugin";
     import { on_inserted_handlers, before_insert_processors, on_will_set_tag_handlers, DomShared, node_to_insert_processors, system_attributes, system_classes, system_style_properties, are_inlines_allowed_at_root_predicates } from "@html_editor/core/dom_plugin";
-    import { DomReferenceShared } from "@html_editor/core/dom_reference_plugin";
+    import { DomReferenceMapShared } from "@html_editor/core/dom_reference_map_plugin";
     import { is_format_class_predicates, format_selection_overrides, FormatShared, has_format_predicates, on_all_formats_removed_handlers } from "@html_editor/core/format_plugin";
     import { on_attribute_changed_handlers, attribute_change_processors, on_will_write_commit_handlers, on_will_filter_mutation_record_handlers, on_content_updated_handlers, on_remote_history_commit_inserted_handlers, on_new_records_handled_handlers, on_history_cleaned_handlers, on_history_reset_from_commits_handlers, on_history_reset_handlers, editor_commit_processors, HistoryShared, on_redone_handlers, on_undone_handlers, on_savepoint_restored_handlers, is_mutation_savable_predicates, is_classlist_mutation_savable_predicates, serializable_descendants_processors, set_attribute_overrides, on_commit_added_handlers, is_commit_reversible_predicates } from "@html_editor/core/history_plugin";
     import { on_beforeinput_handlers, on_input_handlers } from "@html_editor/core/input_plugin";
@@ -74,7 +74,7 @@ declare module "plugins" {
         delete: DeleteShared;
         dialog: DialogShared;
         dom: DomShared;
-        domReference: DomReferenceShared;
+        domReferenceMap: DomReferenceMapShared;
         domMutation: DomMutationShared;
         format: FormatShared;
         history: HistoryShared;

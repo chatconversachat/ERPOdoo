@@ -198,7 +198,7 @@ function scrollToSelection(selection) {
 
 export class SelectionPlugin extends Plugin {
     static id = "selection";
-    static dependencies = ["domReference", "domMutation"];
+    static dependencies = ["domReferenceMap", "domMutation"];
     static shared = [
         "getSelectionData",
         "getEditableSelection",
@@ -267,10 +267,10 @@ export class SelectionPlugin extends Plugin {
         on_savepoint_restored_handlers: (savePoint) => {
             if (savePoint.data.lastRevertedChanges?.selection && !savePoint.data.mutations.length) {
                 savePoint.data.selection.setCursor((cursor) => {
-                    const anchorNode = this.dependencies.domReference.getNodeById(
+                    const anchorNode = this.dependencies.domReferenceMap.getNodeById(
                         savePoint.data.lastRevertedChanges.selection.anchorNodeId
                     );
-                    const focusNode = this.dependencies.domReference.getNodeById(
+                    const focusNode = this.dependencies.domReferenceMap.getNodeById(
                         savePoint.data.lastRevertedChanges.selection.focusNodeId
                     );
                     cursor.anchor.node = anchorNode;
@@ -1386,7 +1386,7 @@ export class SelectionPlugin extends Plugin {
         }
         if (this.editable.contains(activeElement)) {
             this.currentData.activeElementId =
-                this.dependencies.domReference.setNodeId(activeElement);
+                this.dependencies.domReferenceMap.setNodeId(activeElement);
         }
     }
 
@@ -1398,9 +1398,9 @@ export class SelectionPlugin extends Plugin {
     serializeEditableSelection() {
         const selection = this.getEditableSelection();
         return {
-            anchorNodeId: this.dependencies.domReference.getNodeId(selection.anchorNode),
+            anchorNodeId: this.dependencies.domReferenceMap.getNodeId(selection.anchorNode),
             anchorOffset: selection.anchorOffset,
-            focusNodeId: this.dependencies.domReference.getNodeId(selection.focusNode),
+            focusNodeId: this.dependencies.domReferenceMap.getNodeId(selection.focusNode),
             focusOffset: selection.focusOffset,
         };
     }
@@ -1412,7 +1412,7 @@ export class SelectionPlugin extends Plugin {
         if (!selection.anchorNodeId) {
             return;
         }
-        const anchorNode = this.dependencies.domReference.getNodeById(selection.anchorNodeId);
+        const anchorNode = this.dependencies.domReferenceMap.getNodeById(selection.anchorNodeId);
         if (!anchorNode) {
             return;
         }
@@ -1420,7 +1420,7 @@ export class SelectionPlugin extends Plugin {
             anchorNode,
             anchorOffset: selection.anchorOffset,
         };
-        const focusNode = this.dependencies.domReference.getNodeById(selection.focusNodeId);
+        const focusNode = this.dependencies.domReferenceMap.getNodeById(selection.focusNodeId);
         if (focusNode) {
             newSelection.focusNode = focusNode;
             newSelection.focusOffset = selection.focusOffset;
@@ -1438,7 +1438,7 @@ export class SelectionPlugin extends Plugin {
         const elementToFocus =
             activeElementId === "root"
                 ? this.editable
-                : activeElementId && this.dependencies.domReference.getNodeById(activeElementId);
+                : activeElementId && this.dependencies.domReferenceMap.getNodeById(activeElementId);
         if (elementToFocus?.isConnected && elementToFocus !== this.document.activeElement) {
             elementToFocus.focus();
         }

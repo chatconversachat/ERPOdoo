@@ -21,7 +21,13 @@ import { renderToElement } from "@web/core/utils/render";
  */
 export class EmbeddedComponentPlugin extends Plugin {
     static id = "embeddedComponents";
-    static dependencies = ["history", "domMutation", "domReference", "protectedNode", "selection"];
+    static dependencies = [
+        "history",
+        "domMutation",
+        "domReferenceMap",
+        "protectedNode",
+        "selection",
+    ];
     static shared = ["renderBlueprintToElement"];
     /** @type {import("plugins").EditorResources} */
     resources = {
@@ -93,7 +99,7 @@ export class EmbeddedComponentPlugin extends Plugin {
     }
 
     /**
-     * @typedef {import("@html_editor/core/dom_reference_plugin").Tree} Tree
+     * @typedef {import("@html_editor/core/dom_reference_map_plugin").Tree} Tree
      *
      * @param {Tree[]} serializableDescendants
      * @param {Node} elem
@@ -157,7 +163,7 @@ export class EmbeddedComponentPlugin extends Plugin {
         let newAttributeValue;
         if (attributeChange.attributeName === "data-embedded-state") {
             const attrState = wasReversed ? attributeChange.oldValue : attributeChange.value;
-            const target = this.dependencies.domReference.getNodeById(attributeChange.nodeId);
+            const target = this.dependencies.domReferenceMap.getNodeById(attributeChange.nodeId);
             const stateChangeManager = this.getStateChangeManager(target);
             if (stateChangeManager) {
                 // onStateChanged returns undefined if no change is needed for

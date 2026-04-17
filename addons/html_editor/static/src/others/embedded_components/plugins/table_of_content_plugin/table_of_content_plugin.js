@@ -15,7 +15,7 @@ export class TableOfContentPlugin extends Plugin {
         "embeddedComponents",
         "link",
         "history",
-        "domReference",
+        "domReferenceMap",
     ];
     /** @type {import("plugins").EditorResources} */
     resources = {
@@ -48,7 +48,7 @@ export class TableOfContentPlugin extends Plugin {
                 return root;
             });
             return this.delayedUpdateTableOfContents(
-                this.dependencies.domReference.getNodeById(root)
+                this.dependencies.domReferenceMap.getNodeById(root)
             );
         },
         on_remote_history_commit_inserted_handlers: this.delayedUpdateTableOfContents.bind(

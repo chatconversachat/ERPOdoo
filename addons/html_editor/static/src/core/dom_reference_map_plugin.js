@@ -18,18 +18,18 @@ import { descendants } from "@html_editor/utils/dom_traversal";
  */
 
 /**
- * @typedef { Object } DomReferenceShared
- * @property { DomReferencePlugin['reset'] } reset
- * @property { DomReferencePlugin['hasNode'] } hasNode
- * @property { DomReferencePlugin['setNodeId'] } setNodeId
- * @property { DomReferencePlugin['set'] } set
- * @property { DomReferencePlugin['getNodeById'] } getNodeById
- * @property { DomReferencePlugin['getNodeId'] } getNodeId
- * @property { DomReferencePlugin['serializeTree'] } serializeTree
- * @property { DomReferencePlugin['unserializeNode'] } unserializeNode
+ * @typedef { Object } DomReferenceMapShared
+ * @property { DomReferenceMapPlugin['reset'] } reset
+ * @property { DomReferenceMapPlugin['hasNode'] } hasNode
+ * @property { DomReferenceMapPlugin['setNodeId'] } setNodeId
+ * @property { DomReferenceMapPlugin['set'] } set
+ * @property { DomReferenceMapPlugin['getNodeById'] } getNodeById
+ * @property { DomReferenceMapPlugin['getNodeId'] } getNodeId
+ * @property { DomReferenceMapPlugin['serializeTree'] } serializeTree
+ * @property { DomReferenceMapPlugin['unserializeNode'] } unserializeNode
  */
-export class DomReferencePlugin extends Plugin {
-    static id = "domReference";
+export class DomReferenceMapPlugin extends Plugin {
+    static id = "domReferenceMap";
     static dependencies = ["sanitize"];
     static shared = [
         "reset",

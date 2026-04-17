@@ -19,9 +19,9 @@ const OBSERVER_OPTIONS = {
  * DOM
  */
 /**
- * @typedef { import("./dom_reference_plugin").NodeId } NodeId
- * @typedef { import("./dom_reference_plugin").Tree } Tree
- * @typedef { import("./dom_reference_plugin").SerializedNode } SerializedNode
+ * @typedef { import("./dom_reference_map_plugin").NodeId } NodeId
+ * @typedef { import("./dom_reference_map_plugin").Tree } Tree
+ * @typedef { import("./dom_reference_map_plugin").SerializedNode } SerializedNode
  */
 
 /**
@@ -134,7 +134,7 @@ const OBSERVER_OPTIONS = {
  */
 export class DomMutationPlugin extends Plugin {
     static id = "domMutation";
-    static dependencies = ["domReference"];
+    static dependencies = ["domReferenceMap"];
     static shared = [
         "ignore",
         "hasStagedMutations",
@@ -223,12 +223,14 @@ export class DomMutationPlugin extends Plugin {
         pending_commit_data_processors: withSequence(0, (data) => this.processPendingData(data)),
         snapshot_commit_data_processors: (data) => {
             data.mutations = childNodes(this.editable)
-                .filter((node) => this.dependencies.domReference.hasNode(node))
+                .filter((node) => this.dependencies.domReferenceMap.hasNode(node))
                 .map((node) => ({
                     type: "add",
                     parentNodeId: "root",
-                    nodeId: this.dependencies.domReference.getNodeId(node),
-                    serializedNode: this.dependencies.domReference.serializeTree(nodeToTree(node)),
+                    nodeId: this.dependencies.domReferenceMap.getNodeId(node),
+                    serializedNode: this.dependencies.domReferenceMap.serializeTree(
+                        nodeToTree(node)
+                    ),
                     nextNodeId: null,
                 }));
             return data;
@@ -355,7 +357,7 @@ export class DomMutationPlugin extends Plugin {
      * @returns { boolean }
      */
     isObservedNode(node) {
-        return this.dependencies.domReference.hasNode(node);
+        return this.dependencies.domReferenceMap.hasNode(node);
     }
 
     // =======
@@ -511,9 +513,9 @@ export class DomMutationPlugin extends Plugin {
                     [firstAdded, firstRemoved].every((node) => node.nodeType === Node.TEXT_NODE) &&
                     firstAdded.textContent === firstRemoved.textContent
                 ) {
-                    const oldId = this.dependencies.domReference.getNodeId(firstRemoved);
+                    const oldId = this.dependencies.domReferenceMap.getNodeId(firstRemoved);
                     if (oldId) {
-                        this.dependencies.domReference.set(oldId, firstAdded);
+                        this.dependencies.domReferenceMap.set(oldId, firstAdded);
                         return false;
                     }
                 }
@@ -684,7 +686,7 @@ export class DomMutationPlugin extends Plugin {
      * @returns { EditorMutation<"add" | "remove">[] | false }
      */
     processChildListMutation(mutation, childListToTrees) {
-        if (!this.dependencies.domReference.hasNode(mutation.target)) {
+        if (!this.dependencies.domReferenceMap.hasNode(mutation.target)) {
             throw new Error("Unknown parent node");
         }
 
@@ -725,8 +727,8 @@ export class DomMutationPlugin extends Plugin {
         // `isObservedNode`).
         trees.added
             .flatMap(treeToNodes)
-            .filter((node) => !this.dependencies.domReference.hasNode(node))
-            .forEach((node) => this.dependencies.domReference.setNodeId(node, false));
+            .filter((node) => !this.dependencies.domReferenceMap.hasNode(node))
+            .forEach((node) => this.dependencies.domReferenceMap.setNodeId(node, false));
 
         // Split the mutation into single node mutations.
         return [
@@ -873,7 +875,7 @@ export class DomMutationPlugin extends Plugin {
                 case "characterData":
                 case "classList":
                 case "attributes": {
-                    const nodeId = this.dependencies.domReference.getNodeId(record.target);
+                    const nodeId = this.dependencies.domReferenceMap.getNodeId(record.target);
                     return { ...omit(record, "target"), nodeId };
                 }
                 case "add":
@@ -883,15 +885,17 @@ export class DomMutationPlugin extends Plugin {
                         record.previousSibling,
                     ].map((sibling) =>
                         // Preserve undefined and null values
-                        sibling ? this.dependencies.domReference.getNodeId(sibling) : sibling
+                        sibling ? this.dependencies.domReferenceMap.getNodeId(sibling) : sibling
                     );
                     // Note: IDs are assigned to added nodes in
                     // `processChildListMutation`.
                     return {
                         type: record.type,
-                        nodeId: this.dependencies.domReference.getNodeId(record.tree.node),
-                        parentNodeId: this.dependencies.domReference.getNodeId(record.parent),
-                        serializedNode: this.dependencies.domReference.serializeTree(record.tree),
+                        nodeId: this.dependencies.domReferenceMap.getNodeId(record.tree.node),
+                        parentNodeId: this.dependencies.domReferenceMap.getNodeId(record.parent),
+                        serializedNode: this.dependencies.domReferenceMap.serializeTree(
+                            record.tree
+                        ),
                         nextNodeId,
                         previousNodeId,
                     };
@@ -926,14 +930,14 @@ export class DomMutationPlugin extends Plugin {
                     break;
                 }
                 case "characterData": {
-                    const node = this.dependencies.domReference.getNodeById(mutation.nodeId);
+                    const node = this.dependencies.domReferenceMap.getNodeById(mutation.nodeId);
                     if (node) {
                         node.textContent = mutation.value;
                     }
                     break;
                 }
                 case "classList": {
-                    const node = this.dependencies.domReference.getNodeById(mutation.nodeId);
+                    const node = this.dependencies.domReferenceMap.getNodeById(mutation.nodeId);
                     if (node) {
                         toggleClass(node, mutation.className, mutation.value);
                     }
@@ -965,7 +969,7 @@ export class DomMutationPlugin extends Plugin {
      * @param { boolean } [options.wasReversed = false] whether the change was reversed
      */
     applyAttributesMutation(mutation, options = {}) {
-        const node = this.dependencies.domReference.getNodeById(mutation.nodeId);
+        const node = this.dependencies.domReferenceMap.getNodeById(mutation.nodeId);
         if (node) {
             const { value } = this.processThrough("attribute_change_processors", mutation, options);
             if (!this.delegateTo("set_attribute_overrides", node, mutation.attributeName, value)) {
@@ -985,13 +989,13 @@ export class DomMutationPlugin extends Plugin {
         const { nodeId, serializedNode, parentNodeId, nextNodeId, previousNodeId } = mutation;
 
         const toAdd =
-            this.dependencies.domReference.getNodeById(nodeId) ||
-            this.dependencies.domReference.unserializeNode(serializedNode);
+            this.dependencies.domReferenceMap.getNodeById(nodeId) ||
+            this.dependencies.domReferenceMap.unserializeNode(serializedNode);
         if (!toAdd) {
             return;
         }
 
-        const parent = this.dependencies.domReference.getNodeById(parentNodeId);
+        const parent = this.dependencies.domReferenceMap.getNodeById(parentNodeId);
         if (!parent) {
             console.warn("Mutation could not be applied, parent node is missing.", mutation);
             return;
@@ -1005,12 +1009,12 @@ export class DomMutationPlugin extends Plugin {
             return;
         }
         const isValid = (node) => node?.parentNode === parent;
-        const previousNode = this.dependencies.domReference.getNodeById(previousNodeId);
+        const previousNode = this.dependencies.domReferenceMap.getNodeById(previousNodeId);
         if (isValid(previousNode)) {
             previousNode.after(toAdd);
             return;
         }
-        const nextNode = this.dependencies.domReference.getNodeById(nextNodeId);
+        const nextNode = this.dependencies.domReferenceMap.getNodeById(nextNodeId);
         if (isValid(nextNode)) {
             nextNode.before(toAdd);
             return;
@@ -1022,8 +1026,8 @@ export class DomMutationPlugin extends Plugin {
      * @param { SerializedMutation<"remove"> } mutation
      */
     applyRemoveMutation(mutation) {
-        const parent = this.dependencies.domReference.getNodeById(mutation.parentNodeId);
-        const toRemove = this.dependencies.domReference.getNodeById(mutation.nodeId);
+        const parent = this.dependencies.domReferenceMap.getNodeById(mutation.parentNodeId);
+        const toRemove = this.dependencies.domReferenceMap.getNodeById(mutation.nodeId);
         if (!toRemove) {
             console.warn("Mutation could not be applied, node to remove is unknown.", mutation);
             return;
@@ -1099,7 +1103,7 @@ export class DomMutationPlugin extends Plugin {
             .filter(({ nodeId, className }) => isFirstOcurrence(nodeId, className))
             .map((mutation) => ({
                 ...mutation,
-                node: this.dependencies.domReference.getNodeById(mutation.nodeId),
+                node: this.dependencies.domReferenceMap.getNodeById(mutation.nodeId),
             }))
             .filter(({ node, className, value }) => value === node?.classList.contains(className));
         if (nonObservableClassMutations.length) {
@@ -1125,7 +1129,7 @@ export class DomMutationPlugin extends Plugin {
      */
     getMutationsRoot(mutations) {
         const nodes = mutations
-            .map((m) => this.dependencies.domReference.getNodeById(m.parentNodeId || m.nodeId))
+            .map((m) => this.dependencies.domReferenceMap.getNodeById(m.parentNodeId || m.nodeId))
             .filter((node) => this.editable.contains(node));
         let commonAncestor = getCommonAncestor(nodes, this.editable);
         if (commonAncestor?.nodeType === Node.TEXT_NODE) {

@@ -63,7 +63,7 @@ export const EDITOR_COMMIT_TYPES = /** @type {const} */ ({
 
 export class HistoryPlugin extends Plugin {
     static id = "history";
-    static dependencies = ["domReference"];
+    static dependencies = ["domReferenceMap"];
     static shared = [
         // Main public API
         "commit",

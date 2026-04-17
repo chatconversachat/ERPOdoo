@@ -31,7 +31,7 @@ import { _t } from "@web/core/l10n/translation";
 export class SavePlugin extends Plugin {
     static id = "savePlugin";
     static shared = ["save", "ignoreDirty", "groupElements"];
-    static dependencies = ["history", "domReference"];
+    static dependencies = ["history", "domReferenceMap"];
 
     /** @type {import("plugins").BuilderResources} */
     resources = {
@@ -157,7 +157,7 @@ export class SavePlugin extends Plugin {
             if (["add", "remove"].includes(record.type) && record.parentNodeId) {
                 targetId = record.parentNodeId;
             }
-            let targetEl = this.dependencies.domReference.getNodeById(targetId);
+            let targetEl = this.dependencies.domReferenceMap.getNodeById(targetId);
             if (!targetEl.isConnected) {
                 continue;
             }
