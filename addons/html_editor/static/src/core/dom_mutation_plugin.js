@@ -154,7 +154,7 @@ export class DomMutationPlugin extends Plugin {
         // Start/refresh
         on_editor_started_handlers: withSequence(9, this.observe.bind(this)),
         on_history_cleaned_handlers: this.clean.bind(this),
-        on_current_history_data_reset_handlers: () => {
+        on_pending_history_data_reset_handlers: () => {
             this.mutations = [];
         },
 
