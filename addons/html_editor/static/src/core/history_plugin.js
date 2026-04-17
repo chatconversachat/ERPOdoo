@@ -35,7 +35,7 @@ import { _t } from "@web/core/l10n/translation";
  * @typedef {((commit: EditorCommit, options?: { ensureNewMutations?: boolean, restoreFocus?: boolean }) => void)[]} on_revert_commit_handlers
  * @typedef {((revertedCommit: EditorCommit<"standard" | "redo"> | undefined) => void)[]} on_undone_handlers
  * @typedef {((revertedCommit: EditorCommit<"undo"> | undefined) => void)[]} on_redone_handlers
- * @typedef {(() => void)[]} on_preview_handlers
+ * @typedef {(() => void)[]} on_will_preview_handlers
  * @typedef { (() => void)[] } on_restore_save_point_handlers
  * @typedef { (() => void)[] } on_commit_restored_handlers
  * @typedef { (() => void)[] } on_irreversible_commit_applied_handlers
@@ -644,7 +644,7 @@ export class HistoryPlugin extends Plugin {
                 revertOperation();
                 revertOperation = this.makeSavePoint();
                 this.isPreviewing = true;
-                this.trigger("on_preview_handlers");
+                this.trigger("on_will_preview_handlers");
                 operation(...args);
                 // todo: We should not add a commit on preview as it would send
                 // unnecessary commits in collaboration and let the other peer

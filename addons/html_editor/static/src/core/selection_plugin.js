@@ -240,7 +240,7 @@ export class SelectionPlugin extends Plugin {
         on_history_reset_handlers: () => {
             this.stageSelection();
         },
-        on_preview_handlers: () => {
+        on_will_preview_handlers: () => {
             this.stageSelection();
         },
         // Execute this late to ensure the state of the DOM doesn't change and
