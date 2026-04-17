@@ -22,7 +22,7 @@ export class CartLine extends Component {
             this.env.updateLine(
                 parseInt(this.props.line.id),
                 this.props.line.product_id,
-                this.state.quantity
+                this.state.quantity,
             );
         }, CLICK_DELAY);
     }
