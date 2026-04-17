@@ -231,8 +231,8 @@ export class SelectionPlugin extends Plugin {
         shortcuts: [{ hotkey: "control+a", commandId: "selectAll" }],
         history_commit_data_properties: ["activeElementId", "selection", "selectionAfter"],
 
-        on_pending_history_data_reset_handlers: () => {
-            this.resetCurrentData();
+        on_staged_history_data_reset_handlers: () => {
+            this.resetStagedData();
         },
         on_committed_to_history_handlers: () => {
             this.stageSelection();
@@ -305,7 +305,7 @@ export class SelectionPlugin extends Plugin {
     };
 
     setup() {
-        this.resetCurrentData();
+        this.resetStagedData();
         this.resetSelection();
         this.addGlobalDomListener("selectionchange", () => {
             this.updateActiveSelection();
@@ -386,7 +386,7 @@ export class SelectionPlugin extends Plugin {
         }
         super.destroy();
     }
-    resetCurrentData() {
+    resetStagedData() {
         this.currentData = {
             /** @type { NodeId | null } */
             activeElementId: null,

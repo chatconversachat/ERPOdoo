@@ -149,7 +149,7 @@ export class BuilderOptionsPlugin extends Plugin {
     /** @type {import("plugins").BuilderResources} */
     resources = {
         history_commit_data_properties: ["currentTarget", "nextTarget"],
-        on_pending_history_data_reset_handlers: () => {
+        on_staged_history_data_reset_handlers: () => {
             this.targetState = {};
         },
         on_committed_to_history_handlers: this.onHistoryCommitted.bind(this),
