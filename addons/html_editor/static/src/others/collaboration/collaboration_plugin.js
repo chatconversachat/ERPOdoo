@@ -138,11 +138,11 @@ export class CollaborationPlugin extends Plugin {
             const commits = this.dependencies.history.getCommits();
             // todo: add a test that no 2 on_history_missing_parent_commit_handlers
             // are called in same stack.
-            const insertIndex = this.getInsertCommitIndex(commits, newCommit);
-            if (typeof insertIndex === "undefined") {
+            const commitInsertionIndex = this.getCommitInsertionIndex(commits, newCommit);
+            if (typeof commitInsertionIndex === "undefined") {
                 continue;
             }
-            this.dependencies.history.insertRemoteCommit(newCommit, insertIndex);
+            this.dependencies.history.insertRemoteCommit(newCommit, commitInsertionIndex);
             commitIndex++;
         }
         if (selectionData.documentSelectionIsInEditable) {
@@ -163,7 +163,7 @@ export class CollaborationPlugin extends Plugin {
      * @param { EditorCommit[] } commits
      * @param { EditorCommit } newCommit
      */
-    getInsertCommitIndex(commits, newCommit) {
+    getCommitInsertionIndex(commits, newCommit) {
         let index = commits.length - 1;
         while (index >= 0 && commits[index].id !== newCommit.data.previousCommitId) {
             // Skip commits that are already in the list.
