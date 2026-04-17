@@ -6,7 +6,12 @@ import { ImageSelector } from "./image_selector";
 import { IconSelector } from "./icon_selector";
 
 import { Component, useState, useRef, useEffect } from "@odoo/owl";
+<<<<<<< 444c78155fb2caef6da5455e77a764f53d5601f2
 import { iconClasses } from "@html_editor/utils/dom_info";
+||||||| fab39bbea642c1a185e6cb91afea860fa0c0f27d
+=======
+import { IMAGE_SHAPES } from "../image_plugin";
+>>>>>>> 2eefe9746401eb376b4e0dff1355418450ba35c6
 
 export const TABS = {
     IMAGES: {
@@ -186,6 +191,12 @@ export class MediaDialog extends Component {
             selectedMedia,
             { orm: this.orm }
         );
+        const getMediaExtraClasses = (tabId) => {
+            if (tabId === TABS.ICONS.id && this.props.allowImageShapeClassesOnIcons) {
+                return [...IMAGE_SHAPES, ...this.tabs[tabId].Component.mediaExtraClasses];
+            }
+            return this.tabs[tabId].Component.mediaExtraClasses;
+        };
         elements.forEach((element) => {
             if (this.props.media) {
                 element.classList.add(...this.props.media.classList);
@@ -202,7 +213,7 @@ export class MediaDialog extends Component {
                 }
                 element.classList.remove(...this.tabs[otherTab].Component.mediaSpecificClasses);
                 const extraClassesToRemove = [];
-                for (const name of this.tabs[otherTab].Component.mediaExtraClasses) {
+                for (const name of getMediaExtraClasses(otherTab)) {
                     if (typeof name === "string") {
                         extraClassesToRemove.push(name);
                     } else {
@@ -217,8 +228,7 @@ export class MediaDialog extends Component {
                 // Remove classes that do not also exist in the target type.
                 element.classList.remove(
                     ...extraClassesToRemove.filter((candidateName) => {
-                        for (const name of this.tabs[this.state.activeTab].Component
-                            .mediaExtraClasses) {
+                        for (const name of getMediaExtraClasses(this.state.activeTab)) {
                             if (typeof name === "string") {
                                 if (candidateName === name) {
                                     return false;
