@@ -148,7 +148,7 @@ export class BuilderOptionsPlugin extends Plugin {
     ];
     /** @type {import("plugins").BuilderResources} */
     resources = {
-        history_data_keys: ["currentTarget", "nextTarget"],
+        history_commit_data_properties: ["currentTarget", "nextTarget"],
         on_current_history_data_reset_handlers: () => {
             this.targetState = {};
         },

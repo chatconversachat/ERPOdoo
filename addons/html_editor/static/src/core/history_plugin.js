@@ -130,7 +130,7 @@ export class HistoryPlugin extends Plugin {
             { hotkey: "control+y", commandId: "historyRedo", global: true },
             { hotkey: "control+shift+z", commandId: "historyRedo", global: true },
         ],
-        history_data_keys: ["authorTimestamp", "commitTimestamp", "batchable", "previousCommitId"],
+        history_commit_data_properties: ["authorTimestamp", "commitTimestamp", "batchable", "previousCommitId"],
 
         on_editor_started_handlers: () => {
             this.reset(this.config.content);

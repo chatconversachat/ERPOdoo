@@ -146,7 +146,7 @@ export class DomMutationPlugin extends Plugin {
     ];
     /** @type {import("plugins").EditorResources} */
     resources = {
-        history_data_keys: ["mutations"],
+        history_commit_data_properties: ["mutations"],
 
         // Handlers
         // --------

@@ -229,7 +229,7 @@ export class SelectionPlugin extends Plugin {
     resources = {
         user_commands: { id: "selectAll", run: this.selectAll.bind(this) },
         shortcuts: [{ hotkey: "control+a", commandId: "selectAll" }],
-        history_data_keys: ["activeElementId", "selection", "selectionAfter"],
+        history_commit_data_properties: ["activeElementId", "selection", "selectionAfter"],
 
         on_current_history_data_reset_handlers: () => {
             this.resetCurrentData();

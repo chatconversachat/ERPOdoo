@@ -11,7 +11,7 @@ export class SocialMediaLinks extends BaseOptionComponent {
     static dependencies = ["socialMediaOptionPlugin", "history", "operation"];
 
     resources = {
-        history_data_keys: ["areSocialMediaLinksPrefilled"],
+        history_commit_data_properties: ["areSocialMediaLinksPrefilled"],
     }
 
     setup() {

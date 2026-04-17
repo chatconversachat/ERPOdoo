@@ -31,7 +31,7 @@ export class CollaborationPlugin extends Plugin {
     static dependencies = ["history", "domMutation", "selection", "sanitize"];
     /** @type {import("plugins").EditorResources} */
     resources = {
-        history_data_keys: ["peerId"],
+        history_commit_data_properties: ["peerId"],
 
         /** Handlers */
         on_history_cleaned_handlers: this.onHistoryClean.bind(this),
