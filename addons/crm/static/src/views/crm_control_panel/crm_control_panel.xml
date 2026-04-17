@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="crm.ControlPanel" t-inherit="web.ControlPanel">
+        <xpath expr="//div[hasclass('o_control_panel_actions')]" position="before">
+            <t t-call="crm.CrmTeamSwitcher"/>
+        </xpath>
+    </t>
+
+    <t t-name="crm.CrmTeamSwitcher">
+        <Dropdown t-if="this.showTeamSwitcher" menuClass="'crm_team_switcher_dropdown'">
+            <button class="o_cp_team_switcher btn btn-secondary" t-att-title="this.selectedTeamName">
+                <i class="fa fa-users"/>
+                <span class="d-none d-xl-inline text-truncate ms-2" t-out="this.selectedTeamName"/>
+            </button>
+            <t t-set-slot="content">
+                <DropdownItem onSelected="() => this.onClickTeam(false)" class="'text-truncate ' + (!this.state.selectedTeamId ? 'selected' : '')">
+                    <t t-out="this.allTeamsLabel"/>
+                </DropdownItem>
+                <t t-foreach="this.accessibleTeams" t-as="team" t-key="team_index">
+                    <DropdownItem onSelected="() => this.onClickTeam(team.id)" class="'text-truncate ' + (this.state.selectedTeamId === team.id ? 'selected' : '')">
+                        <t t-out="team.name"/>
+                    </DropdownItem>
+                </t>
+            </t>
+        </Dropdown>
+    </t>
+
+</templates>

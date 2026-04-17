@@ -569,6 +569,7 @@ describe("Import view", () => {
                                 [false, "search"],
                             ],
                             domain: [["id", "in", [1]]],
+                            context: {},
                             target: "current",
                         },
                         {

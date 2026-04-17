@@ -132,6 +132,7 @@ export class ImportAction extends Component {
                 [false, "list"],
                 [false, "form"],
             ],
+            context: this.model.context,
             domain: [["id", "in", resIds]],
             target: "current",
             path: "imported-records",
