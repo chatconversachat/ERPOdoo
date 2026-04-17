@@ -1,3 +1,5 @@
+from . import account_edi_ubl_pint_ro_invoice
+from . import account_edi_ubl_pint_ro_credit_note
 from . import account_edi_xml_ubl_ciusro
 from . import account_move
 from . import account_move_send

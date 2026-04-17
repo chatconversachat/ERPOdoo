@@ -74,21 +74,6 @@ class AccountEdiUBLPintCreditNote(models.AbstractModel):
                 }
             })
 
-        # TODO PINT-EU:
-        # [NL-R-001] For suppliers in the Netherlands, if the document is a creditnote, the document MUST
-        # contain an invoice reference (cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID)
-        if (
-            vals['supplier'].country_code == 'NL'
-            and vals['document_type'] == 'credit_note'
-            and credit_note.ref
-            and not nodes
-        ):
-            nodes.append({
-                'cac:InvoiceDocumentReference': {
-                    'cbc:ID': {'_text': credit_note.ref},
-                }
-            })
-
     def _ubl_add_payment_means_nodes(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
         super()._ubl_add_payment_means_nodes(vals)

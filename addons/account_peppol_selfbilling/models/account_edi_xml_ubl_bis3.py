@@ -1,5 +1,3 @@
-import inspect
-
 from odoo import models
 
 
@@ -10,16 +8,11 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         # At the moment, self-billing is only supported for BIS3.
         return self._name == 'account.edi.xml.ubl_bis3'
 
-    def _resolve_pint_layer(self, vals, *args, **kwargs):
-        method_name = inspect.stack()[1][3]
+    def _get_pint_target_model(self, vals):
+        # EXTENDS account.edi.xml.ubl_bis3
         if vals.get('process_type') == 'selfbilling':
-            getattr(self.env['account.edi.ubl_pint_selfbilling'], method_name)(vals, *args, **kwargs)
-        elif (invoice := vals.get('invoice')) and invoice.move_type == 'out_invoice':
-            getattr(self.env['account.edi.ubl_pint_invoice'], method_name)(vals, *args, **kwargs)
-        elif (invoice := vals.get('invoice')) and invoice.move_type == 'out_refund':
-            getattr(self.env['account.edi.ubl_pint_credit_note'], method_name)(vals, *args, **kwargs)
-        else:
-            getattr(self.env['account.edi.ubl_pint'], method_name)(vals, *args, **kwargs)
+            return 'account.edi.ubl_pint_selfbilling'
+        return super()._get_pint_target_model(vals)
 
     def _ubl_add_customization_id_node(self, vals):
         super()._ubl_add_customization_id_node(vals)

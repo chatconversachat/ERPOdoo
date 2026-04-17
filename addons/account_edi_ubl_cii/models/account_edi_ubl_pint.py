@@ -6,7 +6,6 @@ from odoo.tools import formatLang, html2plaintext, NON_BREAKING_SPACE
 from odoo.addons.account_edi_ubl_cii.models.account_edi_common import (
     FloatFmt,
     GST_COUNTRY_CODES,
-    EUROPEAN_ECONOMIC_AREA_COUNTRY_CODES,
 )
 
 
@@ -460,17 +459,6 @@ class AccountEdiUBLPint(models.AbstractModel):
         invoice = vals['invoice']
         if invoice.delivery_date:
             node['cbc:ActualDeliveryDate']['_text'] = invoice.delivery_date
-
-        # TODO PINT-EU
-        # Intracom delivery inside European area.
-        customer = vals['customer']
-        supplier = vals['supplier']
-        if (
-            customer.country_id.code in EUROPEAN_ECONOMIC_AREA_COUNTRY_CODES
-            and supplier.country_id.code in EUROPEAN_ECONOMIC_AREA_COUNTRY_CODES
-            and supplier.country_id != customer.country_id
-        ):
-            node['cbc:ActualDeliveryDate']['_text'] = invoice.invoice_date
         return node
 
     def _ubl_invoice_update_delivery_nodes(self, vals):
@@ -535,13 +523,6 @@ class AccountEdiUBLPint(models.AbstractModel):
                 payment_means_code, payment_means_name = 'ZZZ', 'mutually defined'
         else:
             payment_means_code, payment_means_name = 57, 'standing agreement'
-
-        # TODO PINT-EU:
-        # in Denmark payment code 30 is not allowed. we hardcode it to 1 ("unknown") for now
-        # as we cannot deduce this information from the invoice
-        customer = vals['customer'].commercial_partner_id
-        if customer.country_code == 'DK':
-            payment_means_code, payment_means_name = 1, 'unknown'
 
         partner_bank = invoice.partner_bank_id
         payment_means_node = {

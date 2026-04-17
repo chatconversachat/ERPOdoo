@@ -148,14 +148,13 @@ class AccountEdiXmlUBLRO(models.AbstractModel):
     # EXPORT: New (dict_to_xml) helpers
     # -------------------------------------------------------------------------
 
-    def _ubl_add_tax_currency_code_node(self, vals):
+    def _get_pint_target_model(self, vals):
         # EXTENDS account.edi.xml.ubl_bis3
-        self._ubl_add_tax_currency_code_node_company_currency(vals)
-
-    def _ubl_add_customization_id_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_bis3
-        super()._ubl_add_customization_id_node(vals)
-        vals['document_node']['cbc:CustomizationID']['_text'] = 'urn:cen.eu:en16931:2017#compliant#urn:efactura.mfinante.ro:CIUS-RO:1.0.1'
+        target = super()._get_pint_target_model(vals)
+        return {
+            'account.edi.ubl_pint_eu_invoice': 'account.edi.ubl_pint_ro_invoice',
+            'account.edi.ubl_pint_eu_credit_note': 'account.edi.ubl_pint_ro_credit_note',
+        }.get(target, target)
 
     def _ubl_get_partner_address_node(self, vals, partner):
         # EXTENDS account.edi.xml.ubl_bis3

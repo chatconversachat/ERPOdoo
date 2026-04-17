@@ -2,8 +2,7 @@
 # Updated to work with but doesn't entirely follow the full structure of the UBL rework
 # implemented in commit a3c6e5abe0d964f0768de68d526905ae3dccac8a
 
-from odoo import fields, models
-from odoo.tools import html2plaintext
+from odoo import models
 from lxml import etree
 
 
@@ -18,6 +17,14 @@ class AccountEdiXmlUBLHR(models.AbstractModel):
     # -------------------------------------------------------------------------
     # EXPORT: New (dict_to_xml) helpers
     # -------------------------------------------------------------------------
+
+    def _get_pint_target_model(self, vals):
+        # EXTENDS account.edi.xml.ubl_bis3
+        target = super()._get_pint_target_model(vals)
+        return {
+            'account.edi.ubl_pint_eu_invoice': 'account.edi.ubl_pint_hr_invoice',
+            'account.edi.ubl_pint_eu_credit_note': 'account.edi.ubl_pint_hr_credit_note',
+        }.get(target, target)
 
     def _get_document_template(self, vals):
         ext_template = {
@@ -108,34 +115,6 @@ class AccountEdiXmlUBLHR(models.AbstractModel):
         self._add_hr_extension_node(document_node)
         return document_node
 
-    def _ubl_add_id_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_bis3
-        super()._ubl_add_id_node(vals)
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
-        # For Croatia, ID should be the Croatian-format fiscalization number
-        vals['document_node']['cbc:ID']['_text'] = invoice.l10n_hr_fiscalization_number
-
-    def _ubl_add_customization_id_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_bis3
-        super()._ubl_add_customization_id_node(vals)
-        vals['document_node']['cbc:CustomizationID']['_text'] = 'urn:cen.eu:en16931:2017#compliant#urn:mfin.gov.hr:cius-2025:1.0#conformant#urn:mfin.gov.hr:ext-2025:1.0'
-
-    def _ubl_add_profile_id_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_bis3
-        super()._ubl_add_profile_id_node(vals)
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
-        # HR-BR-34: The process label MUST be specified. Values P1-P12 or P99:Customer ID from Table 4 Business Process Types are used.
-        if invoice.l10n_hr_process_type == 'P99':
-            vals['document_node']['cbc:ProfileID']['_text'] = f"P99:{invoice.l10n_hr_customer_defined_process_name}"
-        else:
-            vals['document_node']['cbc:ProfileID']['_text'] = invoice.l10n_hr_process_type
-
     def _ubl_add_copy_indicator_node(self, vals):
         # EXTENDS account.edi.xml.ubl_bis3
         super()._ubl_add_copy_indicator_node(vals)
@@ -146,64 +125,6 @@ class AccountEdiXmlUBLHR(models.AbstractModel):
         # HR-BT-1: Copy indicator - is the invoice the original or already sent
         #   This doesn't appear to be currently supported in Odoo, and is set to 'false' in TR localization using a similar format
         vals['document_node']['cbc:CopyIndicator']['_text'] = 'false'
-
-    def _ubl_add_issue_date_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_bis3
-        super()._ubl_add_issue_date_node(vals)
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
-        # HR-BT-2: The invoice must have an invoice issuance time.
-        #   (in addition to BT-2: Date of issue)
-        issue_date_str, issue_time_str = fields.Datetime.to_string(invoice.l10n_hr_invoice_sending_time).split()
-        vals['document_node']['cbc:IssueDate']['_text'] = issue_date_str
-        vals['document_node']['cbc:IssueTime']['_text'] = issue_time_str
-
-    def _ubl_add_invoice_type_code_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_bis3
-        super()._ubl_add_invoice_type_code_node(vals)
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
-        if (
-            invoice.l10n_hr_process_type in ('P4', 'P6')
-            and invoice.move_type == 'out_invoice'
-        ):
-            vals['document_node']['cbc:InvoiceTypeCode']['_text'] = '386'
-
-    def _ubl_add_credit_note_type_code_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_bis3
-        super()._ubl_add_credit_note_type_code_node(vals)
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
-        if (
-            invoice.l10n_hr_process_type in ('P4', 'P6')
-            and invoice.move_type == 'out_refund'
-        ):
-            vals['document_node']['cbc:CreditNoteTypeCode']['_text'] = '386'
-        elif invoice.l10n_hr_process_type == 'P9':
-            vals['document_node']['cbc:CreditNoteTypeCode']['_text'] = '381'
-
-    def _ubl_add_billing_reference_nodes(self, vals):
-        # EXTENDS account.edi.xml.ubl_bis3
-        super()._ubl_add_billing_reference_nodes(vals)
-        invoice = vals.get('invoice')
-        if not invoice:
-            return
-
-        # HR-BT-3: Note on previous invoice
-        # HR-BR-6: Each previous invoice reference (BG-3) must have the date of issue of the previous invoice (BT-26).
-        if 'refund' in invoice.move_type and invoice.reversed_entry_id:
-            vals['document_node']['cac:BillingReference'] = [{
-                'cac:InvoiceDocumentReference': {
-                    'cbc:ID': {'_text': invoice.ref},
-                    'cbc:IssueDate': {'_text': invoice.reversed_entry_id.invoice_date},
-                },
-            }]
 
     def _add_hr_extension_node(self, document_node):
         """
@@ -320,58 +241,6 @@ class AccountEdiXmlUBLHR(models.AbstractModel):
                 }
             }
         })
-
-    def _ubl_default_tax_category_grouping_key(self, base_line, tax_data, vals, currency):
-        # EXTENDS account.edi.xml.ubl_bis3
-        grouping_key = super()._ubl_default_tax_category_grouping_key(base_line, tax_data, vals, currency)
-        if not grouping_key or not tax_data:
-            return
-
-        tax = tax_data['tax']
-        hr_category = tax.l10n_hr_tax_category_id if tax else None
-
-        # HR-BR-11: Each document-level expense (BG-21) that is not subject to VAT or is exempt from VAT must have
-        # a document-level expense VAT category code (HR-BT-6) from table HR-TB-2 HR VAT category codes
-        #   Instead of determining what the elements should be from the invoice details, here we directly use
-        #   the data of the VAT expence category defined on the tax by the user
-        if (
-            tax.l10n_hr_tax_category_id
-            and tax.amount_type == 'percent'
-            and not tax.amount
-        ):
-            grouping_key.update({
-                'tax_category_code': tax.l10n_hr_tax_category_id.code_untdid
-            })
-            # If account_edi_ubl_cii_tax_extension is installed and a value is specified, use that data, if not, override with HR data
-            tax_extension = 'ubl_cii_tax_exemption_reason_code' in tax._fields and tax.ubl_cii_tax_exemption_reason_code
-            if not tax_extension:
-                grouping_key.update({'tax_exemption_reason': hr_category.description})
-
-        if tax.tax_exigibility == 'on_payment':
-            invoice_legal_notes_str = html2plaintext(tax.invoice_legal_notes or '') or "Obračun po naplaćenoj naknadi"
-        else:
-            invoice_legal_notes_str = None
-
-        grouping_key.update({
-            'hr_category_name': tax.l10n_hr_tax_category_id.name,
-            'invoice_legal_notes_str': invoice_legal_notes_str,
-        })
-        return grouping_key
-
-    def _ubl_get_tax_category_node(self, vals, tax_category):
-        # EXTENDS account.edi.xml.ubl_bis3
-        node = super()._ubl_get_tax_category_node(vals, tax_category)
-        node['cbc:Name']['_text'] = tax_category['hr_category_name']
-        node['hrextac:HRObracunPDVPoNaplati'] = {'_text': tax_category['invoice_legal_notes_str']}
-        return node
-
-    def _ubl_get_line_item_node_classified_tax_category_node(self, vals, tax_category):
-        # EXTENDS account.edi.xml.ubl_bis3
-        node = super()._ubl_get_line_item_node_classified_tax_category_node(vals, tax_category)
-        node['cbc:Name']['_text'] = tax_category['hr_category_name']
-        node['cbc:TaxExemptionReasonCode']['_text'] = tax_category.get('tax_exemption_reason_code')
-        node['cbc:TaxExemptionReason']['_text'] = tax_category.get('tax_exemption_reason')
-        return node
 
     def _setup_base_lines(self, vals):
         # EXTENDS account.edi.xml.ubl_bis3
