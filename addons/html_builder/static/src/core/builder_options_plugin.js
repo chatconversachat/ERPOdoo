@@ -152,7 +152,7 @@ export class BuilderOptionsPlugin extends Plugin {
         on_pending_history_data_reset_handlers: () => {
             this.targetState = {};
         },
-        on_history_committed_handlers: this.onHistoryCommitted.bind(this),
+        on_committed_to_history_handlers: this.onHistoryCommitted.bind(this),
         on_undone_handlers: (revertedCommit) =>
             this.restoreContainers(revertedCommit, EDITOR_COMMIT_TYPES.UNDO),
         on_redone_handlers: (revertedCommit) =>

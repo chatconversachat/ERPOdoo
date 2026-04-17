@@ -36,7 +36,7 @@ export class CollaborationPlugin extends Plugin {
         /** Handlers */
         on_history_cleaned_handlers: this.onHistoryClean.bind(this),
         on_history_reset_handlers: this.onHistoryReset.bind(this),
-        on_history_committed_handlers: (commit) => this.onHistoryCommitted(commit),
+        on_committed_to_history_handlers: (commit) => this.onHistoryCommitted(commit),
 
         /** Overrides */
         set_attribute_overrides: this.setAttribute.bind(this),

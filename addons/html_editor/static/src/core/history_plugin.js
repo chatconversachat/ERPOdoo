@@ -30,7 +30,7 @@ import { _t } from "@web/core/l10n/translation";
  * @typedef {(() => void)[]} on_history_cleaned_handlers
  * @typedef {((content: string) => void)[]} on_history_reset_handlers
  * @typedef {(() => void)[]} on_history_reset_from_commits_handlers
- * @typedef {((commit: EditorCommit) => void)[]} on_history_committed_handlers
+ * @typedef {((commit: EditorCommit) => void)[]} on_committed_to_history_handlers
  * @typedef {((commit: EditorCommit, options?: { ensureNewMutations?: boolean, restoreSelection?: boolean }) => void)[]} on_apply_commit_handlers
  * @typedef {((commit: EditorCommit, options?: { ensureNewMutations?: boolean, restoreFocus?: boolean }) => void)[]} on_revert_commit_handlers
  * @typedef {((revertedCommit: EditorCommit<"standard" | "redo"> | undefined) => void)[]} on_undone_handlers
@@ -342,7 +342,7 @@ export class HistoryPlugin extends Plugin {
             this.resetPendingData();
             if (!silent) {
                 // Notify of changes.
-                this.trigger("on_history_committed_handlers", commit);
+                this.trigger("on_committed_to_history_handlers", commit);
                 this.config.onChange?.({ isPreviewing: this.isPreviewing });
             }
             return commit;

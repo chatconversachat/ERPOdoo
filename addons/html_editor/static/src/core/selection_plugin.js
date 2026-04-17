@@ -234,7 +234,7 @@ export class SelectionPlugin extends Plugin {
         on_pending_history_data_reset_handlers: () => {
             this.resetCurrentData();
         },
-        on_history_committed_handlers: () => {
+        on_committed_to_history_handlers: () => {
             this.stageSelection();
         },
         on_history_reset_handlers: () => {
