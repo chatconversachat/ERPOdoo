@@ -519,7 +519,7 @@ export class HistoryPlugin extends Plugin {
         for (const commitToApply of commitsAfterNewCommit) {
             this.applyCommit(commitToApply);
         }
-        // Reapply the uncommited draft, since this is not an operation that
+        // Reapply the uncommitted draft, since this is not an operation that
         // should cancel it.
         this.unstash();
         this.trigger("on_remote_history_commit_inserted_handlers");
