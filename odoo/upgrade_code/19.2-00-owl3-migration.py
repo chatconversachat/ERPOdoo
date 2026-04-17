@@ -14,25 +14,12 @@ EXCLUDED_PATH = (
     '/node_modules/'
 )
 
-CHECKSUM_FILES = (
-    'pos_blackbox_be/static/src/pos/overrides/navbar/navbar.xml',
-    'l10n_eu_iot_scale_cert/controllers/checksum.py',
-    'l10n_eu_iot_scale_cert/static/src/app/utils/scale/certified_iot_scale.js',
-    'l10n_eu_iot_scale_cert/static/src/pos_overrides/components/scale_screen/certified_scale_screen.js',
-    'l10n_eu_iot_scale_cert/static/src/pos_overrides/components/scale_screen/certified_scale_screen.xml',
-    'l10n_eu_iot_scale_cert/receipt/pos_order_receipt.xml',
-    'l10n_eu_iot_scale_cert/static/src/pos_overrides/components/orderline/certified_orderline.xml',
-    'iot_drivers/iot_handlers/drivers/serial_scale_driver.py',
-)
-
-
 # Templates that are called by:
 # - this.renderAt   (Interaction)
 # - renderToString
 # - renderToFragment
 # - renderToElement
 EXCLUDED_TEMPLATES = (
-    'point_of_sale.Navbar',  # Inherited from checksum file, to remove from list when checksum is recertified
     'Appointment.appointment_info_no_capacity',
     'Appointment.appointment_info_no_slot',
     'Appointment.appointment_info_no_slot_month',
@@ -427,7 +414,7 @@ class JSTooling:
     @staticmethod
     def get_js_files(file_manager, include_test_files=False):
         """Gets all static js files. Include .test.js files if include_test_files is True."""
-        path_pattern = re.compile('|'.join(EXCLUDED_PATH + CHECKSUM_FILES))
+        path_pattern = re.compile('|'.join(EXCLUDED_PATH))
         target_dir = '/static/' if include_test_files else '/static/src'
 
         return [
@@ -439,7 +426,7 @@ class JSTooling:
 
     @staticmethod
     def get_template_files(file_manager):
-        excluded_path_pattern = re.compile('|'.join(EXCLUDED_PATH + CHECKSUM_FILES))
+        excluded_path_pattern = re.compile('|'.join(EXCLUDED_PATH))
         return [
             file for file in file_manager
             if '/static/src/' in file.path._str
@@ -449,7 +436,7 @@ class JSTooling:
 
     @staticmethod
     def get_xml_files(file_manager):
-        path_pattern = re.compile('|'.join(EXCLUDED_PATH + CHECKSUM_FILES))
+        path_pattern = re.compile('|'.join(EXCLUDED_PATH))
         return [
             file for file in file_manager
             if '/static/src/' in file.path._str
@@ -697,7 +684,7 @@ def upgrade_tportal(file_manager, log_info, log_error):
 
 def upgrade_t_esc(file_manager, log_info, log_error):
     """Replaces the t-esc directive in xml templates with the t-out directive"""
-    excluded_path_pattern = re.compile('|'.join(EXCLUDED_PATH + CHECKSUM_FILES))
+    excluded_path_pattern = re.compile('|'.join(EXCLUDED_PATH))
     files = [
         file for file in file_manager
         if file.path.suffix in ['.xml', '.js'] and not re.search(excluded_path_pattern, file.path._str)
