@@ -548,13 +548,12 @@ class AccountDocumentImportMixin(models.AbstractModel):
         if len(file_data['xml_tree'].findall(f'.//{tag}')) > 1:
             # Create a new xml tree for each invoice beyond the first
             trees = split_etree_on_tag(file_data['xml_tree'], tag)
-            filename_without_extension, _dummy, extension = file_data['name'].rpartition('.')
             attachment_vals = [
                 {
-                    'name': f'{filename_without_extension}_{filename_index}.{extension}',
+                    'name': file_data['name'],
                     'raw': etree.tostring(tree),
                 }
-                for filename_index, tree in enumerate(trees[1:], start=2)
+                for tree in trees[1:]
             ]
             created_attachments = self.env['ir.attachment'].create(attachment_vals)
 
