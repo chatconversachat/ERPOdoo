@@ -491,7 +491,7 @@ export class DiscussChannel extends Record {
      */
     showThreadIcon({ ignoreTyping = false } = {}) {
         return (
-            this.channel.channel_type === "chat" ||
+            (this.channel.channel_type === "chat" && this.channel.correspondent.imStatusUI) ||
             (this.channel.channel_type === "channel" && !this.channel.group_public_id) ||
             (this.channel.channel_type === "group" &&
                 !ignoreTyping &&
