@@ -53,6 +53,7 @@ export class MediaPlugin extends Plugin {
     static defaultConfig = {
         allowImage: true,
         allowMediaDialogVideo: true,
+        allowImageShapeClassesOnIcons: false,
     };
     /** @type {import("plugins").EditorResources} */
     resources = {
@@ -221,6 +222,7 @@ export class MediaPlugin extends Plugin {
             onAttachmentChange: this.config.onAttachmentChange || (() => {}),
             noVideos: !this.config.allowMediaDialogVideo,
             noImages: !this.config.allowImage,
+            allowImageShapeClassesOnIcons: this.config.allowImageShapeClassesOnIcons,
             extraTabs: this.getResource("media_dialog_extra_tabs").filter(
                 (tab) => !(tab.id === "DOCUMENTS" && params.noDocuments)
             ),
