@@ -134,7 +134,7 @@ const OBSERVER_OPTIONS = {
  */
 export class DomMutationPlugin extends Plugin {
     static id = "domMutation";
-    static dependencies = ["domReference", "sanitize"];
+    static dependencies = ["domReference"];
     static shared = [
         "ignore",
         "hasStagedMutations",
