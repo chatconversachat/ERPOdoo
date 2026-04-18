@@ -588,6 +588,10 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         # EXTENDS account.edi.xml.ubl_pint
         self._resolve_pint_layer('_ubl_add_invoice_type_code_node', vals)
 
+    def _ubl_add_invoice_period_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_pint
+        self._resolve_pint_layer('_ubl_add_invoice_period_node', vals)
+
     def _ubl_add_credit_note_type_code_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
         self._resolve_pint_layer('_ubl_add_credit_note_type_code_node', vals)
@@ -900,6 +904,7 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         self._ubl_add_id_node(sub_vals)
         self._ubl_add_copy_indicator_node(sub_vals)
         self._ubl_add_issue_date_node(sub_vals)
+        self._ubl_add_invoice_period_node(sub_vals)
         if vals['document_type'] == 'invoice':
             self._ubl_add_due_date_node(sub_vals)
             self._ubl_add_invoice_type_code_node(sub_vals)
@@ -961,7 +966,7 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
             # "Intra-community supply" the Deliver to country code (BT-80) shall not be blank.
             'cen_en16931_delivery_country_code': (
                 _("For intracommunity supply, the delivery address should be included.")
-            ) if intracom_delivery and dict_to_xml(vals['document_node']['cac:Delivery']['cac:DeliveryLocation'], nsmap=nsmap, tag='cac:DeliveryLocation') is None else None,
+            ) if intracom_delivery and dict_to_xml(vals['document_node'].get('cac:Delivery', {}).get('cac:DeliveryLocation', {}), nsmap=nsmap, tag='cac:DeliveryLocation') is None else None,
 
             # [BR-IC-11]-In an Invoice with a VAT breakdown (BG-23) where the VAT category code (BT-118) is
             # "Intra-community supply" the Actual delivery date (BT-72) or the Invoicing period (BG-14)
@@ -970,8 +975,8 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
                 _("For intracommunity supply, the actual delivery date or the invoicing period should be included.")
                 if (
                     intracom_delivery
-                    and dict_to_xml(vals['document_node']['cac:Delivery']['cbc:ActualDeliveryDate'], nsmap=nsmap, tag='cbc:ActualDeliveryDate') is None
-                    and dict_to_xml(vals['document_node']['cac:InvoicePeriod'], nsmap=nsmap, tag='cac:InvoicePeriod') is None
+                    and dict_to_xml(vals['document_node'].get('cac:Delivery', {}).get('cbc:ActualDeliveryDate', {}), nsmap=nsmap, tag='cbc:ActualDeliveryDate') is None
+                    and dict_to_xml(vals['document_node'].get('cac:InvoicePeriod', {}), nsmap=nsmap, tag='cac:InvoicePeriod') is None
                 )
                 else None
             )

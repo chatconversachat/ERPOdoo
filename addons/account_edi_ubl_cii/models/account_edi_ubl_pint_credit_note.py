@@ -21,10 +21,10 @@ class AccountEdiUBLPintCreditNote(models.AbstractModel):
         super()._ubl_add_due_date_node(vals)
         self._ubl_invoice_update_due_date_node(vals)
 
-    def _ubl_add_invoice_type_code_node(self, vals):
+    def _ubl_add_credit_note_type_code_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        super()._ubl_add_invoice_type_code_node(vals)
-        vals['document_node']['cbc:InvoiceTypeCode']['_text'] = 381
+        super()._ubl_add_credit_note_type_code_node(vals)
+        vals['document_node']['cbc:CreditNoteTypeCode']['_text'] = 381
 
     def _ubl_add_notes_nodes(self, vals):
         # EXTENDS account.edi.xml.ubl_pint

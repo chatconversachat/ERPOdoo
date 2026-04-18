@@ -1476,6 +1476,9 @@ class AccountEdiUBL(models.AbstractModel):
     def _ubl_add_invoice_type_code_node(self, vals):
         vals['document_node']['cbc:InvoiceTypeCode'] = {'_text': None}
 
+    def _ubl_add_invoice_period_node(self, vals):
+        vals['document_node']['cac:InvoicePeriod'] = {}
+
     def _ubl_add_credit_note_type_code_node(self, vals):
         vals['document_node']['cbc:CreditNoteTypeCode'] = {'_text': None}
 

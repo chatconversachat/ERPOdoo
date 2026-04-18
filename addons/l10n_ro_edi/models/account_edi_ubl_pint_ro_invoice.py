@@ -3,7 +3,7 @@ from odoo import models
 
 class AccountEdiUBLPintROInvoice(models.AbstractModel):
     _name = "account.edi.ubl_pint_ro_invoice"
-    _inherit = 'account.edi.ubl_pint_eu_invoice'
+    _inherit = ['account.edi.ubl_pint_eu_invoice', 'account.edi.ubl_pint_ro']
     _description = "UBL PINT RO Invoice"
 
     def _ubl_add_customization_id_node(self, vals):
