@@ -157,15 +157,15 @@ export class DomMutationPlugin extends Plugin {
         },
 
         // Remote
-        on_history_will_apply_remote_handlers: () => {
+        on_will_apply_remote_history_commit_handlers: () => {
             /** Applying remote changes to the history (resetting from commits
             or adding a remote commit) shouldn't produce new mutations or
             affect the `oldValue` state. We will restore the observer
-            afterwards, via { @see on_history_applied_remote_handlers }. */
+            afterwards, via { @see on_remote_history_commit_applied_handlers }. */
             this.disconnect();
         },
-        on_history_applied_remote_handlers: () => {
-            /** @see on_history_will_apply_remote_handlers */
+        on_remote_history_commit_applied_handlers: () => {
+            /** @see on_will_apply_remote_history_commit_handlers */
             this.observe();
         },
 

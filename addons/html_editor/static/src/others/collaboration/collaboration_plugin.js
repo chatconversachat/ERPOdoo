@@ -23,7 +23,7 @@ const HISTORY_SNAPSHOT_BUFFER_TIME = 1000 * 10;
  */
 
 /**
- * @typedef {(() => void)[]} on_remote_history_commits_inserted_handlers
+ * @typedef {(() => void)[]} on_remote_history_commits_applied_handlers
  */
 
 export class CollaborationPlugin extends Plugin {
@@ -148,7 +148,7 @@ export class CollaborationPlugin extends Plugin {
             this.dependencies.selection.rectifySelection(selectionData.editableSelection);
         }
 
-        this.trigger("on_remote_history_commits_inserted_handlers");
+        this.trigger("on_remote_history_commits_applied_handlers");
 
         // todo: ensure that if the selection was not in the editable before the
         // reset, it remains where it was after applying the snapshot.
