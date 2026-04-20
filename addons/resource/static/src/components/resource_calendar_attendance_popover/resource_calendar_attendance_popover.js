@@ -45,7 +45,7 @@ export class ResourceCalendarAttendancePopover extends Component {
         this.notification = useService("notification");
         this.rootRef = useRef("root");
         this.orm = useService("orm");
-        this.state = useState({ hasRecurrencyChanged: false })
+        this.state = useState({ hasRecurrencyChanged: false });
         useViewButtons(this.rootRef, {
             reload: this.props.onReload,
             afterExecuteAction: this.props.close,
@@ -73,14 +73,14 @@ export class ResourceCalendarAttendancePopover extends Component {
                 onRootLoaded: (root) => {
                     root.canSaveOnUpdate = false;
                     if (this.props.delta) {
-                        const start = this.props.startOcurrenceDateTime.plus(this.props.delta)
+                        const start = this.props.startOcurrenceDateTime.plus(this.props.delta);
                         if (this.props.isAllDay) {
                             root.update({
                                 date: start,
                                 duration_based: true,
                             });
                         } else {
-                            const end = this.props.endOcurrenceDateTime.plus(this.props.delta)
+                            const end = this.props.endOcurrenceDateTime.plus(this.props.delta);
                             root.update({
                                 date: start,
                                 hour_from: start.hour + start.minute / 60,
@@ -88,8 +88,8 @@ export class ResourceCalendarAttendancePopover extends Component {
                             });
                         }
                     } else if (this.props.startDelta && this.props.endDelta) {
-                        const start = this.props.startOcurrenceDateTime.plus(this.props.startDelta)
-                        const end = this.props.endOcurrenceDateTime.plus(this.props.endDelta)
+                        const start = this.props.startOcurrenceDateTime.plus(this.props.startDelta);
+                        const end = this.props.endOcurrenceDateTime.plus(this.props.endDelta);
                         root.update({
                             hour_from: start.hour + start.minute / 60,
                             hour_to: end.hour + end.minute / 60,
@@ -167,7 +167,7 @@ export class ResourceCalendarAttendancePopover extends Component {
                     ]);
                     break;
                 default:
-                    await record.delete()
+                    await record.delete();
             }
             this.props.close();
             await this.props.onReload();

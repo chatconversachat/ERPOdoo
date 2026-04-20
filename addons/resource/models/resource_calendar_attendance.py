@@ -101,7 +101,7 @@ class ResourceCalendarAttendance(models.Model):
         ('date', 'Until'),
     ], default='forever', string="Recurrence End Condition")
     recurrency_count = fields.Integer(string="Number of Repetitions", default=1)
-    recurrency_until = fields.Date(string="Recurrence End Date", compute="_compute_recurrency_until", store=True, readonly=False)
+    recurrency_until = fields.Date(string="Recurrence End Date", compute="_compute_recurrency_until", store=True, readonly=False, precompute=True)
 
     _check_interval = models.Constraint(
         "CHECK(recurrency IS NOT TRUE OR recurrency_interval >= 1)",
@@ -394,11 +394,24 @@ class ResourceCalendarAttendance(models.Model):
     def exclude_occurence(self, date):
         self.ensure_one()
         if (parsed_date := parse_iso_date(date)) == self.date:
-            self.date = parsed_date + relativedelta(days=self.recurrency_interval if self.recurrency_type == 'days' else self.recurrency_interval * 7)
+            new_date = parsed_date
+            while new_date <= self.recurrency_until and new_date in [self.date] + (self.recurrency_excluded_occurences or []):
+                new_date += relativedelta(days=self.recurrency_interval if self.recurrency_type == 'days' else self.recurrency_interval * 7)
+            if new_date <= self.recurrency_until:
+                if self.recurrency_end_type == 'times':
+                    self.recurrency_end_type = 'date'
+                self.date = new_date
+            else:
+                self.unlink()
         excluded_ocurrences = self.recurrency_excluded_occurences or []
         if date not in excluded_ocurrences:
             excluded_ocurrences.append(date)
             self.recurrency_excluded_occurences = excluded_ocurrences
+
+    def exclude_multiple_occurences(self, dates):
+        for attendance in self:
+            for date_to_exclude in dates:
+                attendance.exclude_occurence(date_to_exclude)
 
     def stop_recurrency(self, date):
         self.ensure_one()

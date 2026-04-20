@@ -1,7 +1,6 @@
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
-
 import { Component } from "@odoo/owl";
 import { View } from "@web/views/view";
 
@@ -18,7 +17,10 @@ export class CalendarOne2Many extends Component {
         return {
             type: "calendar",
             resModel: this.props.record.data[this.props.name].resModel,
-            domain: [["calendar_id", "=", this.props.record.resId], ["date", "!=", false]],
+            domain: [
+                ["calendar_id", "=", this.props.record.resId],
+                ["date", "!=", false],
+            ],
             display: { controlPanel: false },
             searchViewId: false,
             className: "h-100 w-100 d-flex",
@@ -32,7 +34,7 @@ export class CalendarOne2Many extends Component {
 
 export const calendarOne2Many = {
     component: CalendarOne2Many,
-    displayName: _t("Relational table"),
+    displayName: _t("Calendar One2Many"),
     supportedTypes: ["one2many"],
     useSubView: true,
 };

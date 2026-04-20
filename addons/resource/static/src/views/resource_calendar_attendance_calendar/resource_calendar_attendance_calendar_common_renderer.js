@@ -1,14 +1,13 @@
 import { CalendarCommonRenderer } from "@web/views/calendar/calendar_common/calendar_common_renderer";
 import { useService } from "@web/core/utils/hooks";
-import { ResourceCalendarAttendancePopover } from "../../components/resource_calendar_attendance_popover/resource_calendar_attendance_popover";
+import { ResourceCalendarAttendancePopover } from "@resource/components/resource_calendar_attendance_popover/resource_calendar_attendance_popover";
 import { serializeDate } from "@web/core/l10n/dates";
 import { usePopover } from "@web/core/popover/popover_hook";
 
 export class ResourceCalendarAttendanceCalendarCommonRenderer extends CalendarCommonRenderer {
-    static components = {
-        ...CalendarCommonRenderer,
-    };
-
+    /**
+     * @override
+     */
     setup() {
         super.setup();
         this.popover = usePopover(ResourceCalendarAttendancePopover, {
@@ -27,6 +26,9 @@ export class ResourceCalendarAttendanceCalendarCommonRenderer extends CalendarCo
         );
     }
 
+    /**
+     * @override
+     */
     get interactiveOptions() {
         return {
             ...super.interactiveOptions,
@@ -35,6 +37,9 @@ export class ResourceCalendarAttendanceCalendarCommonRenderer extends CalendarCo
         };
     }
 
+    /**
+     * @override
+     */
     eventClassNames({ el, event }) {
         const classes = super.eventClassNames({ el, event });
         const pastEventClass = classes.indexOf("o_past_event");
@@ -44,6 +49,9 @@ export class ResourceCalendarAttendanceCalendarCommonRenderer extends CalendarCo
         return classes;
     }
 
+    /**
+     * @override
+     */
     onEventDragStart(info) {
         this.popover.close();
         if (info.event.allDay) {
@@ -57,11 +65,17 @@ export class ResourceCalendarAttendanceCalendarCommonRenderer extends CalendarCo
         super.onEventDragStart(...arguments);
     }
 
+    /**
+     * @override
+     */
     onEventResizeStart(info) {
         this.popover.close();
         super.onEventResizeStart(...arguments);
     }
 
+    /**
+     * @override
+     */
     onEventResize(info) {
         const record = this.props.model.records[info.event.id];
         if (record.rawRecord.recurrency) {
@@ -70,19 +84,22 @@ export class ResourceCalendarAttendanceCalendarCommonRenderer extends CalendarCo
                 info.jsEvent.clientX,
                 info.jsEvent.clientY
             );
-            dropTarget.fcSeg = info.el.fcSeg
+            dropTarget.fcSeg = info.el.fcSeg;
             record.startDelta = info.startDelta;
             record.endDelta = info.endDelta;
             this.openPopover(dropTarget, record);
             this.highlightEvent(info.event, "fc-event-mirror");
             this.popoverPromise.promise.then(() => {
-                this.props.model.load()
+                this.props.model.load();
             });
         } else {
             super.onEventResize(...arguments);
         }
     }
 
+    /**
+     * @override
+     */
     async onEventDrop(info) {
         if (info.oldEvent.allDay) {
             info.view.calendar.setOption("defaultTimedEventDuration", "01:00");
@@ -94,19 +111,22 @@ export class ResourceCalendarAttendanceCalendarCommonRenderer extends CalendarCo
                 info.jsEvent.clientX,
                 info.jsEvent.clientY
             );
-            dropTarget.fcSeg = info.el.fcSeg
+            dropTarget.fcSeg = info.el.fcSeg;
             record.delta = info.delta;
             record.isAllDay = info.event.allDay;
             this.openPopover(dropTarget, record);
             this.highlightEvent(info.event, "fc-event-mirror");
             this.popoverPromise.promise.then(() => {
-                this.props.model.load()
+                this.props.model.load();
             });
         } else {
             super.onEventDrop(...arguments);
         }
     }
 
+    /**
+     * @override
+     */
     async onSelect(info) {
         info.jsEvent?.preventDefault();
         this.popoverPromise = Promise.withResolvers();
@@ -127,6 +147,9 @@ export class ResourceCalendarAttendanceCalendarCommonRenderer extends CalendarCo
         );
     }
 
+    /**
+     * @override
+     */
     handleDateClick(info) {
         super.handleDateClick(info);
         if (this.props.model.hasMultiCreate) {
@@ -134,11 +157,17 @@ export class ResourceCalendarAttendanceCalendarCommonRenderer extends CalendarCo
         }
     }
 
+    /**
+     * @override
+     */
     onDateClick(info) {
         const date = luxon.DateTime.fromJSDate(info.date);
         info?.view?.calendar.select(date.toISO(), date.plus({ hours: 1 }).toISO());
     }
 
+    /**
+     * @override
+     */
     mapRecordsToEvents() {
         const { records } = this.props.model.data;
         const events = [];
@@ -157,15 +186,21 @@ export class ResourceCalendarAttendanceCalendarCommonRenderer extends CalendarCo
         return events;
     }
 
+    /**
+     * @override
+     */
     convertRecordToEvent(record) {
         const res = super.convertRecordToEvent(...arguments);
         res.forcedDuration = record.duration;
         return res;
     }
 
+    /**
+     * @override
+     */
     fcEventToRecord(event) {
         const { allDay, extendedProps } = event;
-        const res = super.fcEventToRecord(...arguments)
+        const res = super.fcEventToRecord(...arguments);
         if (allDay) {
             res.isAllDay = allDay;
             res.end = res.start.plus({ hour: extendedProps.forcedDuration });
@@ -192,6 +227,9 @@ export class ResourceCalendarAttendanceCalendarCommonRenderer extends CalendarCo
         };
     }
 
+    /**
+     * @override
+     */
     openPopover(target, record) {
         this.popoverPromise = Promise.withResolvers();
         const start = new luxon.DateTime.fromJSDate(target.fcSeg.eventRange.range.start);

@@ -5,6 +5,9 @@ import { useService } from "@web/core/utils/hooks";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 
 export class CalendarTypeConfirmRadioField extends RadioField {
+    /**
+     * @override
+     */
     setup() {
         super.setup();
         this.dialog = useService("dialog");

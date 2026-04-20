@@ -4,6 +4,9 @@ import { _t } from "@web/core/l10n/translation";
 import { addFieldDependencies } from "@web/model/relational_model/utils";
 
 export class ResourceCalendarAttendanceCalendarModel extends CalendarModel {
+    /**
+     * @override
+     */
     setup(params, { notification }) {
         super.setup(...arguments);
         const { fields, activeFields } = this.meta;
@@ -38,6 +41,9 @@ export class ResourceCalendarAttendanceCalendarModel extends CalendarModel {
         );
     }
 
+    /**
+     * @override
+     */
     get hasMultiCreate() {
         return (
             !!this.meta.multiCreateView &&
@@ -46,6 +52,9 @@ export class ResourceCalendarAttendanceCalendarModel extends CalendarModel {
         );
     }
 
+    /**
+     * @override
+     */
     async updateRecord(record, options = {}) {
         try {
             await super.updateRecord(...arguments);
@@ -59,6 +68,7 @@ export class ResourceCalendarAttendanceCalendarModel extends CalendarModel {
      * @override
      */
     normalizeRecord(rawRecord) {
+        // To adapt datetime with the date + hours or date + duration behavior.
         const res = super.normalizeRecord(rawRecord);
         const { fieldMapping } = this.meta;
 
@@ -88,6 +98,9 @@ export class ResourceCalendarAttendanceCalendarModel extends CalendarModel {
         };
     }
 
+    /**
+     * @override
+     */
     buildRawRecord(partialRecord, options = {}) {
         const data = super.buildRawRecord(...arguments);
         const start = partialRecord.start;
@@ -99,7 +112,7 @@ export class ResourceCalendarAttendanceCalendarModel extends CalendarModel {
             data["hour_to"] = end.hour + end.minute / 60;
         } else {
             data["duration_based"] = true;
-            data["duration_hours"] = (end-start)/36e5;
+            data["duration_hours"] = (end - start) / 36e5;
             data["hour_from"] = 0;
             data["hour_to"] = 0;
         }
@@ -111,31 +124,32 @@ export class ResourceCalendarAttendanceCalendarModel extends CalendarModel {
      * @override
      */
     async multiCreateRecords(multiCreateData, dates) {
-        const records = [];
-        const [section] = this.filterSections;
-        for (const date of dates) {
-            await multiCreateData.record.update({ [this.meta.fieldMapping.date_start]: date }, { save: false })
-            const values = await multiCreateData.record.getChanges();
-            if (!section) {
-                records.push(values);
-                continue;
+        // To let the recurrency_until be precomputed by the backend
+        // In the case of forever/times end type.
+        const record = multiCreateData.record;
+        const originalGetChanges = record.getChanges.bind(record);
+        record.getChanges = async () => {
+            const values = await originalGetChanges();
+            if (values.recurrency_end_type !== "date") {
+                delete values.recurrency_until;
             }
-            for (const filter of section.filters) {
-                if (filter.active && filter.type === "record") {
-                    records.push({
-                        ...values,
-                        [section.fieldName]: filter.value,
-                    });
-                }
-            }
+            delete values[this.meta.fieldMapping.date_start];
+            return values;
+        };
+        try {
+            return await super.multiCreateRecords(...arguments);
+        } finally {
+            record.getChanges = originalGetChanges;
         }
-        if (records.length) {
-            const createdRecords = await this.orm.create(this.meta.resModel, records, {
-                context: this.meta.context,
-            });
-            await this.load();
-            return createdRecords;
+    }
+
+    async multiExcludeDates(ids, dates) {
+        if (ids) {
+            await this.orm.call(this.meta.resModel, "exclude_multiple_occurences", [
+                [...new Set(ids)],
+                dates.map((d) => serializeDate(d)),
+            ]);
+            await this.load()
         }
-        return [];
     }
 }
