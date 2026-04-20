@@ -772,6 +772,8 @@ class ProductTemplate(models.Model):
             domains.append([('list_price', '<=', max_price)])
         if attrib_values:
             domains.extend(self._get_attrib_values_domain(attrib_values))
+        if website.company_id:
+            domains.append([('company_id', 'in', [False, website.company_id.id])])
         search_fields = ['name', 'default_code', 'product_variant_ids.default_code']
         fetch_fields = ['id', 'name', 'website_url']
         mapping = {
