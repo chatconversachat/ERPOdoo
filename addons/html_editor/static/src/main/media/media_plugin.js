@@ -45,7 +45,14 @@ export class MediaPlugin extends Plugin {
     static shared = ["openMediaDialog"];
     static defaultConfig = {
         allowImage: true,
+<<<<<<< 444c78155fb2caef6da5455e77a764f53d5601f2
         allowMediaDocuments: true,
+||||||| fab39bbea642c1a185e6cb91afea860fa0c0f27d
+        allowMediaDialogVideo: true,
+=======
+        allowMediaDialogVideo: true,
+        allowImageShapeClassesOnIcons: false,
+>>>>>>> 2eefe9746401eb376b4e0dff1355418450ba35c6
     };
     /** @type {import("plugins").EditorResources} */
     resources = {
@@ -237,7 +244,18 @@ export class MediaPlugin extends Plugin {
             media: params.node,
             onAttachmentChange: this.config.onAttachmentChange || (() => {}),
             noImages: !this.config.allowImage,
+<<<<<<< 444c78155fb2caef6da5455e77a764f53d5601f2
             extraTabs: this.getResource("media_dialog_extra_tabs"),
+||||||| fab39bbea642c1a185e6cb91afea860fa0c0f27d
+            extraTabs: this.getResource("media_dialog_extra_tabs").filter(
+                (tab) => !(tab.id === "DOCUMENTS" && params.noDocuments)
+            ),
+=======
+            allowImageShapeClassesOnIcons: this.config.allowImageShapeClassesOnIcons,
+            extraTabs: this.getResource("media_dialog_extra_tabs").filter(
+                (tab) => !(tab.id === "DOCUMENTS" && params.noDocuments)
+            ),
+>>>>>>> 2eefe9746401eb376b4e0dff1355418450ba35c6
             ...this.config.mediaModalParams,
             ...params,
         });
