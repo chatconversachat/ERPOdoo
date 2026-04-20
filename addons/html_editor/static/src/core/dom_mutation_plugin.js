@@ -114,6 +114,7 @@ const OBSERVER_OPTIONS = {
  * @property { DomMutationPlugin['hasStagedMutations'] } hasStagedMutations
  * @property { DomMutationPlugin['stageCustomMutation'] } stageCustomMutation
  * @property { DomMutationPlugin['applyCustomMutation'] } applyCustomMutation
+ * @property { DomMutationPlugin['getMutationsRoot'] } getMutationsRoot
  * @property { DomMutationPlugin['getClassChanges'] } getClassChanges
  */
 
@@ -140,6 +141,7 @@ export class DomMutationPlugin extends Plugin {
         "hasStagedMutations",
         "stageCustomMutation",
         "applyCustomMutation",
+        "getMutationsRoot",
         "getClassChanges",
     ];
     /** @type {import("plugins").EditorResources} */
@@ -252,12 +254,6 @@ export class DomMutationPlugin extends Plugin {
                 return !!commit.data.mutations.length;
             }
         },
-
-        // Providers
-        // ---------
-
-        commit_root_providers: (commit) =>
-            this.getMutationsRoot(commit.data.mutations || []) || this.editable,
     };
 
     setup() {
@@ -1134,6 +1130,7 @@ export class DomMutationPlugin extends Plugin {
 
     /**
      * Returns the deepest common ancestor element of the given mutations.
+     *
      * @param { (EditorMutation)[] } mutations - The array of mutations.
      * @returns { HTMLElement | null } - The common ancestor element.
      */
