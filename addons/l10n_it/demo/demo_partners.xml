@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Italian B2B Company -->
+        <record id="res_partner_it_b2b" model="res.partner">
+            <field name="name">Azienda IT B2B SRL</field>
+            <field name="is_company" eval="True"/>
+            <field name="street">Via Roma 10</field>
+            <field name="zip">00100</field>
+            <field name="city">Roma</field>
+            <field name="country_id" ref="base.it"/>
+            <field name="phone">+39061234567</field>
+            <field name="email">amministrazione@aziendait.com</field>
+            <field name="vat">IT01234560157</field>
+            <field name="property_payment_term_id" ref="account.account_payment_term_30days"/>
+            <field name="property_supplier_payment_term_id" ref="account.account_payment_term_30days"/>
+        </record>
+
+        <!-- Italian B2C Individual -->
+        <record id="res_partner_it_b2c" model="res.partner">
+            <field name="name">Mario Rossi</field>
+            <field name="is_company" eval="False"/>
+            <field name="street">Via Milano 20</field>
+            <field name="zip">20124</field>
+            <field name="city">Milano</field>
+            <field name="country_id" ref="base.it"/>
+            <field name="phone">+393331234567</field>
+            <field name="email">mario.rossi@email.it</field>
+            <field name="property_payment_term_id" ref="account.account_payment_term_immediate"/>
+            <field name="property_supplier_payment_term_id" ref="account.account_payment_term_immediate"/>
+        </record>
+
+        <!-- Italian Public Administration -->
+        <record id="res_partner_it_pa" model="res.partner">
+            <field name="name">Comune di Milano</field>
+            <field name="is_company" eval="True"/>
+            <field name="street">Piazza della Scala 2</field>
+            <field name="zip">20121</field>
+            <field name="city">Milano</field>
+            <field name="country_id" ref="base.it"/>
+            <field name="phone">+390288451</field>
+            <field name="email">protocollo@pec.comune.milano.it</field>
+            <field name="vat">IT01199250158</field>
+            <field name="property_payment_term_id" ref="account.account_payment_term_30days"/>
+            <field name="property_supplier_payment_term_id" ref="account.account_payment_term_30days"/>
+        </record>
+
+        <!-- EU B2B Company -->
+        <record id="res_partner_eu_b2b" model="res.partner">
+            <field name="name">EU Company GmbH</field>
+            <field name="is_company" eval="True"/>
+            <field name="street">Friedrichstrasse 100</field>
+            <field name="zip">10117</field>
+            <field name="city">Berlin</field>
+            <field name="country_id" ref="base.de"/>
+            <field name="phone">+4930123456</field>
+            <field name="email">billing@eucompany.de</field>
+            <field name="vat">DE791515202</field>
+            <field name="property_payment_term_id" ref="account.account_payment_term_30days"/>
+            <field name="property_supplier_payment_term_id" ref="account.account_payment_term_30days"/>
+        </record>
+
+        <!-- EU B2C Individual -->
+        <record id="res_partner_eu_b2c" model="res.partner">
+            <field name="name">Hans Schmidt</field>
+            <field name="is_company" eval="False"/>
+            <field name="street">Hauptstrasse 1</field>
+            <field name="zip">10115</field>
+            <field name="city">Berlin</field>
+            <field name="country_id" ref="base.de"/>
+            <field name="phone">+491511234567</field>
+            <field name="email">hans.schmidt@email.de</field>
+            <field name="property_payment_term_id" ref="account.account_payment_term_immediate"/>
+            <field name="property_supplier_payment_term_id" ref="account.account_payment_term_immediate"/>
+        </record>
+
+        <!-- Extra-EU B2B Company -->
+        <record id="res_partner_extraeu_b2b" model="res.partner">
+            <field name="name">US Corp Inc.</field>
+            <field name="is_company" eval="True"/>
+            <field name="street">123 Broadway</field>
+            <field name="zip">10001</field>
+            <field name="city">New York</field>
+            <field name="country_id" ref="base.us"/>
+            <field name="phone">+12125550199</field>
+            <field name="email">accounts@uscorp.com</field>
+            <field name="property_payment_term_id" ref="account.account_payment_term_30days"/>
+            <field name="property_supplier_payment_term_id" ref="account.account_payment_term_30days"/>
+        </record>
+
+    </data>
+</odoo>

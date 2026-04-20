@@ -33,6 +33,10 @@ Italian accounting chart and localization.
     ],
     'demo': [
         'demo/demo_company.xml',
+        'demo/demo_partners.xml',
+        'demo/demo_bank_accounts.xml',
+        'demo/demo_invoices.xml',
+        'demo/demo_bills.xml',
     ],
     'license': 'LGPL-3',
 }
