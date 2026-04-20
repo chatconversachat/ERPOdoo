@@ -6,6 +6,16 @@ class AccountEdiUBLPintCreditNote(models.AbstractModel):
     _inherit = 'account.edi.ubl_pint'
     _description = "UBL PINT Credit Note"
 
+    def _ubl_add_customization_id_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_bis3
+        super()._ubl_add_customization_id_node(vals)
+        vals['document_node']['cbc:CustomizationID']['_text'] = 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0'
+
+    def _ubl_add_profile_id_node(self, vals):
+        # EXTENDS account.edi.ubl_pint_credit_note
+        super()._ubl_add_profile_id_node(vals)
+        vals['document_node']['cbc:ProfileID']['_text'] = 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0'
+
     def _ubl_add_id_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
         super()._ubl_add_id_node(vals)

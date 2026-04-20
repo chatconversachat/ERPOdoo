@@ -1,3 +1,5 @@
+import inspect
+
 from odoo import _, api, models
 from odoo.tools import formatLang, html2plaintext
 from odoo.tools.misc import str2bool, NON_BREAKING_SPACE
@@ -568,125 +570,122 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
             return 'account.edi.ubl_pint_eu_credit_note'
         return 'account.edi.ubl_pint'
 
-    def _resolve_pint_layer(self, method_name, vals, *args, **kwargs):
+    def _resolve_pint_layer(self, vals, *args, **kwargs):
+        method_name = inspect.stack()[1][3]
         target_model = self._get_pint_target_model(vals)
         getattr(self.env[target_model], method_name)(vals, *args, **kwargs)
 
     def _ubl_add_id_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_id_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_issue_date_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_issue_date_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_due_date_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_due_date_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_invoice_type_code_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_invoice_type_code_node', vals)
-
-    def _ubl_add_invoice_period_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_invoice_period_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_credit_note_type_code_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_credit_note_type_code_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_notes_nodes(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_notes_nodes', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_document_currency_code_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_document_currency_code_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_tax_currency_code_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_tax_currency_code_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_buyer_reference_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_buyer_reference_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_order_reference_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_order_reference_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_billing_reference_nodes(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_billing_reference_nodes', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_invoice_delivery_nodes(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_invoice_delivery_nodes', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_get_payment_means_payee_financial_account_institution_branch_node_from_partner_bank(self, vals, partner_bank):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_get_payment_means_payee_financial_account_institution_branch_node_from_partner_bank', vals, partner_bank)
+        self._resolve_pint_layer(vals, partner_bank)
 
     def _ubl_add_payment_means_nodes(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_payment_means_nodes', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_payment_terms_nodes(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_payment_terms_nodes', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_allowance_charge_nodes(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_allowance_charge_nodes', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_legal_monetary_total_payable_rounding_amount_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_legal_monetary_total_payable_rounding_amount_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_legal_monetary_total_prepaid_payable_amount_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_legal_monetary_total_prepaid_payable_amount_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_line_id_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_line_id_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_line_invoiced_quantity_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_line_invoiced_quantity_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_line_credited_quantity_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_line_credited_quantity_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_line_allowance_charge_nodes(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_line_allowance_charge_nodes', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_line_extension_amount_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_line_extension_amount_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_line_period_nodes(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_line_period_nodes', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_line_pricing_reference_node(self, vals):
         # EXTENDS account.edi.xml.ubl
-        self._resolve_pint_layer('_ubl_add_line_pricing_reference_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_line_tax_totals_nodes(self, vals):
         # EXTENDS account.edi.xml.ubl
-        self._resolve_pint_layer('_ubl_add_line_tax_totals_nodes', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_line_item_node(self, vals):
         # EXTENDS account.edi.xml.ubl
-        self._resolve_pint_layer('_ubl_add_line_item_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_line_price_node(self, vals):
         # EXTENDS account.edi.xml.ubl
-        self._resolve_pint_layer('_ubl_add_line_price_node', vals)
+        self._resolve_pint_layer(vals)
 
     # -------------------------------------------------------------------------
     # EXPORT: BIS3 LAYER
@@ -698,11 +697,11 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
 
     def _ubl_add_customization_id_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_customization_id_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _ubl_add_profile_id_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer('_ubl_add_profile_id_node', vals)
+        self._resolve_pint_layer(vals)
 
     def _add_invoice_accounting_supplier_party_nodes(self, document_node, vals):
         # OVERRIDE
@@ -904,7 +903,6 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         self._ubl_add_id_node(sub_vals)
         self._ubl_add_copy_indicator_node(sub_vals)
         self._ubl_add_issue_date_node(sub_vals)
-        self._ubl_add_invoice_period_node(sub_vals)
         if vals['document_type'] == 'invoice':
             self._ubl_add_due_date_node(sub_vals)
             self._ubl_add_invoice_type_code_node(sub_vals)
@@ -966,7 +964,7 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
             # "Intra-community supply" the Deliver to country code (BT-80) shall not be blank.
             'cen_en16931_delivery_country_code': (
                 _("For intracommunity supply, the delivery address should be included.")
-            ) if intracom_delivery and dict_to_xml(vals['document_node'].get('cac:Delivery', {}).get('cac:DeliveryLocation', {}), nsmap=nsmap, tag='cac:DeliveryLocation') is None else None,
+            ) if intracom_delivery and dict_to_xml(vals['document_node']['cac:Delivery']['cac:DeliveryLocation'], nsmap=nsmap, tag='cac:DeliveryLocation') is None else None,
 
             # [BR-IC-11]-In an Invoice with a VAT breakdown (BG-23) where the VAT category code (BT-118) is
             # "Intra-community supply" the Actual delivery date (BT-72) or the Invoicing period (BG-14)
@@ -975,8 +973,8 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
                 _("For intracommunity supply, the actual delivery date or the invoicing period should be included.")
                 if (
                     intracom_delivery
-                    and dict_to_xml(vals['document_node'].get('cac:Delivery', {}).get('cbc:ActualDeliveryDate', {}), nsmap=nsmap, tag='cbc:ActualDeliveryDate') is None
-                    and dict_to_xml(vals['document_node'].get('cac:InvoicePeriod', {}), nsmap=nsmap, tag='cac:InvoicePeriod') is None
+                    and dict_to_xml(vals['document_node']['cac:Delivery']['cbc:ActualDeliveryDate'], nsmap=nsmap, tag='cbc:ActualDeliveryDate') is None
+                    and dict_to_xml(vals['document_node']['cac:InvoicePeriod'], nsmap=nsmap, tag='cac:InvoicePeriod') is None
                 )
                 else None
             )

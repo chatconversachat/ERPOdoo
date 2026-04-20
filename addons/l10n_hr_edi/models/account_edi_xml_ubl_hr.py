@@ -22,8 +22,8 @@ class AccountEdiXmlUBLHR(models.AbstractModel):
         # EXTENDS account.edi.xml.ubl_bis3
         target = super()._get_pint_target_model(vals)
         return {
-            'account.edi.ubl_pint_eu_invoice': 'account.edi.ubl_pint_hr_invoice',
-            'account.edi.ubl_pint_eu_credit_note': 'account.edi.ubl_pint_hr_credit_note',
+            'account.edi.ubl_pint_invoice': 'account.edi.ubl_pint_hr_invoice',
+            'account.edi.ubl_pint_credit_note': 'account.edi.ubl_pint_hr_credit_note',
         }.get(target, target)
 
     def _get_document_template(self, vals):

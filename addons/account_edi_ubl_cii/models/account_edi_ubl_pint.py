@@ -24,11 +24,6 @@ class AccountEdiUBLPint(models.AbstractModel):
         super()._ubl_add_notes_nodes(vals)
         vals['document_node']['cbc:Note'] = {'_text': None}
 
-    def _ubl_add_invoice_period_node(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        super()._ubl_add_invoice_period_node(vals)
-        self._ubl_invoice_update_invoice_period_node(vals)
-
     def _ubl_add_document_currency_code_node(self, vals):
         # EXTENDS account.edi.xml.ubl
         # The currency in which the invoice is issued and in which all monetary amounts are expressed.
@@ -281,7 +276,6 @@ class AccountEdiUBLPint(models.AbstractModel):
             return
         return super()._ubl_default_tax_category_grouping_key(base_line, tax_data, vals, currency)
 
-
     def _ubl_get_tax_subtotal_node(self, vals, tax_subtotal):
         # EXTENDS account.edi.xml.ubl
         node = super()._ubl_get_tax_subtotal_node(vals, tax_subtotal)
@@ -394,16 +388,6 @@ class AccountEdiUBLPint(models.AbstractModel):
     def _ubl_invoice_update_due_date_node(self, vals):
         invoice = vals['invoice']
         vals['document_node']['cbc:DueDate']['_text'] = invoice.invoice_date_due
-
-    def _ubl_invoice_update_invoice_period_node(self, vals):
-        invoice = vals['invoice']
-        if hasattr(invoice, 'invoice_period_start_date') and (invoice.invoice_period_start_date or invoice.invoice_period_end_date):
-            vals['document_node']['cac:InvoicePeriod'].update({
-                'cbc:StartDate': {'_text': invoice.invoice_period_start_date} if invoice.invoice_period_start_date else None,
-                'cbc:EndDate': {'_text': invoice.invoice_period_end_date} if invoice.invoice_period_end_date else None,
-            })
-        else:
-            vals['document_node'].pop('cac:InvoicePeriod')
 
     def _ubl_invoice_update_notes_node(self, vals):
         invoice = vals['invoice']

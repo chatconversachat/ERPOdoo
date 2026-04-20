@@ -4,11 +4,11 @@ from odoo.tools import html2plaintext
 
 class AccountEdiUBLPintHRCreditNote(models.AbstractModel):
     _name = "account.edi.ubl_pint_hr_credit_note"
-    _inherit = 'account.edi.ubl_pint_eu_credit_note'
+    _inherit = ['account.edi.ubl_pint_eu', 'account.edi.ubl_pint_credit_note']
     _description = "UBL PINT HR Credit Note"
 
     def _ubl_add_id_node(self, vals):
-        # EXTENDS account.edi.ubl_pint_eu_credit_note
+        # EXTENDS account.edi.ubl_pint_credit_note
         super()._ubl_add_id_node(vals)
         invoice = vals.get('invoice')
         if not invoice:
@@ -17,12 +17,12 @@ class AccountEdiUBLPintHRCreditNote(models.AbstractModel):
         vals['document_node']['cbc:ID']['_text'] = invoice.l10n_hr_fiscalization_number
 
     def _ubl_add_customization_id_node(self, vals):
-        # EXTENDS account.edi.ubl_pint_eu_credit_note
+        # EXTENDS account.edi.ubl_pint_credit_note
         super()._ubl_add_customization_id_node(vals)
         vals['document_node']['cbc:CustomizationID']['_text'] = 'urn:cen.eu:en16931:2017#compliant#urn:mfin.gov.hr:cius-2025:1.0#conformant#urn:mfin.gov.hr:ext-2025:1.0'
 
     def _ubl_add_profile_id_node(self, vals):
-        # EXTENDS account.edi.ubl_pint_eu_credit_note
+        # EXTENDS account.edi.ubl_pint_credit_note
         super()._ubl_add_profile_id_node(vals)
         invoice = vals.get('invoice')
         if not invoice:
@@ -34,7 +34,7 @@ class AccountEdiUBLPintHRCreditNote(models.AbstractModel):
             vals['document_node']['cbc:ProfileID']['_text'] = invoice.l10n_hr_process_type
 
     def _ubl_add_issue_date_node(self, vals):
-        # EXTENDS account.edi.ubl_pint_eu_credit_note
+        # EXTENDS account.edi.ubl_pint_credit_note
         super()._ubl_add_issue_date_node(vals)
         invoice = vals.get('invoice')
         if not invoice:
@@ -45,7 +45,7 @@ class AccountEdiUBLPintHRCreditNote(models.AbstractModel):
         vals['document_node']['cbc:IssueTime']['_text'] = issue_time_str
 
     def _ubl_add_credit_note_type_code_node(self, vals):
-        # EXTENDS account.edi.ubl_pint_eu_credit_note
+        # EXTENDS account.edi.ubl_pint_credit_note
         super()._ubl_add_credit_note_type_code_node(vals)
         invoice = vals.get('invoice')
         if not invoice:
@@ -59,7 +59,7 @@ class AccountEdiUBLPintHRCreditNote(models.AbstractModel):
             vals['document_node']['cbc:CreditNoteTypeCode']['_text'] = '381'
 
     def _ubl_add_billing_reference_nodes(self, vals):
-        # EXTENDS account.edi.ubl_pint_eu_credit_note
+        # EXTENDS account.edi.ubl_pint_credit_note
         super()._ubl_add_billing_reference_nodes(vals)
         invoice = vals.get('invoice')
         if not invoice:
@@ -75,7 +75,7 @@ class AccountEdiUBLPintHRCreditNote(models.AbstractModel):
             }]
 
     def _ubl_default_tax_category_grouping_key(self, base_line, tax_data, vals, currency):
-        # EXTENDS account.edi.ubl_pint_eu_credit_note
+        # EXTENDS account.edi.ubl_pint_credit_note
         grouping_key = super()._ubl_default_tax_category_grouping_key(base_line, tax_data, vals, currency)
         if not grouping_key or not tax_data:
             return
@@ -107,14 +107,14 @@ class AccountEdiUBLPintHRCreditNote(models.AbstractModel):
         return grouping_key
 
     def _ubl_get_tax_category_node(self, vals, tax_category):
-        # EXTENDS account.edi.ubl_pint_eu_credit_note
+        # EXTENDS account.edi.ubl_pint_credit_note
         node = super()._ubl_get_tax_category_node(vals, tax_category)
         node['cbc:Name']['_text'] = tax_category['hr_category_name']
         node['hrextac:HRObracunPDVPoNaplati'] = {'_text': tax_category['invoice_legal_notes_str']}
         return node
 
     def _ubl_get_line_item_node_classified_tax_category_node(self, vals, tax_category):
-        # EXTENDS account.edi.ubl_pint_eu_credit_note
+        # EXTENDS account.edi.ubl_pint_credit_note
         node = super()._ubl_get_line_item_node_classified_tax_category_node(vals, tax_category)
         node['cbc:Name']['_text'] = tax_category['hr_category_name']
         node['cbc:TaxExemptionReasonCode']['_text'] = tax_category.get('tax_exemption_reason_code')

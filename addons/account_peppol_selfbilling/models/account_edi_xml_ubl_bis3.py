@@ -10,19 +10,12 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
 
     def _get_pint_target_model(self, vals):
         # EXTENDS account.edi.xml.ubl_bis3
-        if vals.get('process_type') == 'selfbilling':
-            return 'account.edi.ubl_pint_selfbilling'
+        if vals['process_type'] == 'selfbilling':
+            if vals['document_type'] == 'invoice':
+                return 'account.edi.ubl_pint_selfbilling_invoice'
+            elif vals['document_type'] == 'credit_note':
+                return 'account.edi.ubl_pint_selfbilling_credit_note'
         return super()._get_pint_target_model(vals)
-
-    def _ubl_add_customization_id_node(self, vals):
-        super()._ubl_add_customization_id_node(vals)
-        if vals.get('process_type') == 'selfbilling':
-            vals['document_node']['cbc:CustomizationID']['_text'] = self._get_selfbilling_customization_ids()['ubl_bis3']
-
-    def _ubl_add_profile_id_node(self, vals):
-        super()._ubl_add_profile_id_node(vals)
-        if vals.get('process_type') == 'selfbilling':
-            vals['document_node']['cbc:ProfileID']['_text'] = 'urn:fdc:peppol.eu:2017:poacc:selfbilling:01:1.0'
 
     def _add_invoice_config_vals(self, vals):
         # EXTENDS account.edi.ubl_bis3
