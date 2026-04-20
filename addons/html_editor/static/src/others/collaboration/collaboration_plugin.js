@@ -9,7 +9,7 @@ const HISTORY_SNAPSHOT_BUFFER_TIME = 1000 * 10;
  * @typedef { Object } CollaborationPluginConfig
  * @property { string } peerId
  *
- * @typedef { import("@html_editor/core/history_plugin").EditorCommit } EditorCommit
+ * @typedef { import("@html_editor/core/history_plugin").HistoryCommit } HistoryCommit
  */
 
 /**
@@ -124,7 +124,7 @@ export class CollaborationPlugin extends Plugin {
     /**
      * Insert remote commits coming from the collaboration into the history.
      *
-     * @param { EditorCommit[] } newCommits Remote commits to be inserted
+     * @param { HistoryCommit[] } newCommits Remote commits to be inserted
      */
     insertRemoteHistoryCommits(newCommits) {
         let commitIndex = 0;
@@ -159,8 +159,8 @@ export class CollaborationPlugin extends Plugin {
     }
 
     /**
-     * @param { EditorCommit[] } commits
-     * @param { EditorCommit } newCommit
+     * @param { HistoryCommit[] } commits
+     * @param { HistoryCommit } newCommit
      */
     getCommitInsertionIndex(commits, newCommit) {
         let index = commits.length - 1;

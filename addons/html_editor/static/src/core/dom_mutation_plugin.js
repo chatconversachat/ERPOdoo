@@ -28,10 +28,10 @@ const OBSERVER_OPTIONS = {
  * COMMITS
  */
 /**
- * @typedef { import("./history_plugin").EditorCommit } EditorCommit
- * @typedef { import("./history_plugin").EditorCommitType } EditorCommitType
- * @typedef { import("./history_plugin").EditorCommitId } EditorCommitId
- * @typedef { import("./history_plugin").EditorCommitData } EditorCommitData
+ * @typedef { import("./history_plugin").HistoryCommit } HistoryCommit
+ * @typedef { import("./history_plugin").HistoryCommitType } HistoryCommitType
+ * @typedef { import("./history_plugin").HistoryCommitId } HistoryCommitId
+ * @typedef { import("./history_plugin").HistoryCommitData } HistoryCommitData
  *
  * @typedef { Object } DomMutationCommitData
  * @property { SerializedMutation[] } mutations      // the mutations to apply/revert
@@ -413,8 +413,8 @@ export class DomMutationPlugin extends Plugin {
      * letting other plugins respond. Then returned the data object with the
      * added mutations.
      *
-     * @param { EditorCommitData } data
-     * @returns { EditorCommitData }
+     * @param { HistoryCommitData } data
+     * @returns { HistoryCommitData }
      */
     processPendingData(data) {
         const hasRelatedCommit = !!data.relatedCommit;
