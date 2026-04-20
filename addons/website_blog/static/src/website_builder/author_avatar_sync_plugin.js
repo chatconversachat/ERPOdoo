@@ -16,10 +16,10 @@ export class AuthorAvatarSyncPlugin extends Plugin {
                 .filter((r) => r.target.dataset.oeField === "author_id")
                 .forEach((r) => this.authorToUpdate.set(r.target.dataset.oeId, r.value));
         },
-        on_pending_mutations_normalized_handlers: (isRevision) => {
+        on_pending_mutations_normalized_handlers: (hasRelatedCommit) => {
             const toUpdate = this.authorToUpdate;
             this.authorToUpdate = new Map();
-            if (isRevision) {
+            if (hasRelatedCommit) {
                 return;
             }
             for (const [oeId, id] of toUpdate.entries()) {

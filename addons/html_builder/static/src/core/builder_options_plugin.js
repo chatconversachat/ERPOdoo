@@ -336,15 +336,17 @@ export class BuilderOptionsPlugin extends Plugin {
     }
 
     processCommitData(data) {
-        const origin = data.origin;
-        if (!origin) {
+        const relatedCommit = data.relatedCommit;
+        if (!relatedCommit) {
             // Store the current target in the current commit.
             this.targetState.current = this.target;
         }
         return {
             ...data,
-            currentTarget: origin ? origin.data.currentTarget : this.targetState.current,
-            nextTarget: origin ? origin.data.nextTarget : this.targetState.next,
+            currentTarget: relatedCommit
+                ? relatedCommit.data.currentTarget
+                : this.targetState.current,
+            nextTarget: relatedCommit ? relatedCommit.data.nextTarget : this.targetState.next,
         };
     }
 

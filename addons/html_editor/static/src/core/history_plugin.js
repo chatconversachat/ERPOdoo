@@ -233,7 +233,7 @@ export class HistoryPlugin extends Plugin {
             const commitData = this.processCommitData({
                 batchable: revertedCommit.data.batchable,
                 commitTimestamp: revertedCommit.data.commitTimestamp,
-                origin: revertedCommit,
+                relatedCommit: revertedCommit,
             });
             this.writeCommit(
                 new EditorCommit({
@@ -259,7 +259,7 @@ export class HistoryPlugin extends Plugin {
             const commitData = this.processCommitData({
                 batchable: revertedCommit.data.batchable,
                 commitTimestamp: revertedCommit.data.commitTimestamp,
-                origin: revertedCommit,
+                relatedCommit: revertedCommit,
             });
             this.writeCommit(
                 new EditorCommit({
@@ -566,7 +566,7 @@ export class HistoryPlugin extends Plugin {
         const savePoint = new EditorCommit({
             type: EDITOR_COMMIT_TYPES.SAVEPOINT,
             data: this.processThrough("save_point_data_processors", {
-                origin: this.commits.at(-1),
+                relatedCommit: this.commits.at(-1),
                 hasBeenRestored: false,
             }),
         });
@@ -576,9 +576,9 @@ export class HistoryPlugin extends Plugin {
             }
             this.discard();
             /** @type { EditorCommit } */
-            const origin = savePoint.data.origin;
-            const isLastCommit = origin === this.commits.at(-1);
-            const index = this.commits.findLastIndex((commit) => commit?.id === origin.id);
+            const relatedCommit = savePoint.data.relatedCommit;
+            const isLastCommit = relatedCommit === this.commits.at(-1);
+            const index = this.commits.findLastIndex((commit) => commit?.id === relatedCommit.id);
             const commitsToRestore = this.commits.slice(index === -1 ? 1 : index + 1).reverse();
             /** @type { EditorCommit[] } */
             const irreversibleCommits = [];
@@ -613,7 +613,7 @@ export class HistoryPlugin extends Plugin {
                 /** @type { EditorCommit<"restore"> } */
                 const restoreCommit = new EditorCommit({
                     type: EDITOR_COMMIT_TYPES.RESTORE,
-                    data: this.processCommitData({ origin }),
+                    data: this.processCommitData({ relatedCommit }),
                 });
                 this.writeCommit(restoreCommit);
             }
@@ -794,7 +794,7 @@ export class HistoryPlugin extends Plugin {
  *   T extends "standard"
  *     ? {}
  *     : {
- *         origin: EditorCommit<(
+ *         relatedCommit: EditorCommit<(
  *           T extends "undo"
  *             ? "standard" | "redo"
  *             : ( T extends "redo" ? "undo" : WritableEditorCommitType )

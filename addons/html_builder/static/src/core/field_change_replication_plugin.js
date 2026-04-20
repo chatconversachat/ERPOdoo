@@ -42,12 +42,12 @@ export class FieldChangeReplicationPlugin extends Plugin {
     }
 
     /**
-     * @param { boolean } isRevision
+     * @param { boolean } hasRelatedCommit
      */
-    onNormalizedPendingMutations(isRevision) {
+    onNormalizedPendingMutations(hasRelatedCommit) {
         const fields = this.fieldsToReplicate;
         this.fieldsToReplicate = new Set();
-        if (isRevision) {
+        if (hasRelatedCommit) {
             return;
         }
         const touchedEls = new Set();

@@ -125,9 +125,9 @@ const OBSERVER_OPTIONS = {
  * @typedef {((node: Node, attributeName: string, attributeValue: string) => boolean)[]} set_attribute_overrides
  * @typedef { ((root: HTMLElement) => void)[] } on_content_updated_handlers
  * @typedef { ((records: SerializedMutation[]) => void)[] } on_attribute_changed_handlers
- * @typedef { ((records: SerializedMutation[], isRevision: boolean) => void)[] } on_new_records_handled_handlers
+ * @typedef { ((records: SerializedMutation[], hasRelatedCommit: boolean) => void)[] } on_new_records_handled_handlers
  * @typedef { ((node: Node, childTreesToSerialize: Tree[]) => Tree[])[] } serializable_descendants_processors
- * @typedef { ((isRevision: boolean) => void)[] } on_pending_mutations_normalized_handlers
+ * @typedef { ((hasRelatedCommit: boolean) => void)[] } on_pending_mutations_normalized_handlers
  * @typedef { ((records: NativeMutation[]) => void)[] } on_will_filter_mutation_record_handlers
  * @typedef { ((record: NativeMutation) => boolean | undefined)[] } is_mutation_savable_predicates
  * @typedef { ((record: EditorMutation<"classList">) => boolean | undefined)[] } is_classlist_mutation_savable_predicates
@@ -382,10 +382,10 @@ export class DomMutationPlugin extends Plugin {
      * @param { NativeMutation[] } mutations
      * @param { Object } [options = {}]
      * @param { boolean } [options.silent = false] if false, notify that new records were handled
-     * @param { boolean } [options.isRevision = false] set to true if the
+     * @param { boolean } [options.hasRelatedCommit = false] set to true if the
      *      mutations were the result of a revision (undo/redo).
      */
-    processAndStage(mutations, { silent = false, isRevision = false } = {}) {
+    processAndStage(mutations, { silent = false, hasRelatedCommit = false } = {}) {
         const processedMutations = this.processNativeMutations(mutations);
         const serializedMutations = this.serializeEditorMutations(processedMutations);
         if (!serializedMutations.length) {
@@ -399,7 +399,7 @@ export class DomMutationPlugin extends Plugin {
         }
         // TODO modify `handleMutations` of web_studio to handle `undoOperation`.
         if (!silent) {
-            this.trigger("on_new_records_handled_handlers", serializedMutations, isRevision);
+            this.trigger("on_new_records_handled_handlers", serializedMutations, hasRelatedCommit);
             // Process potential new mutations caused by the handlers.
             this.flush({ silent: true });
         }
@@ -417,16 +417,16 @@ export class DomMutationPlugin extends Plugin {
      * @returns { EditorCommitData }
      */
     processPendingData(data) {
-        const isRevision = !!data.origin;
+        const hasRelatedCommit = !!data.relatedCommit;
         // Stage the observer's current changes.
-        this.processAndStage(this.observer.takeRecords(), { isRevision });
+        this.processAndStage(this.observer.takeRecords(), { hasRelatedCommit });
         const currentMutationsCount = this.mutations.length;
         if (currentMutationsCount) {
             // Normalize the mutated nodes. Note: this can cause other commits
             // to be written.
             const commitRoot = this.getMutationsRoot(this.mutations) || this.editable;
             this.processThrough("normalize_processors", commitRoot);
-            this.trigger("on_pending_mutations_normalized_handlers", isRevision);
+            this.trigger("on_pending_mutations_normalized_handlers", hasRelatedCommit);
             this.flush({ silent: true });
             if (currentMutationsCount === this.mutations.length) {
                 // If there was no registered mutation during the normalization
