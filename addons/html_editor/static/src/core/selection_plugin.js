@@ -1386,7 +1386,7 @@ export class SelectionPlugin extends Plugin {
         }
         if (this.editable.contains(activeElement)) {
             this.currentData.activeElementId =
-                this.dependencies.domReferenceMap.setNodeId(activeElement);
+                this.dependencies.domReferenceMap.register(activeElement);
         }
     }
 

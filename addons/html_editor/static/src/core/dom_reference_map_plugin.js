@@ -21,7 +21,7 @@ import { descendants } from "@html_editor/utils/dom_traversal";
  * @typedef { Object } DomReferenceMapShared
  * @property { DomReferenceMapPlugin['reset'] } reset
  * @property { DomReferenceMapPlugin['hasNode'] } hasNode
- * @property { DomReferenceMapPlugin['setNodeId'] } setNodeId
+ * @property { DomReferenceMapPlugin['register'] } register
  * @property { DomReferenceMapPlugin['set'] } set
  * @property { DomReferenceMapPlugin['getNodeById'] } getNodeById
  * @property { DomReferenceMapPlugin['getNodeId'] } getNodeId
@@ -34,7 +34,7 @@ export class DomReferenceMapPlugin extends Plugin {
     static shared = [
         "reset",
         "hasNode",
-        "setNodeId",
+        "register",
         "set",
         "getNodeById",
         "getNodeId",
@@ -55,7 +55,7 @@ export class DomReferenceMapPlugin extends Plugin {
         this.idToNodeMap = new Map();
         /** @type {Map<Node, string>} */
         this.nodeToIdMap = new Map();
-        this.setNodeId(this.editable);
+        this.register(this.editable);
     }
 
     /**
@@ -68,9 +68,11 @@ export class DomReferenceMapPlugin extends Plugin {
 
     /**
      * @param { Node } node
+     * @param { boolean } [setDescendentsIds = true] @todo  see if we can get
+     *                                                      rid of this argument
      * @returns { NodeId }
      */
-    setNodeId(node, setDescendentsIds = true) {
+    register(node, setDescendentsIds = true) {
         let id = this.getNodeId(node);
         if (!id) {
             id = node === this.editable ? "root" : this.generateId();
@@ -78,7 +80,7 @@ export class DomReferenceMapPlugin extends Plugin {
             if (setDescendentsIds) {
                 node = node.firstChild;
                 while (node) {
-                    this.setNodeId(node);
+                    this.register(node);
                     node = node.nextSibling;
                 }
             }

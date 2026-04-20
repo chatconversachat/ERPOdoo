@@ -730,7 +730,11 @@ export class DomMutationPlugin extends Plugin {
         trees.added
             .flatMap(treeToNodes)
             .filter((node) => !this.dependencies.domReferenceMap.hasNode(node))
-            .forEach((node) => this.dependencies.domReferenceMap.setNodeId(node, false));
+            // TODO: see if we can get rid of this case of `register` with
+            // `setDescendentsIds = false`. That would likely involve redefining
+            // `isObservedNode` so it's not using `domReferenceMap` to mark
+            // observed nodes.
+            .forEach((node) => this.dependencies.domReferenceMap.register(node, false));
 
         // Split the mutation into single node mutations.
         return [
