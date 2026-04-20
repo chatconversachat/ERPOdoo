@@ -58,17 +58,12 @@ export class BorderConfigurator extends BaseOptionComponent {
         return values.some((value) => parseInt(value) > 0);
     }
     onSelected({ value, extraClass }) {
-        // debugger;
-        // const myinput = this.inputRef.el;
-        // if (myinput) {
-        //     myinput.value = value;
-        // }
-        // this.commit(myinput.value);
         this.action = this.dependencies.builderActions.getAction(this.props.action);
         this.action.apply({
             editingElement: this.env.getEditingElement(),
             params: { mainParam: this.getStyleActionParam("radius"), extraClass },
             value: `${value}px`,
         });
+        this.inputRef.el.value = value;
     }
 }

@@ -27,12 +27,12 @@
             <BuilderNumberInput inputRef="this.inputRef" action="this.props.action" actionParam="{ mainParam: this.getStyleActionParam('radius'), extraClass: this.props.withBSClass and 'rounded' }" unit="'px'" min="0" composable="true"/>
             <t t-set-slot="content">
                 <t t-foreach="this.roundCornerSizes" t-as="size" t-key="size.value">
-                    <DropdownItem class="'o-hb-border-radius-item'" onSelected="() => this.onSelected({value: size.value})">
+                    <BuilderDropdownItem class="'o-hb-border-radius-item'" actionValue="`${size.value}px`" action="this.props.action" actionParam="{ mainParam: this.getStyleActionParam('radius'), extraClass: this.props.withBSClass and 'rounded' }">
                         <t t-out="size.value"/>
                         <span class="badge rounded-pill o-hb-border-radius-badge ms-3">
                             <t t-out="size.label"/>
                         </span>
-                    </DropdownItem>
+                    </BuilderDropdownItem>
                 </t>
             </t>
         </Dropdown>
