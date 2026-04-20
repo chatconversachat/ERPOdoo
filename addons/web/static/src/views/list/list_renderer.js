@@ -44,6 +44,7 @@ import { ActionHelper } from "@web/views/action_helper";
 import { GroupConfigMenu } from "@web/views/view_components/group_config_menu";
 import { MultiCurrencyPopover } from "@web/views/view_components/multi_currency_popover";
 import { odoomark } from "@web/core/utils/html";
+import { makeContext } from "@web/core/context";
 
 /**
  * @typedef {import('@web/model/relational_model/dynamic_list').DynamicList} DynamicList
@@ -916,6 +917,23 @@ export class ListRenderer extends Component {
             ) ||
             this.isInlineEditable(record)
         );
+    }
+
+    isControlAvailableOffline(control) {
+        if (!this.offlineService.offline) {
+            return true;
+        }
+        const fieldContexts = this.offlineService.isAvailableOffline(
+            this.env.config.actionId,
+            "form",
+            this.props.nestedKeyOptionalFieldsData.field
+        );
+        if (!fieldContexts) {
+            return false;
+        }
+        //TODO: find a way to get only control.context and not user.context !!!
+        const context = makeContext([user.context, control.context]);
+        return fieldContexts.includes(JSON.stringify(context));
     }
 
     isSortable(column) {
