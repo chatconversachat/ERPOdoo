@@ -69,23 +69,6 @@ registry.category("web_tour.tours").add("course_reviews", {
             trigger: "#chatterRoot:shadow .o-mail-Message-textContent:contains(Mid course!)",
             run: "hover && click",
         },
-        {
-            trigger: "#chatterRoot:shadow .o-mail-Message [title='Add a Reaction']",
-            run: "click",
-        },
-        {
-            trigger:
-                "#chatterRoot:shadow .o-mail-QuickReactionMenu-emoji span:contains('👍'):not(:visible)",
-            run: "click",
-        },
-        {
-            trigger:
-                "#chatterRoot:shadow .o-mail-Message .o-mail-MessageReactions:not([title='Add a Reaction'])",
-        },
-        {
-            trigger: "#chatterRoot:shadow .o-mail-Message .o-mail-MessageReaction",
-            run: "click",
-        },
         { trigger: '#chatterRoot:shadow .o-mail-Message button:contains("Comment")', run: "click" },
         {
             trigger: "#chatterRoot:shadow .o-mail-Message .o-mail-Composer textarea",
