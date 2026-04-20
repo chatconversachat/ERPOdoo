@@ -36,7 +36,7 @@ class LinkTracker(models.Model):
     # URL info
     url = fields.Char(string='Target URL', required=True)
     absolute_url = fields.Char("Absolute URL", compute="_compute_absolute_url")
-    short_url = fields.Char(string='Tracked URL', compute='_compute_short_url')
+    short_url = fields.Char(string='Tracked URL', compute='_compute_short_url', search='_search_short_url')
     redirected_url = fields.Char(string='Redirected URL', compute='_compute_redirected_url')
     short_url_host = fields.Char(string='Host of the short URL', compute='_compute_short_url_host')
     title = fields.Char(string='Page Title', store=True)
@@ -50,6 +50,25 @@ class LinkTracker(models.Model):
     campaign_id = fields.Many2one(ondelete='set null')
     medium_id = fields.Many2one(ondelete='set null')
     source_id = fields.Many2one(ondelete='set null')
+
+    def _search_short_url(self, operator, value):
+        if operator in ('like', 'ilike'):
+            operator = 'in'
+            value = [value]
+        if operator != 'in':
+            return NotImplemented
+
+        query = "".join(value) if isinstance(value, list) else value if isinstance(value, str) else ''
+        base_url = self.env['link.tracker'].get_base_url()
+        self.env.cr.execute("""
+            SELECT link_tracker.id FROM link_tracker
+            JOIN link_tracker_code ON link_tracker_code.link_id = link_tracker.id
+            WHERE (%s || '/r/' || link_tracker_code.code) ILIKE %s
+        """, (base_url, f'%{query}%'))
+
+        ids = [row[0] for row in self.env.cr.fetchall()]
+
+        return [('id', 'in', ids)]
 
     @api.depends("url")
     def _compute_absolute_url(self):
