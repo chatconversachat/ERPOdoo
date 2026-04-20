@@ -161,6 +161,7 @@ export class SelectCountdownInlineTemplateAction extends BuilderAction {
     static dependencies = ["builderActions", "edit_interaction"];
 
     setup() {
+        // Example of using an action
         this.getAction = this.dependencies.builderActions.getAction;
     }
 

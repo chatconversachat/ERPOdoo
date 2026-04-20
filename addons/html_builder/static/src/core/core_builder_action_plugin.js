@@ -73,6 +73,7 @@ function getStyleValue(el, styleName) {
 }
 
 function setStyle(el, styleName, value, { extraClass, force = false, allowImportant = true } = {}) {
+    // debugger;
     const computedStyle = window.getComputedStyle(el);
     const cssProps = CSS_SHORTHANDS[styleName] || [styleName];
     // Always reset the inline style first to not put inline style on an
@@ -235,10 +236,12 @@ export class SetClassRangeAction extends BuilderAction {
     }
 }
 
+// The action we need to call
 export class StyleAction extends BuilderAction {
     static id = "styleAction";
     static dependencies = ["color"];
     getValue({ editingElement: el, params: { mainParam: styleName } }) {
+        debugger;
         if (
             styleName === "--box-border-width" ||
             CSS_SHORTHANDS["--box-border-width"].includes(styleName) ||
@@ -307,6 +310,7 @@ export class StyleAction extends BuilderAction {
         // property has an effect or not. Also, changing a css property via the
         // editor should not show any transition as previews would not be done
         // immediately, which is not good for the user experience.
+        console.log("Applying style", params, value);
         withoutTransition(editingElement, () => {
             const { mainParam: styleName, ...styleParams } = params;
             if (

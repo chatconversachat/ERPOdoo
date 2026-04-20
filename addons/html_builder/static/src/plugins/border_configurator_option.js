@@ -1,5 +1,15 @@
 import { BaseOptionComponent } from "@html_builder/core/base_option_component";
-import { useDomState } from "@html_builder/core/utils";
+import { useDomState, useInputBuilderComponent, useInputDebouncedCommit } from "@html_builder/core/utils";
+import { useChildRef } from "@web/core/utils/hooks";
+import { useRef } from "@web/owl2/utils";
+
+const ROUND_CORNER_SIZES = [
+    { value: 12, label: "Card" },
+    { value: 100, label: "Pill" },
+    { value: 8, label: "Large" },
+    { value: 6, label: "Normal" },
+    { value: 4, label: "Tiny" },
+];
 
 export class BorderConfigurator extends BaseOptionComponent {
     static template = "html_builder.BorderConfiguratorOption";
@@ -22,6 +32,11 @@ export class BorderConfigurator extends BaseOptionComponent {
         this.state = useDomState((editingElement) => ({
             hasBorder: this.hasBorder(editingElement),
         }));
+        this.roundCornerSizes = ROUND_CORNER_SIZES;
+        this.inputRef = useChildRef();
+        const { commit, preview } = useInputBuilderComponent({ id: this.props.id });
+        this.commit = commit;
+        this.preview = preview;
     }
     getStyleActionParam(param) {
         const property = `border-${this.props.direction ? this.props.direction + "-" : ""}${param}`;
@@ -41,5 +56,19 @@ export class BorderConfigurator extends BaseOptionComponent {
         });
         const values = (styleActionValue || "0").match(/\d+/g);
         return values.some((value) => parseInt(value) > 0);
+    }
+    onSelected({ value, extraClass }) {
+        // debugger;
+        // const myinput = this.inputRef.el;
+        // if (myinput) {
+        //     myinput.value = value;
+        // }
+        // this.commit(myinput.value);
+        this.action = this.dependencies.builderActions.getAction(this.props.action);
+        this.action.apply({
+            editingElement: this.env.getEditingElement(),
+            params: { mainParam: this.getStyleActionParam("radius"), extraClass },
+            value: `${value}px`,
+        });
     }
 }

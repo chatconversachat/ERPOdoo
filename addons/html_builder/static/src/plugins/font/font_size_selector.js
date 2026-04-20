@@ -1,5 +1,6 @@
 import { FontSizeSelector } from "@html_editor/main/font/font_size_selector";
 
+// The reference component in Website Builder
 export class BuilderFontSizeSelector extends FontSizeSelector {
     static template = "html_builder.FontSizeSelector";
     setup() {

@@ -27,6 +27,7 @@ export class BuilderNumberInput extends Component {
         max: { type: Number, optional: true },
         composable: { type: Boolean, optional: true },
         applyWithUnit: { type: Boolean, optional: true },
+        inputRef: { type: Function, optional: true },
     };
     static components = { BuilderComponent, BuilderNumberInputBase };
     static defaultProps = {
@@ -62,7 +63,7 @@ export class BuilderNumberInput extends Component {
             },
             [state]
         );
-        this.inputRef = useChildRef();
+        this.inputRef = this.props.inputRef || useChildRef();
         this.debouncedCommitValue = useInputDebouncedCommit(this.inputRef);
     }
 
