@@ -168,6 +168,10 @@ export class DomMutationPlugin extends Plugin {
             /** @see on_will_restore_history_from_remote_handlers */
             this.observe();
         },
+        on_remote_history_commit_applied_in_place_handlers: (newCommit) => {
+            const root = this.getMutationsRoot(newCommit.data.mutations || []) || this.editable;
+            this.processThrough("normalize_processors", root);
+        },
 
         // Apply / Revert
         on_apply_commit_handlers: (commit, { ensureNewMutations = false } = {}) => {
