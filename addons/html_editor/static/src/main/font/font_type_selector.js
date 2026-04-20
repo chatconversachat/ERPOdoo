@@ -12,6 +12,7 @@ export class FontTypeSelector extends Component {
         ...toolbarButtonProps,
         getItems: Function,
         getDisplay: Function,
+        focusEditable: Function,
         onSelected: Function,
     };
     static components = { Dropdown, DropdownItem };
@@ -25,5 +26,10 @@ export class FontTypeSelector extends Component {
 
     onSelected(item) {
         this.props.onSelected(item);
+
+        // Delay focusing the editable until the dropdown has settled.
+        setTimeout(() => {
+            this.props.focusEditable();
+        });
     }
 }

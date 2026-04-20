@@ -131,11 +131,12 @@ export class FontTypePlugin extends Plugin {
                 id: "font-type",
                 groupId: "font",
                 namespaces: ["compact", "expanded"],
-                description: _t("Select font style"),
+                description: _t("Select text style"),
                 Component: FontTypeSelector,
                 props: {
                     getItems: () => this.availableFontTypeItems,
                     getDisplay: () => this.fontType,
+                    focusEditable: () => this.dependencies.selection.focusEditable(),
                     onSelected: (item) => {
                         this.dependencies.dom.setBlock({
                             tagName: item.tagName,
