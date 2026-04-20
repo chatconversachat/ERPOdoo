@@ -46,6 +46,7 @@
                                     groupByField="this.props.list.groupByField"
                                     getSelection.bind="this.getSelection"
                                     toggleSelection.bind="this.toggleSelection"
+                                    deleteRecord="this.props.deleteRecord"
                                     archiveRecord.bind="this.archiveRecord"
                                     openRecord="this.props.openRecord"
                                     readonly="this.props.readonly"
@@ -76,6 +77,7 @@
                         groupByField="this.props.list.groupByField"
                         getSelection.bind="this.getSelection"
                         toggleSelection.bind="this.toggleSelection"
+                        deleteRecord="this.props.deleteRecord"
                         archiveRecord="(record, active) => this.archiveRecord(record, active)"
                         openRecord="this.props.openRecord"
                         readonly="this.props.readonly"
@@ -114,6 +116,12 @@
 	    <t t-if="this.showNoContentHelper">
 			<ActionHelper noContentHelp="this.props.noContentHelp"/>
 	    </t>
+        </div>
+    </t>
+
+    <t t-name="web.KanbanDropdownMenuWrapper">
+        <div t-on-click="this.onClick" style="display:contents" t-custom-ref="rootRef">
+            <t t-slot="default"/>
         </div>
     </t>
 

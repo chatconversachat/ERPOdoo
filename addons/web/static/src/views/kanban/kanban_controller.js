@@ -422,6 +422,10 @@ export class KanbanController extends Component {
         return evaluateBooleanExpr(modifier, { context: this.props.context });
     }
 
+    deleteRecord(record) {
+        this.deleteRecordsWithConfirmation(this.deleteConfirmationDialogProps, [record]);
+    }
+
     async openRecord(record, { newWindow } = {}) {
         const activeIds = this.model.root.records.map((datapoint) => datapoint.resId);
         this.props.selectRecord(record.resId, { activeIds, newWindow });

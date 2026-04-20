@@ -1,5 +1,6 @@
 import { Record } from "@web/model/record";
 import { extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
+
 import { CardRenderer } from "./card_renderer";
 import { CARD_ATTRIBUTE, MENU_ATTRIBUTE, CardArchParser } from "./card_arch_parser";
 

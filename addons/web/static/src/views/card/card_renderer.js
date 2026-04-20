@@ -19,7 +19,6 @@ import { CardCoverImageDialog } from "./card_cover_image_dialog";
 import { useViewButtons } from "../view_button/view_button_hook";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
-import { useDeleteRecords } from "../view_hook";
 
 const { COLORS } = ColorList;
 
@@ -159,7 +158,6 @@ export class CardRenderer extends Component {
         useViewButtons(this.rootRef, {
             reload: () => this.props.record.model.load(),
         });
-        this.deleteRecordsWithConfirmation = useDeleteRecords(this.props.record.model);
     }
 
     get record() {
@@ -200,7 +198,7 @@ export class CardRenderer extends Component {
      * @param {Object} params
      */
     triggerAction(params) {
-        const { archInfo, openRecord, record } = this.props;
+        const { archInfo, deleteRecord, openRecord, record } = this.props;
         const { type } = params;
         switch (type) {
             case "open": {
@@ -213,7 +211,7 @@ export class CardRenderer extends Component {
                 return this.archiveRecord(record, false);
             }
             case "delete": {
-                return this.deleteRecordsWithConfirmation(record);
+                return deleteRecord(record);
             }
             case "set_cover": {
                 const { autoOpen, fieldName } = params;

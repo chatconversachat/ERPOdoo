@@ -82,6 +82,7 @@
                     Compiler="this.props.Compiler"
                     readonly="this.props.readonly"
                     forceGlobalClick="this.props.forceGlobalClick"
+                    deleteRecord.bind="this.deleteRecord"
                     openRecord.bind="this.openRecord"
                     noContentHelp="this.props.info.noContentHelp"
                     scrollTop.bind="this.scrollTop"
