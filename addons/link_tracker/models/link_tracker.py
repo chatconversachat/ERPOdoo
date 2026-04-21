@@ -54,7 +54,7 @@ class LinkTracker(models.Model):
     def _search_short_url(self, operator, value):
         if operator in ('like', 'ilike'):
             operator = 'in'
-        if operator != 'in':
+        else:
             return NotImplemented
 
         query = value if isinstance(value, str) else ''
