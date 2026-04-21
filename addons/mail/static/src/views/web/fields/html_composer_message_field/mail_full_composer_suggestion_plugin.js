@@ -36,7 +36,7 @@ export class MailFullComposerSuggestionPlugin extends Plugin {
         mentionBlock.appendChild(nameNode);
         this.historySavePointRestore();
         this.dependencies.dom.insert(mentionBlock);
-        this.dependencies.history.addStep();
+        this.dependencies.history.commit();
     }
 
     onBeforeInput(ev) {
