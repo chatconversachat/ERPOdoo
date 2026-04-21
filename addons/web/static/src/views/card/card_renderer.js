@@ -16,7 +16,7 @@ import { CardCompiler } from "./card_compiler";
 import { Component, onWillUpdateProps, useRef, useState } from "@odoo/owl";
 import { CardDropdownMenuWrapper } from "./card_dropdown_menu_wrapper";
 import { CardCoverImageDialog } from "./card_cover_image_dialog";
-import { useViewButtons } from "../view_button/view_button_hook";
+// import { useViewButtons } from "../view_button/view_button_hook";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 
@@ -155,9 +155,10 @@ export class CardRenderer extends Component {
         );
         this.rootRef = useRef("root");
 
-        useViewButtons(this.rootRef, {
-            reload: () => this.props.record.model.load(),
-        });
+        // TODO AAB: breaks one2many field with virtual ids with kanban button
+        // useViewButtons(this.rootRef, {
+        //     reload: () => this.props.record.model.load(),
+        // });
     }
 
     get record() {
