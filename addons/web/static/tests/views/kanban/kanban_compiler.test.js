@@ -6,7 +6,7 @@ import { CardCompiler } from "@web/views/card/card_compiler";
 function compileTemplate(arch) {
     const parser = new DOMParser();
     const xml = parser.parseFromString(arch, "text/xml");
-    const compiler = new CardCompiler({ kanban: xml.documentElement });
+    const compiler = new CardCompiler({ card: xml.documentElement });
     return compiler.compile("card");
 }
 
