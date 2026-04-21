@@ -677,6 +677,15 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
         wizard.action_send_and_print()
         self.assertEqual(spoiled_move.peppol_move_state, 'processing')
 
+        # Check that the supplier is the parent company in the xml (and not the branch company)
+        tree = etree.fromstring(spoiled_move.ubl_cii_xml_id.raw)
+        namespaces = {
+            'cac': "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2",
+            'cbc': "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
+        }
+        supplier_name = tree.xpath('//cac:AccountingSupplierParty/cac:Party/cac:PartyName/cbc:Name/text()', namespaces=namespaces)
+        self.assertEqual(supplier_name[0], self.env.company.name)
+
         # Branch uses peppol configuration independent of their parent
         independent_move = self.create_move(self.valid_partner, company=branch_independent)
         independent_move.action_post()
