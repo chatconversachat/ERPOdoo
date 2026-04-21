@@ -122,6 +122,11 @@ class CalendarEvent(models.Model):
 
         defaults = super(CalendarEvent, self.with_context(context)).default_get(fields)
 
+        # set a default alarm for events which are not all day
+        if 'alarm_ids' not in defaults and 'alarm_ids' in fields and \
+                not context.get('default_allday') and (alarm := self._default_alarm_ids()):
+            defaults['alarm_ids'] = [Command.link(alarm.id)]
+
         # support active_model / active_id as replacement of default_* if not already given
         if 'res_model_id' not in defaults and 'res_model_id' in fields and \
                 context.get('active_model') and context['active_model'] != 'calendar.event':
@@ -132,6 +137,10 @@ class CalendarEvent(models.Model):
             defaults['res_id'] = context['active_id']
 
         return defaults
+
+    @api.model
+    def _default_alarm_ids(self):
+        return self.env.ref('calendar.alarm_notif_1', raise_if_not_found=False)
 
     @api.model
     def _default_partners(self):
@@ -250,7 +259,6 @@ class CalendarEvent(models.Model):
     alarm_ids = fields.Many2many(
         'calendar.alarm', 'calendar_alarm_calendar_event_rel',
         string='Reminders', ondelete="restrict",
-        default=lambda self: self.env.ref('calendar.alarm_notif_1', raise_if_not_found=False),
         help="Notifications sent to all attendees to remind of the meeting.")
     # RECURRENCE FIELD
     recurrency = fields.Boolean('Recurrent')
@@ -312,6 +320,7 @@ class CalendarEvent(models.Model):
     def _onchange_allday(self):
         for event in self:
             event.show_as = 'free' if event.allday else 'busy'
+            event.alarm_ids = False if event.allday else self._default_alarm_ids()
 
     @api.depends("attendee_ids")
     def _compute_should_show_status(self):
