@@ -2,7 +2,6 @@ import { expect, test } from "@odoo/hoot";
 
 import { CardCompiler } from "@web/views/card/card_compiler";
 
-// TODO AAB: move into views/card/card_compiler.test.js
 function compileTemplate(arch) {
     const parser = new DOMParser();
     const xml = parser.parseFromString(arch, "text/xml");
