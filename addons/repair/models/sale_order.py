@@ -10,6 +10,9 @@ class SaleOrder(models.Model):
     repair_order_ids = fields.One2many(
         comodel_name='repair.order', inverse_name='sale_order_id',
         string='Repair Order', groups='stock.group_stock_user')
+    repair_service_line_ids = fields.One2many(
+        comodel_name='repair.service.line', inverse_name='sale_order_id',
+        string='Repair Service Line', groups='stock.group_stock_user')
     repair_count = fields.Integer(
         "Repair Order(s)", compute='_compute_repair_count', groups='stock.group_stock_user')
 

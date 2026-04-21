@@ -165,6 +165,10 @@ class RepairOrder(models.Model):
         'Any Part is late',
         default=False, store=True, compute='_compute_availability_boolean')
 
+    # Services
+    repair_service_line_ids = fields.One2many(
+        'repair.service.line', 'repair_id', 'Service Lines', check_company=True, copy=True)
+
     # Sale Order Binding
     sale_order_id = fields.Many2one(
         'sale.order', 'Sale Order', check_company=True, readonly=True, index='btree_not_null',
@@ -486,6 +490,12 @@ class RepairOrder(models.Model):
                 'quantity': move.product_qty,
                 'price_unit': 0 if self.under_warranty else move.product_id.lst_price,
             }))
+        for service in self.repair_service_line_ids:
+            invoice_line_vals.append(Command.create({
+                'product_id': service.product_id.id,
+                'quantity': service.quantity,
+                'price_unit': 0 if self.under_warranty else service.product_id.lst_price,
+            }))
         invoice = self.env['account.move'].create({
                 'move_type': 'out_invoice',
                 'partner_id': self.partner_id.id,
@@ -587,7 +597,7 @@ class RepairOrder(models.Model):
                 repair.move_id = move_id
         all_moves = self.move_ids + product_moves
         all_moves._action_done(cancel_backorder=True)
-
+        self.repair_service_line_ids._set_service_qty_delivered()
         self.state = 'done'
         return True
 
@@ -604,8 +614,6 @@ class RepairOrder(models.Model):
                 partial_moves.add(move.id)
             if move.picked:
                 picked_moves.add(move.id)
-            if move.product_uom_qty > move.quantity:
-                move.quantity = move.product_uom_qty
         return self.action_repair_done()
 
     def action_repair_start(self):
@@ -733,6 +741,7 @@ class RepairOrder(models.Model):
         sale_orders = self.env['sale.order'].create(sale_order_values_list)
         # Add Sale Order Lines for 'add' move_ids
         self.move_ids._create_repair_sale_order_line()
+        self.repair_service_line_ids._create_repair_service_sale_order_line()
         return sale_orders
 
     # -------------------------------------------------------------------------

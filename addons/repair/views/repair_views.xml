@@ -70,6 +70,7 @@
                <header>
                    <button name="action_validate" invisible="state != 'draft'" type="object" string="Confirm Repair" class="oe_highlight" data-hotkey="v"/>
                    <button name="action_repair_start" invisible="state != 'confirmed'" type="object" string="Start Repair" class="oe_highlight" data-hotkey="q"/>
+                   <button name="action_repair_end" invisible="state != 'under_repair' or has_uncomplete_moves" type="object" string="End Repair" class="oe_highlight" data-hotkey="x"/>
                    <button name="action_repair_end" invisible="state != 'under_repair'" type="object" string="End Repair" class="oe_highlight" data-hotkey="x"/>
                    <button name="action_assign" invisible="not reserve_visible" string="Check availability" type="object"/>
                    <button name="action_create_sale_order" type="object" string="Quote" invisible="not can_create_sale_or_invoice"/>
@@ -172,7 +173,7 @@
                                 <field name="product_uom_qty" string="Demand" readonly="state in ('done', 'cancel')"/>
                                 <field name="forecast_expected_date" column_invisible="True"/>
                                 <field name="product_qty" readonly="1" column_invisible="True"/>
-                                <field name="quantity" string="Reserved" readonly="not product_id" optional="hide"/>
+                                <field name="quantity" string="Quantity" readonly="not product_id" optional="show"/>
                                 <field name="uom_id" readonly="state != 'draft' and not additional" options="{'no_open': True, 'no_create': True}" widget="many2one_uom"/>
                                 <field name="lot_ids" widget="many2many_tags"
                                     groups="stock.group_production_lot"
@@ -188,6 +189,20 @@
                             </list>
                         </field>
                         <div class="clearfix"/>
+                    </page>
+                     <page string="Services" name="services">
+                        <field name="repair_service_line_ids" readonly="state not in ('draft', 'confirmed')">
+                            <list string="text" editable="bottom">
+                                <control>
+                                    <create string="Add a line"/>
+                                </control>
+                                <field name="product_id"
+                                    force_save="1" />
+                                <field name="description"/>
+                                <field name="quantity"/>
+                                <field name="uom_id"/>
+                            </list>
+                        </field>
                     </page>
                     <page string="Repair Notes" name="repair_notes">
                         <field name="internal_notes" placeholder="Add internal notes."/>
