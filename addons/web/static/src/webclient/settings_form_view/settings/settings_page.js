@@ -1,7 +1,12 @@
 import { ActionSwiper } from "@web/core/action_swiper/action_swiper";
 
 import { Component, useState, useRef, useEffect } from "@odoo/owl";
+<<<<<<< 5fe4ccd907ec534348ad7f1ddcf084a9e5313722
 import { browser } from "@web/core/browser/browser";
+||||||| 428c462b939576f5a5cc4a3a27e4c188331246c1
+=======
+import { Deferred } from "@web/core/utils/concurrency";
+>>>>>>> c7aa187559031e3493d538c5144c7c85a4ceea1d
 
 export class SettingsPage extends Component {
     static template = "web.SettingsPage";
@@ -47,6 +52,7 @@ export class SettingsPage extends Component {
 
                 const { scrollTop } = this.scrollMap[currentTab] || 0;
                 settingsEl.scrollTop = scrollTop;
+                this.tabChangeProm?.resolve();
             },
             () => [this.settingsRef.el, this.state.selectedTab]
         );
@@ -70,14 +76,16 @@ export class SettingsPage extends Component {
             this.getCurrentIndex() !== this.props.modules.length - 1
         );
     }
-    async onRightSwipe(prom) {
+    async onRightSwipe() {
+        this.tabChangeProm = new Deferred();
         this.state.selectedTab = this.props.modules[this.getCurrentIndex() - 1].key;
-        await prom;
+        await this.tabChangeProm;
         this.scrollToSelectedTab();
     }
-    async onLeftSwipe(prom) {
+    async onLeftSwipe() {
+        this.tabChangeProm = new Deferred();
         this.state.selectedTab = this.props.modules[this.getCurrentIndex() + 1].key;
-        await prom;
+        await this.tabChangeProm;
         this.scrollToSelectedTab();
     }
 
