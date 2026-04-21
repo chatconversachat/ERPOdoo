@@ -6172,7 +6172,7 @@ test("set cover image", async () => {
     });
 
     // The image is immediately assigned on click
-    await contains(".modal .o_kanban_cover_image img").click();
+    await contains(".modal .o_card_cover_image img").click();
 
     expect('img[data-src*="/web/image/1"]').toHaveCount(1);
 
@@ -6181,11 +6181,11 @@ test("set cover image", async () => {
     expect(queryText(coverButton)).toBe("Set Cover Image");
     await contains(coverButton).click();
 
-    expect(".modal .o_kanban_cover_image").toHaveCount(1);
+    expect(".modal .o_card_cover_image").toHaveCount(1);
     expect(".modal .btn:contains(Discard)").toHaveCount(1);
     expect(".modal .btn:contains(Remove Cover)").toHaveCount(0);
 
-    await contains(".modal .o_kanban_cover_image img").click(); // Assign the image as cover in one click
+    await contains(".modal .o_card_cover_image img").click(); // Assign the image as cover in one click
     await animationFrame();
 
     expect('img[data-src*="/web/image/2"]').toHaveCount(1);
@@ -6312,7 +6312,7 @@ test("unset cover image", async () => {
         queryAll('img[data-src*="/web/image/2"]', { root: getKanbanRecord({ index: 1 }) })
     ).toHaveCount(1);
 
-    expect(".modal .o_kanban_cover_image").toHaveCount(1);
+    expect(".modal .o_card_cover_image").toHaveCount(1);
     expect(".modal .btn:contains(Discard)").toHaveCount(1);
     expect(".modal .btn:contains(Remove Cover)").toHaveCount(1);
 
@@ -6327,7 +6327,7 @@ test("unset cover image", async () => {
     expect(queryText(coverButton)).toBe("Set Cover Image");
     await contains(coverButton).click();
 
-    await contains(".modal .o_kanban_cover_image img").click(); // Assign the image as cover in one click
+    await contains(".modal .o_card_cover_image img").click(); // Assign the image as cover in one click
     await animationFrame();
 
     expect(queryAll("img", { root: getKanbanRecord({ index: 1 }) })).toHaveCount(0, {

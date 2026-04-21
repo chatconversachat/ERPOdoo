@@ -8,8 +8,6 @@ import {
 } from "@web/views/card/card_renderer";
 import { TOUCH_SELECTION_THRESHOLD } from "@web/views/utils";
 
-import { KanbanCoverImageDialog } from "./kanban_cover_image_dialog";
-
 // Re-export for backwards compatibility
 export { getColorIndex, getFormattedRecord, getImageSrcFromRecordInfo, getRawValue };
 
@@ -20,10 +18,6 @@ export const CANCEL_GLOBAL_CLICK = ["a", ".dropdown", ".oe_kanban_action", "[dat
 
 export class KanbanRecord extends CardRenderer {
     static template = "web.KanbanRecord";
-    static components = {
-        ...CardRenderer.components,
-        CardCoverImageDialog: KanbanCoverImageDialog,
-    };
     static props = [
         ...CardRenderer.props,
         "canResequence?",
@@ -41,7 +35,6 @@ export class KanbanRecord extends CardRenderer {
         toggleSelection: () => {},
     };
 
-    static CoverImageDialog = KanbanCoverImageDialog;
     static CANCEL_GLOBAL_CLICK = CANCEL_GLOBAL_CLICK;
     static CARD_CLASS = "o_kanban_record"; // TODO AAB: rename
     static PROGRESS_COLOR_PREFIX = "oe_kanban_card_"; // TODO AAB: rename
