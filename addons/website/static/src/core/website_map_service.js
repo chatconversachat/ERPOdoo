@@ -60,6 +60,7 @@ export const websiteMapService = {
         const notification = deps["notification"];
         let gmapAPIKeyProm;
         let gmapAPILoading;
+        let bootstrapLoadedKey;
         return {
             /**
              * @param {boolean} [refetch=false]
@@ -87,7 +88,17 @@ export const websiteMapService = {
                         const key = await this.getGMapAPIKey(refetch);
 
                         if (key) {
-                            initGoogleMapsAPI(key);
+                            if (bootstrapLoadedKey && bootstrapLoadedKey !== key) {
+                                notification.add(_t("Please reload the page."), {
+                                    type: "warning",
+                                    sticky: true,
+                                });
+                                return false;
+                            }
+                            if (!bootstrapLoadedKey) {
+                                initGoogleMapsAPI(key);
+                                bootstrapLoadedKey = key;
+                            }
                             return key;
                         } else {
                             if (!editableMode && user.isAdmin) {

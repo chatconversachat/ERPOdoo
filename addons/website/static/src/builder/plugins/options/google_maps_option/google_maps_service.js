@@ -62,6 +62,7 @@ registry.category("services").add("google_maps", {
         const notification = deps["notification"];
         let gMapsAPIKeyProm;
         let gMapsAPILoading;
+        let bootstrapLoadedKey;
         return {
             /**
              * @param {boolean} [refetch=false]
@@ -89,7 +90,18 @@ registry.category("services").add("google_maps", {
                         const key = await this.getGMapsAPIKey(refetch);
 
                         if (key) {
-                            initGoogleMapsAPI(key);
+                            if (bootstrapLoadedKey && bootstrapLoadedKey !== key) {
+                                notification.add(_t("Please reload the page."), {
+                                    type: "warning",
+                                    sticky: true,
+                                });
+                                resolve(false);
+                                return;
+                            }
+                            if (!bootstrapLoadedKey) {
+                                initGoogleMapsAPI(key);
+                                bootstrapLoadedKey = key;
+                            }
                             resolve(key);
                         } else {
                             if (!editableMode && user.isAdmin) {
