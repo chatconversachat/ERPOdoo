@@ -11,5 +11,6 @@ from . import (
     test_read_group,
     test_schema,
     test_search,
+    test_search_order,
     test_unity_read,
 )
