@@ -50,7 +50,7 @@ class AccountEdiProxyClientUser(models.Model):
         edi_users._peppol_get_new_documents()
 
     def _cron_peppol_get_message_status(self):
-        edi_users = self.search([('company_id.account_peppol_proxy_state', '=', 'active'), ('proxy_type', '=', 'peppol')])
+        edi_users = self.search([('company_id.account_peppol_proxy_state', 'in', ('active', 'sender')), ('proxy_type', '=', 'peppol')])
         edi_users._peppol_get_message_status()
 
     # -------------------------------------------------------------------------
@@ -99,7 +99,7 @@ class AccountEdiProxyClientUser(models.Model):
             # _make_request_peppol won't commit on no_such_user error
             proxy_user = user._make_request(f"{user._get_server_url()}/api/peppol/1/participant_status")
 
-            state_map = {'active': 'active', 'verified': 'pending', 'rejected': 'rejected'}
+            state_map = {'active': 'active', 'sender': 'sender', 'verified': 'pending', 'rejected': 'rejected'}
 
             if proxy_user.get('peppol_state') in state_map:
                 user.company_id.account_peppol_proxy_state = state_map[proxy_user['peppol_state']]
@@ -322,6 +322,7 @@ class AccountEdiProxyClientUser(models.Model):
             local_state = {
                 'draft': 'not_registered',
                 'active': 'active',
+                'sender': 'sender',
                 'verified': 'pending',
                 'rejected': 'rejected',
             }.get(proxy_user.get('peppol_state'))
@@ -332,3 +333,17 @@ class AccountEdiProxyClientUser(models.Model):
                 edi_user.company_id.account_peppol_proxy_state = local_state
             else:
                 _logger.warning("Received unknown Peppol state '%s' for EDI proxy user id=%s", proxy_user.get('peppol_state'), edi_user.id)
+
+    def _get_company_details(self):
+        self.ensure_one()
+        return {
+            'peppol_company_name': self.company_id.display_name,
+            'peppol_company_vat': self.company_id.vat,
+            'peppol_company_street': self.company_id.street,
+            'peppol_company_city': self.company_id.city,
+            'peppol_company_zip': self.company_id.zip,
+            'peppol_country_code': self.company_id.country_id.code,
+            'peppol_phone_number': self.company_id.account_peppol_phone_number,
+            'peppol_contact_email': self.company_id.account_peppol_contact_email,
+            'peppol_migration_key': self.company_id.sudo().account_peppol_migration_key,
+        }
