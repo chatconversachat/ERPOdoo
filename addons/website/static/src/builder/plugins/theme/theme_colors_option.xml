@@ -1,5 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
+        <t t-name="website.PalettePreviewPopover">
+            <div class="overflow-hidden position-relative"
+                 t-attf-style="background-color: #{props.palette.colors[3]}"
+            >
+                <div class="o-hb-palette-preview-popover-triangle position-static w-0 h-0 top-0 start-0"
+                     t-attf-style="--triangle-color: #{props.palette.colors[2]}"
+                />
+                <div
+                    class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-between gap-3 p-3"
+                >
+                    <div class="lh-1"
+                         t-attf-style="color: #{props.palette.colors[4]}; font-size: 1.4rem"
+                    >
+                        Text
+                    </div>
+                    <div class="d-flex align-items-center gap-1" t-attf-style="color: #{props.palette.colors[4]}">
+                        <span class="rounded p-3 border" t-attf-style="background-color: #{props.palette.colors[0]}"/>
+                        <span class="rounded p-3 border" t-attf-style="background-color: #{props.palette.colors[1]}"/>
+                        <span class="rounded p-3 border" t-attf-style="background-color: #{props.palette.colors[2]}"/>
+                        <span class="rounded p-3 border" t-attf-style="background-color: #{props.palette.colors[4]}"/>
+                    </div>
+                </div>
+            </div>
+        </t>
+
         <t t-name="website.ThemeColorsOption">
             <BuilderRow label.translate="Colors">
                 <BuilderSlidingPanel
@@ -86,6 +111,8 @@
                                                                     <div
                                                                         class="o-hb-theme-color-slider-btn rounded overflow-hidden d-flex w-100"
                                                                         t-attf-style="--o-hb-theme-color-slider-btn-separator: {{palette.colors[4]}}"
+                                                                        t-on-pointerenter="(ev) => this.onPaletteHover(ev, palette)"
+                                                                        t-on-pointerleave="() => this.onPaletteLeave()"
                                                                     >
                                                                         <t t-foreach="palette.colors" t-as="i" t-key="i">
                                                                             <span class="flex-grow-1 o_preview_alpha_background"
