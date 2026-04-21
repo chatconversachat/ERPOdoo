@@ -741,20 +741,36 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
         Will throw a security error not having access to the mail."""
 
         with self.mock_mail_gateway():
-            new_notification = self.test_record.message_notify(
-                subject='This should be a subject',
-                body='<p>You have received a notification</p>',
-                partner_ids=[self.partner_1.id],
-                subtype_xmlid='mail.mt_note',
-                force_send=False
-            )
+            message_body = {
+                "subject": "This should be a subject",
+                "body": "<p>You have received a notification</p>",
+                "partner_ids": [self.partner_1.id],
+                "subtype_xmlid": "mail.mt_note",
+                "force_send": False,
+            }
+            new_notification_1 = self.test_record.message_notify(**message_body)
+            new_notification_2 = self.test_record.message_notify(**message_body)
 
-        self.assertNotIn(self.user_admin.partner_id, new_notification.mail_ids.partner_ids, "Our admin user should not be within the partner_ids")
+        admin_in_partner_ids_err_msg = "Our admin user should not be within the partner_ids"
+        self.assertNotIn(
+            self.user_admin.partner_id, new_notification_1.mail_ids.partner_ids, admin_in_partner_ids_err_msg
+        )
+        self.assertNotIn(
+            self.user_admin.partner_id, new_notification_2.mail_ids.partner_ids, admin_in_partner_ids_err_msg
+        )
 
         with self.mock_mail_gateway():
-            new_notification.mail_ids.with_user(self.user_admin).send()
+            new_notification_1.mail_ids.with_user(self.user_admin).send()
+            new_notification_2.mail_ids.with_user(self.user_employee).send()
 
-        self.assertEqual(new_notification.mail_ids.state, 'exception', 'Email will be sent but with exception state - write access denied')
+        self.assertEqual(
+            new_notification_1.mail_ids.state, "sent", "Admin should be able to send the message regardless"
+        )
+        self.assertEqual(
+            new_notification_2.mail_ids.state,
+            "exception",
+            "Email will be sent but with exception state - write access denied",
+        )
 
     @mute_logger('odoo.addons.mail.models.mail_mail', 'odoo.models.unlink')
     @users('employee')
