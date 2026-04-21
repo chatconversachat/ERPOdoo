@@ -6,6 +6,7 @@
     'data': [
         'views/account_move_views.xml',
         'views/res_config_settings_views.xml',
+        'views/res_partner_views.xml',
         'data/ir_cron_data.xml',
         'data/fa3_template.xml',
     ],
