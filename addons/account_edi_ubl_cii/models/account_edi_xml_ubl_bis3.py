@@ -1659,8 +1659,8 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
     #     # OVERRIDE
     #     pass
     #
-    # def _import_invoice_ubl_cii(self, invoice, file_data, new=False):
-    #     """
-    #     :param account.move invoice:
-    #     """
-    #     return self._ubl_import_invoice(invoice, file_data, new=new)
+    def _import_invoice_ubl_cii(self, invoice, file_data, new=False):
+        """
+        :param account.move invoice:
+        """
+        return self._ubl_import_invoice(invoice, file_data, new=new)
