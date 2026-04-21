@@ -184,12 +184,8 @@ export class CardRenderer extends Component {
 
     // TODO AAB: rename into getCardClasses
     getRecordClasses() {
-        const { archInfo, record } = this.props;
+        const { archInfo } = this.props;
         const classes = [`${this.constructor.CARD_CLASS} d-flex`];
-        if (archInfo.cardColorField) {
-            const value = record.data[archInfo.cardColorField];
-            classes.push(`${this.constructor.HIGHLIGHT_COLOR_PREFIX}${getColorIndex(value)}`);
-        }
         classes.push(archInfo.cardClassName);
         return classes.join(" ");
     }

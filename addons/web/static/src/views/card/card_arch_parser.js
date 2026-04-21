@@ -55,7 +55,6 @@ export class CardArchParser {
         return {
             activeActions: getActiveActions(xmlDoc),
             cardClassName: cardDoc.getAttribute("class") || "",
-            cardColorField: xmlDoc.getAttribute("highlight_color"),
             fieldNodes: fieldNodes,
             widgetNodes: widgetNodes,
             templateDocs: templateDocs,

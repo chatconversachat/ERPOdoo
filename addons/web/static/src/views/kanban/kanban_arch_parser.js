@@ -8,6 +8,12 @@ export class KanbanArchParser extends CardArchParser {
     parse(xmlDoc, models, modelName) {
         const cardArchInfo = super.parse(xmlDoc, models, modelName);
 
+        const action = xmlDoc.getAttribute("action");
+        const type = xmlDoc.getAttribute("type");
+        cardArchInfo.openAction = action && type ? { action, type } : null;
+        cardArchInfo.canOpenRecords = exprToBoolean(xmlDoc.getAttribute("can_open"), true);
+        cardArchInfo.cardColorField = xmlDoc.getAttribute("highlight_color");
+
         const activeActions = {
             ...cardArchInfo.activeActions,
             archiveGroup: exprToBoolean(xmlDoc.getAttribute("archivable"), true),
@@ -25,10 +31,6 @@ export class KanbanArchParser extends CardArchParser {
         const defaultGroupBy = xmlDoc.hasAttribute("default_group_by")
             ? xmlDoc.getAttribute("default_group_by").split(",")
             : null;
-
-        const action = xmlDoc.getAttribute("action");
-        const type = xmlDoc.getAttribute("type");
-        const openAction = action && type ? { action, type } : null;
 
         const tooltipInfo = {};
         let handleField = null;
@@ -98,9 +100,7 @@ export class KanbanArchParser extends CardArchParser {
         return {
             ...cardArchInfo,
             activeActions,
-            canOpenRecords: exprToBoolean(xmlDoc.getAttribute("can_open"), true),
             cardArchInfo,
-            cardColorField: xmlDoc.getAttribute("highlight_color"),
             className: xmlDoc.getAttribute("class"),
             controls,
             defaultGroupBy,
@@ -108,7 +108,6 @@ export class KanbanArchParser extends CardArchParser {
             headerButtons,
             defaultOrder,
             onCreate: xmlDoc.getAttribute("on_create"),
-            openAction,
             quickCreateView: xmlDoc.getAttribute("quick_create_view"),
             recordsDraggable: exprToBoolean(xmlDoc.getAttribute("records_draggable"), true),
             groupsDraggable: exprToBoolean(xmlDoc.getAttribute("groups_draggable"), true),

@@ -87,6 +87,10 @@ export class KanbanRecord extends CardRenderer {
                 classes.push(`${this.constructor.PROGRESS_COLOR_PREFIX}${color}`);
             }
         }
+        if (archInfo.cardColorField) {
+            const value = record.data[archInfo.cardColorField];
+            classes.push(`${this.constructor.HIGHLIGHT_COLOR_PREFIX}${getColorIndex(value)}`);
+        }
         if (!this.props.groupByField) {
             classes.push("flex-grow-1 flex-md-shrink-1 flex-shrink-0");
         }
