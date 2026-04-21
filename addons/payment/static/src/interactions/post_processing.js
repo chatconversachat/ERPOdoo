@@ -14,10 +14,10 @@ export class PaymentPostProcessing extends Interaction {
         this.busService.addChannel(this.notificationChannel);
         this.busService.subscribe(this.notificationType, this.onProcessingCompleteBind);
 
-        // Redirect automatically after 5 seconds
+        // Redirect automatically after 7 seconds
         this.redirectTimeout = this.waitForTimeout(() => {
             this.redirectToLandingPage();
-        }, 5000);
+        }, 7000);
     }
 
     async willStart() {
@@ -34,8 +34,8 @@ export class PaymentPostProcessing extends Interaction {
         const postProcessingData = await rpc(
             "/payment/post_process", { csrf_token: odoo.csrf_token }
         );
-        const { provider_code, state } = postProcessingData;
-        if (PaymentPostProcessing.getFinalStates(provider_code).has(state)) {
+        const { provider_code, state, is_post_processed } = postProcessingData;
+        if (is_post_processed && PaymentPostProcessing.getFinalStates(provider_code).has(state)) {
             this.redirectToLandingPage();
         }
     }

@@ -3,9 +3,8 @@
 import logging
 
 from odoo import http
-from odoo.exceptions import ConcurrencyError
+from odoo.exceptions import LockError
 from odoo.http import request
-from odoo.sql_db import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.payment import utils as payment_utils
@@ -74,32 +73,31 @@ class PaymentPostProcessing(http.Controller):
             monitored_tx.id,
             monitored_tx.is_post_processed,
         )
-        if not monitored_tx.is_post_processed:
+        if monitored_tx and not monitored_tx.is_post_processed:
             try:
-                _logger.info("Post-processing tx with id %s, entered try block", monitored_tx.id)
-                monitored_tx._post_process()
+                post_processing_cron = request.env.ref("payment.cron_post_process_payment_tx")
+                post_processing_cron.lock_for_update(allow_referencing=True)
+            except LockError:  # The cron is already running
+                # Schedule it to run ASAP in case it missed the current tx
+                post_processing_cron.sudo()._trigger()
+            else:
+                # Run the post-processing synchronously
+                post_processing_cron.sudo().method_direct_trigger()
+                # The cron executes using a different cursor, so its changes are not visible in the
+                # current one.
+                # Calling commit refreshes this cursor and ensures we read the updated data.
+                request.env.cr.commit()
                 _logger.info(
-                    "Post-processing tx with id %s, finished _post_process()", monitored_tx.id
-                )
-            except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY as ce:
-                # Raising ConcurrencyError to trigger the framework's retrying mechanism.
-                concurrency_error_message = (
-                    "Post-processing failed because of a consurrency error, retrying"
-                )
-                _logger.exception(concurrency_error_message)
-                raise ConcurrencyError(concurrency_error_message) from ce
-            except Exception as e:
-                # Error is silenced here since to avoid displaying it in the frontend for the
-                # customers, in this page they are redirected after 5 seconds so no use of showing
-                # the error.
-                request.env.cr.rollback()
-                _logger.exception(
-                    "Encountered an error while post-processing transaction with id %s:\n%s",
+                    "Finished post-processing tx with id %s, is_post_processed set to %s",
                     monitored_tx.id,
-                    e,  # noqa: TRY401
+                    monitored_tx.is_post_processed,
                 )
 
-        return {"state": monitored_tx.state, "provider_code": monitored_tx.provider_code}
+        return {
+            "state": monitored_tx.state,
+            "provider_code": monitored_tx.provider_code,
+            "is_post_processed": monitored_tx.is_post_processed,
+        }
 
     @classmethod
     def monitor_transaction(cls, transaction):
