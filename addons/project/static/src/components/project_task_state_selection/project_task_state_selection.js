@@ -121,6 +121,7 @@ export class ProjectTaskStateSelection extends StateSelectionField {
     }
 
     isView(viewNames) {
+        debugger
         return viewNames.includes(this.props.viewType);
     }
 
