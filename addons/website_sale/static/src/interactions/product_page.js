@@ -370,6 +370,10 @@ export class ProductPage extends Interaction {
         }
         combinationInfo.packaging_selector = markup(combinationInfo.packaging_selector);
 
+        if (combinationInfo.extra_fields_html) {
+            combinationInfo.extra_fields_html = markup(combinationInfo.extra_fields_html);
+        }
+
         this._onChangeCombination(ev, parent, combinationInfo, attributeValueImages);
         this._checkExclusions(parent, combination);
     }
@@ -697,6 +701,24 @@ export class ProductPage extends Interaction {
                     '[name="packaging_selector"] .o_wsale_product_page_variants'
                 );
                 variantSection.classList.toggle('d-none', !hasAttributes && !hasPackaging);
+            }
+
+            if (combination.extra_fields_html) {
+                const accordionEl = document.querySelector("#product_accordion");
+                if (accordionEl) {
+                    accordionEl.insertAdjacentHTML("afterend", htmlEscape(combination.extra_fields_html));
+                    accordionEl.remove();
+                    const replacedAccordion = document.querySelector("#product_accordion");
+                    if (replacedAccordion) {
+                        this.services["public.interactions"].startInteractions(replacedAccordion);
+                    }
+                } else {
+                    const specSection = document.querySelector("#product_full_spec");
+                    if (specSection) {
+                        specSection.insertAdjacentHTML("beforebegin", htmlEscape(combination.extra_fields_html));
+                        specSection.remove();
+                    }
+                }
             }
         }
 
