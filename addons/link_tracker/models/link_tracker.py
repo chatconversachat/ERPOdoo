@@ -54,11 +54,10 @@ class LinkTracker(models.Model):
     def _search_short_url(self, operator, value):
         if operator in ('like', 'ilike'):
             operator = 'in'
-            value = [value]
         if operator != 'in':
             return NotImplemented
 
-        query = "".join(value) if isinstance(value, list) else value if isinstance(value, str) else ''
+        query = value if isinstance(value, str) else ''
         base_url = self.env['link.tracker'].get_base_url()
         self.env.cr.execute("""
             SELECT link_tracker.id FROM link_tracker
