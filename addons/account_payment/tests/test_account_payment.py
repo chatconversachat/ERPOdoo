@@ -231,7 +231,7 @@ class TestAccountPayment(AccountPaymentCommon):
         """ Deleting an account.payment.method.line that is related to a provider in 'test' or 'enabled' state
         should raise an error.
         """
-        self.assertEqual(self.dummy_provider.state, 'test')
+        self.assertEqual(self.dummy_provider.is_test, 'test')
         with self.assertRaises(UserError):
             self.dummy_provider.journal_id.inbound_payment_method_line_ids.unlink()
 
@@ -256,7 +256,7 @@ class TestAccountPayment(AccountPaymentCommon):
             payment_method_line.payment_account_id = self.inbound_payment_method_line.payment_account_id
             copy_provider = self.provider.copy()
             self.assertRecordValues(copy_provider, [{'journal_id': False}])
-            copy_provider.state = 'test'
+            copy_provider.is_test = True
             self.assertRecordValues(copy_provider, [{'journal_id': journal.id}])
             self.assertRecordValues(get_payment_method_line(copy_provider), [{
                 'journal_id': journal.id,
