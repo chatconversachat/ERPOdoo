@@ -10,6 +10,7 @@ from odoo import tools, models, fields, api, _
 from odoo.addons.mail.tools import link_preview
 from odoo.exceptions import UserError
 from odoo.osv import expression
+from odoo.tools import SQL
 from odoo.tools.mail import validate_url
 
 LINK_TRACKER_UNIQUE_FIELDS = ('url', 'campaign_id', 'medium_id', 'source_id', 'label')
@@ -52,22 +53,19 @@ class LinkTracker(models.Model):
     source_id = fields.Many2one(ondelete='set null')
 
     def _search_short_url(self, operator, value):
-        if operator in ('like', 'ilike'):
-            operator = 'in'
+        if operator in ('like', 'ilike', 'not like', 'not ilike'):
+            operator = SQL(operator)
         else:
             return NotImplemented
 
         query = value if isinstance(value, str) else ''
         base_url = self.env['link.tracker'].get_base_url()
-        self.env.cr.execute("""
+
+        return [('id', 'in', SQL("""
             SELECT link_tracker.id FROM link_tracker
             JOIN link_tracker_code ON link_tracker_code.link_id = link_tracker.id
-            WHERE (%s || '/r/' || link_tracker_code.code) ILIKE %s
-        """, (base_url, f'%{query}%'))
-
-        ids = [row[0] for row in self.env.cr.fetchall()]
-
-        return [('id', 'in', ids)]
+            WHERE (%s || '/r/' || link_tracker_code.code) %s %s
+            """, base_url, operator, f'%{query}%'))]
 
     @api.depends("url")
     def _compute_absolute_url(self):
