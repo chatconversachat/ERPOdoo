@@ -71,6 +71,7 @@ class TableOfContentOptionPlugin extends Plugin {
         const tableOfContentNavbar = tableOfContent.querySelector(".s_table_of_content_navbar");
         const currentNavbarItems = [...tableOfContentNavbar.children].map((el) => ({
             title: el.textContent,
+            html: el.innerHTML,
             href: el.getAttribute("href"),
         }));
 
@@ -83,13 +84,13 @@ class TableOfContentOptionPlugin extends Plugin {
         const targetedElements = "h1, h2";
         const currentHeadingItems = [...tableOfContentMain.querySelectorAll(targetedElements)]
             .filter((el) => !el.closest(".o_snippet_desktop_invisible"))
-            .map((el) => ({ title: el.textContent, id: `#${el.id}`, el }));
+            .map((el) => ({ title: el.textContent, id: `#${el.id}`, el, html: el.innerHTML }));
 
         const headingHasChanged =
             currentNavbarItems.length !== currentHeadingItems.length ||
             currentNavbarItems.some(
                 (item, i) =>
-                    item.title !== currentHeadingItems[i].title ||
+                    item.html !== currentHeadingItems[i].html ||
                     item.href !== currentHeadingItems[i].id
             );
 
@@ -130,7 +131,7 @@ class TableOfContentOptionPlugin extends Plugin {
 
         tableOfContentNavbar.innerHTML = "";
         const uniqueHeadingIds = new Set();
-        for (const { title, el } of currentHeadingItems) {
+        for (const { el } of currentHeadingItems) {
             let { headingId } = getTocAndHeadingId(el);
             if (headingId) {
                 // Reset headingId on duplicate.
@@ -147,7 +148,9 @@ class TableOfContentOptionPlugin extends Plugin {
             const tocHeadingId = `table_of_content_heading_${tocId}_${headingId}`;
 
             const itemEl = this.document.createElement("a");
-            itemEl.textContent = title;
+            for (const child of el.childNodes) {
+                itemEl.appendChild(child.cloneNode(true));
+            }
             itemEl.setAttribute("href", `#${tocHeadingId}`);
             itemEl.className =
                 "table_of_content_link list-group-item list-group-item-action py-2 border-0 rounded-0";

@@ -1,6 +1,6 @@
 import { setSelection } from "@html_editor/../tests/_helpers/selection";
 import { insertText, undo } from "@html_editor/../tests/_helpers/user_actions";
-import { expect, test } from "@odoo/hoot";
+import { expect, queryFirst, test } from "@odoo/hoot";
 import { click, queryAll, queryOne, queryAllTexts, tick, waitFor } from "@odoo/hoot-dom";
 import { contains } from "@web/../tests/web_test_helpers";
 import {
@@ -129,6 +129,21 @@ test("remove main content with table of content", async () => {
     undo(editor);
     expect(queryAllTexts(":iframe .s_table_of_content_navbar a")).toEqual(["Design features"]);
 });
+
+test("styling a toc heading updates navbar item html", async () => {
+    const { getEditor } = await setupWebsiteBuilderWithSnippet("s_table_of_content");
+    const editor = getEditor();
+    const h2 = queryFirst(":iframe .s_table_of_content_main h2:contains('Intuitive system')");
+    const navLink = queryFirst(":iframe .s_table_of_content_navbar a");
+    expect(h2).toHaveText(navLink.textContent);
+    const strongEl = h2.ownerDocument.createElement("strong");
+    strongEl.textContent = h2.textContent;
+    h2.replaceChildren(strongEl);
+    editor.shared.history.addStep();
+    const newNavLink = queryFirst(":iframe .s_table_of_content_navbar a");
+    expect(newNavLink).toHaveInnerHTML(h2.innerHTML);
+});
+
 test("update second toc navbar", async () => {
     const { getEditor } = await setupWebsiteBuilderWithSnippet("s_table_of_content");
     const editor = getEditor();
