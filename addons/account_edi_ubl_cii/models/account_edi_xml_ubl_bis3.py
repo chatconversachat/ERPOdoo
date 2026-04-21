@@ -1,8 +1,7 @@
 import inspect
 
 from odoo import _, api, models
-from odoo.tools import formatLang, html2plaintext
-from odoo.tools.misc import str2bool, NON_BREAKING_SPACE
+from odoo.tools.misc import str2bool
 from odoo.addons.account.tools import dict_to_xml
 from odoo.addons.account_edi_ubl_cii.models.account_edi_common import EUROPEAN_ECONOMIC_AREA_COUNTRY_CODES
 from odoo.addons.account_edi_ubl_cii.models.account_edi_xml_ubl_20 import UBL_NAMESPACES
