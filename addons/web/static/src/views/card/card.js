@@ -10,9 +10,9 @@ export class Card extends Component {
     static template = xml`
         <div class="o_card">
             <Record t-props="this.recordProps" t-slot-scope="data">
-                <CardRenderer record="data.record" t-props="rendererProps"/>
+                <CardRenderer record="data.record" t-props="this.rendererProps"/>
             </Record>
-        </card>`;
+        </div>`;
     static components = {
         Record,
         CardRenderer,
