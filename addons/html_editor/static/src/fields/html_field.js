@@ -48,6 +48,29 @@ function computeContainsComplexHTML(value) {
     return !!parsedOriginal.head.innerHTML.trim();
 }
 
+/**
+ * Check whether the given xml string contains nodes that would be
+ * silently moved when inserted as html by the browser due to qweb
+ * <t> elements, but which still ouputs valid html after rendering.
+ *
+ * @returns {boolean} true if the value contains pattern incompatible
+ * with direct html conversion.
+ */
+export function forceCodeView(value) {
+    const domParser = new DOMParser();
+    if (!value) {
+        return false;
+    }
+    const xml = domParser.parseFromString(value, "text/xml");
+    const rules = [
+        "table t:not(td t):not(th t)",
+    ];
+    const valid = rules.every(r =>
+        xml.querySelectorAll(r).length === 0
+    );
+    return !valid;
+}
+
 export class HtmlField extends Component {
     static template = "html_editor.HtmlField";
     static props = {
@@ -90,7 +113,9 @@ export class HtmlField extends Component {
         this.lastChangeId = 0;
         this.state = useState({
             key: 0,
-            showCodeView: false,
+            showCodeView: forceCodeView(
+                this.props.record.data[this.props.name]
+            ),
             containsComplexHTML: computeContainsComplexHTML(
                 this.props.record.data[this.props.name]
             ),
@@ -101,7 +126,14 @@ export class HtmlField extends Component {
             // Reset Wysiwyg when we discard or onchange value
             const newValue = fixInvalidHTML(record.data[this.props.name]);
             if (!this.isDirty) {
-                const value = normalizeHTML(newValue, this.clearElementToCompare.bind(this));
+                let value;
+                const renderAsText = forceCodeView(newValue);
+                if (renderAsText) {
+                    value = newValue;
+                    this.state.showCodeView = true;
+                } else {
+                    value = normalizeHTML(newValue, this.clearElementToCompare.bind(this));
+                }
                 if (this.lastValue !== value) {
                     this.state.key++;
                     this.state.containsComplexHTML = computeContainsComplexHTML(newValue);
@@ -125,7 +157,7 @@ export class HtmlField extends Component {
     get value() {
         const value = this.props.record.data[this.props.name] || "";
         let newVal = fixInvalidHTML(value);
-        if (this.props.migrateHTML) {
+        if (this.props.migrateHTML && !forceCodeView(newVal)) {
             newVal = this.htmlUpgradeManager.processForUpgrade(newVal, {
                 containsComplexHTML: this.state.containsComplexHTML,
                 env: this.env,
@@ -162,7 +194,13 @@ export class HtmlField extends Component {
     }
 
     async updateValue(value, { changeId } = { changeId: this.lastChangeId }) {
-        this.lastValue = normalizeHTML(value, this.clearElementToCompare.bind(this));
+        const renderAsText = forceCodeView(value);
+        if (renderAsText) {
+            this.lastValue = value;
+            this.state.showCodeView = true;
+        } else {
+            this.lastValue = normalizeHTML(value, this.clearElementToCompare.bind(this));
+        }
         await this.props.record.update({ [this.props.name]: value }).then(
             () => {
                 if (this.lastChangeId === changeId) {
@@ -244,7 +282,10 @@ export class HtmlField extends Component {
 
     async toggleCodeView() {
         await this.commitChanges();
-        this.state.showCodeView = !this.state.showCodeView;
+        const renderAsText = forceCodeView(
+            this.props.record.data[this.props.name],
+        );
+        this.state.showCodeView = renderAsText || !this.state.showCodeView;
         if (!this.state.showCodeView && this.editor) {
             this.editor.editable.innerHTML = this.value;
             this.editor.shared.history.addStep();
