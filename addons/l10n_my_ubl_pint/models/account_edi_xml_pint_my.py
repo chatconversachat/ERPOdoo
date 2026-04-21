@@ -122,13 +122,13 @@ class AccountEdiXmlUBLPINTMY(models.AbstractModel):
     # EXPORT: New (dict_to_xml) helpers
     # -------------------------------------------------------------------------
 
-    def _get_pint_target_model(self, vals):
+    def _get_pint_model(self, vals):
         # EXTENDS account.edi.xml.ubl_bis3
         if (invoice := vals.get('invoice')) and invoice.move_type == 'out_invoice':
             return 'account.edi.ubl_pint_my_invoice'
         elif (invoice := vals.get('invoice')) and invoice.move_type == 'out_refund':
             return 'account.edi.ubl_pint_my_credit_note'
-        return super()._get_pint_target_model(vals)
+        return super()._get_pint_model(vals)
 
     def _add_invoice_tax_total_nodes(self, document_node, vals):
         # EXTENDS account.edi.xml.ubl_bis3

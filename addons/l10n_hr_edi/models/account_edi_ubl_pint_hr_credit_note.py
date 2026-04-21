@@ -4,7 +4,7 @@ from odoo.tools import html2plaintext
 
 class AccountEdiUBLPintHRCreditNote(models.AbstractModel):
     _name = "account.edi.ubl_pint_hr_credit_note"
-    _inherit = ['account.edi.ubl_pint_eu', 'account.edi.ubl_pint_credit_note']
+    # _inherit = ['account.edi.ubl_pint_eu', 'account.edi.ubl_pint_credit_note']
     _description = "UBL PINT HR Credit Note"
 
     def _ubl_add_id_node(self, vals):

@@ -3,7 +3,7 @@ from odoo import models
 
 class AccountEdiUBLPintMYCreditNote(models.AbstractModel):
     _name = "account.edi.ubl_pint_my_credit_note"
-    _inherit = 'account.edi.ubl_pint_credit_note'
+    # _inherit = 'account.edi.ubl_pint_credit_note'
     _description = "UBL PINT MY Credit Note"
 
     def _ubl_add_customization_id_node(self, vals):

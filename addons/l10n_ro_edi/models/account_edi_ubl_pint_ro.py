@@ -1,6 +1,5 @@
-# -*- coding: utf-8 -*-
-
 from odoo import models
+from odoo.addons.account_edi_ubl_cii.models.account_edi_ubl_pint_base import pint_keys
 
 DEFAULT_VAT = '0000000000000'
 
@@ -12,14 +11,22 @@ def get_formatted_sector_ro(city: str):
 
 
 class AccountEdiUBLPintRO(models.AbstractModel):
-    _name = "account.edi.ubl_pint_ro"
-    _inherit = "account.edi.ubl_pint"
+    _name = "account.edi.ubl_pint_eu_ro"
+    _inherit = "account.edi.ubl_pint_eu"
     _description = "UBL PINT RO Common"
 
+    @pint_keys('pint_invoice', 'pint_credit_note')
+    def _ubl_add_customization_id_node(self, vals):
+        # EXTENDS account.edi.ubl_pint
+        super()._ubl_add_customization_id_node(vals)
+        vals['document_node']['cbc:CustomizationID']['_text'] = 'urn:cen.eu:en16931:2017#compliant#urn:efactura.mfinante.ro:CIUS-RO:1.0.1'
+
+    @pint_keys('pint_invoice', 'pint_credit_note')
     def _ubl_add_tax_currency_code_node(self, vals):
         # EXTENDS account.edi.ubl_pint
         self._ubl_add_tax_currency_code_node_company_currency(vals)
 
+    @pint_keys('pint_invoice', 'pint_credit_note')
     def _ubl_get_partner_address_node(self, vals, partner):
         # EXTENDS account.edi.ubl_pint
         node = super()._ubl_get_partner_address_node(vals, partner)
@@ -35,6 +42,7 @@ class AccountEdiUBLPintRO(models.AbstractModel):
 
         return node
 
+    @pint_keys('pint_invoice', 'pint_credit_note')
     def _ubl_add_accounting_supplier_party_tax_scheme_nodes(self, vals):
         # EXTENDS account.edi.ubl_pint
         super()._ubl_add_accounting_supplier_party_tax_scheme_nodes(vals)
@@ -55,6 +63,7 @@ class AccountEdiUBLPintRO(models.AbstractModel):
             },
         }] if company_id else []
 
+    @pint_keys('pint_invoice', 'pint_credit_note')
     def _ubl_add_accounting_supplier_party_legal_entity_nodes(self, vals):
         # EXTENDS account.edi.ubl_pint
         super()._ubl_add_accounting_supplier_party_legal_entity_nodes(vals)
@@ -73,12 +82,12 @@ class AccountEdiUBLPintRO(models.AbstractModel):
             else:
                 vals['party_node']['cac:PartyLegalEntity'] = []
 
+    @pint_keys('pint_invoice', 'pint_credit_note')
     def _ubl_add_accounting_customer_party_tax_scheme_nodes(self, vals):
         # EXTENDS account.edi.ubl_pint
         super()._ubl_add_accounting_customer_party_tax_scheme_nodes(vals)
         partner = vals['party_vals']['partner']
         commercial_partner = partner.commercial_partner_id
-        company_id = None
 
         if not _has_vat(commercial_partner.vat):
             company_id = DEFAULT_VAT
@@ -92,6 +101,7 @@ class AccountEdiUBLPintRO(models.AbstractModel):
             },
         }] if company_id else []
 
+    @pint_keys('pint_invoice', 'pint_credit_note')
     def _ubl_add_accounting_customer_party_legal_entity_nodes(self, vals):
         # EXTENDS account.edi.ubl_pint
         super()._ubl_add_accounting_customer_party_legal_entity_nodes(vals)
@@ -106,26 +116,3 @@ class AccountEdiUBLPintRO(models.AbstractModel):
                     'schemeID': None,
                 },
             }]
-
-
-class AccountEdiUBLPintROInvoice(models.AbstractModel):
-    _name = "account.edi.ubl_pint_ro_invoice"
-    _inherit = ['account.edi.ubl_pint_eu_invoice', 'account.edi.ubl_pint_ro']
-    _description = "UBL PINT RO Invoice"
-
-    def _ubl_add_customization_id_node(self, vals):
-        # EXTENDS account.edi.ubl_pint
-        super()._ubl_add_customization_id_node(vals)
-        vals['document_node']['cbc:CustomizationID']['_text'] = 'urn:cen.eu:en16931:2017#compliant#urn:efactura.mfinante.ro:CIUS-RO:1.0.1'
-
-
-class AccountEdiUBLPintROCreditNote(models.AbstractModel):
-    _name = "account.edi.ubl_pint_ro_credit_note"
-    _inherit = ['account.edi.ubl_pint_eu_credit_note', 'account.edi.ubl_pint_ro']
-    _description = "UBL PINT RO Credit Note"
-
-    def _ubl_add_customization_id_node(self, vals):
-        # EXTENDS account.edi.ubl_pint
-        super()._ubl_add_customization_id_node(vals)
-        vals['document_node']['cbc:CustomizationID']['_text'] = 'urn:cen.eu:en16931:2017#compliant#urn:efactura.mfinante.ro:CIUS-RO:1.0.1'
-

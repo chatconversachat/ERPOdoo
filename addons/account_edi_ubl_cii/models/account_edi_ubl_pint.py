@@ -253,7 +253,6 @@ class AccountEdiUBLPint(models.AbstractModel):
         commercial_partner = partner.commercial_partner_id
         country_code = commercial_partner.country_code
 
-
     def _ubl_get_payment_means_payee_financial_account_institution_branch_node_from_partner_bank(self, vals, partner_bank):
         # EXTENDS account.edi.xml.ubl
         node = super()._ubl_get_payment_means_payee_financial_account_institution_branch_node_from_partner_bank(vals, partner_bank)
@@ -568,6 +567,8 @@ class AccountEdiUBLPint(models.AbstractModel):
         self._ubl_add_values_customer(vals, invoice.partner_id)
         self._ubl_add_values_delivery(vals, invoice.partner_shipping_id or invoice.partner_id)
 
+        vals['pint_keys'] = {"pint_invoice" if invoice.move_type == 'out_invoice' else "pint_credit_note"}
+
         # == Base lines ==
         vals['base_lines'], vals['tax_lines'] = invoice._get_rounded_base_and_tax_lines()
 
@@ -602,3 +603,4 @@ class AccountEdiUBLPint(models.AbstractModel):
             return not filter_function or filter_function(base_line)
 
         return super()._line_nodes_filter_base_lines(vals, filter_function=new_filter_function)
+

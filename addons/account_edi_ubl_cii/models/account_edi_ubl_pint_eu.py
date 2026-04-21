@@ -1,13 +1,27 @@
 from odoo import models
 
 from odoo.addons.account_edi_ubl_cii.models.account_edi_common import EUROPEAN_ECONOMIC_AREA_COUNTRY_CODES
+from odoo.addons.account_edi_ubl_cii.models.account_edi_ubl_pint_base import pint_keys
 
 
 class AccountEdiUBLPintEU(models.AbstractModel):
     _name = "account.edi.ubl_pint_eu"
-    _inherit = 'account.edi.ubl_pint'
+    _inherit = 'account.edi.ubl_pint_base'
     _description = "UBL PINT EU"
 
+    @pint_keys('pint_invoice', 'pint_credit_note')
+    def _ubl_add_customization_id_node(self, vals):
+        # EXTENDS account.edi.ubl
+        super()._ubl_add_customization_id_node(vals)
+        vals['document_node']['cbc:CustomizationID']['_text'] = 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0'
+
+    @pint_keys('pint_invoice', 'pint_credit_note')
+    def _ubl_add_profile_id_node(self, vals):
+        # EXTENDS account.edi.ubl
+        super()._ubl_add_profile_id_node(vals)
+        vals['document_node']['cbc:ProfileID']['_text'] = 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0'
+
+    @pint_keys('pint_invoice', 'pint_credit_note')
     def _ubl_invoice_update_delivery_node_from_delivery_address(self, vals, node):
         # EXTENDS account.edi.ubl_pint
         # Intracom delivery inside European area.
@@ -23,6 +37,7 @@ class AccountEdiUBLPintEU(models.AbstractModel):
             node['cbc:ActualDeliveryDate']['_text'] = invoice.invoice_date
         return node
 
+    @pint_keys('pint_invoice', 'pint_credit_note')
     def _ubl_invoice_update_add_payment_means_nodes(self, vals):
         # EXTENDS account.edi.ubl_pint
         super()._ubl_invoice_update_add_payment_means_nodes(vals)
@@ -35,20 +50,9 @@ class AccountEdiUBLPintEU(models.AbstractModel):
                 node['cbc:PaymentMeansCode']['_text'] = 1
                 node['cbc:PaymentMeansCode']['name'] = 'unknown'
 
-
-class AccountEdiUBLPintEUInvoice(models.AbstractModel):
-    _name = "account.edi.ubl_pint_eu_invoice"
-    _inherit = ["account.edi.ubl_pint_eu", "account.edi.ubl_pint_invoice"]
-    _description = "UBL PINT EU Invoice"
-
-
-class AccountEdiUBLPintEUCreditNote(models.AbstractModel):
-    _name = "account.edi.ubl_pint_eu_credit_note"
-    _inherit = ["account.edi.ubl_pint_eu", "account.edi.ubl_pint_credit_note"]
-    _description = "UBL PINT EU Credit Note"
-
+    @pint_keys('pint_credit_note')
     def _ubl_add_billing_reference_nodes(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint_credit_note
+        # EXTENDS account.edi.xml.ubl_pint
         super()._ubl_add_billing_reference_nodes(vals)
 
         # [NL-R-001] For suppliers in the Netherlands, if the document is a creditnote, the document MUST
