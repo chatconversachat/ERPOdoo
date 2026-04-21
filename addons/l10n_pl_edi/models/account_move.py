@@ -241,14 +241,14 @@ class AccountMove(models.Model):
                 'NrKSeF': origin_ksef_id,
                 'NrKSeFN': '1' if not origin_ksef_id else False,
             }
-
+        buyer = self.commercial_partner_id.parent_id if self.commercial_partner_id.parent_id and self.commercial_partner_id.parent_id.l10n_pl_is_lgu else self.commercial_partner_id
         return {
             'invoice': self,
             'DataWytworzeniaFa': fields.Datetime.now().strftime('%Y-%m-%dT%H:%M:%SZ'),
             'seller': self.company_id,
             'seller_address': get_address(self.company_id.partner_id),
-            'buyer': self.commercial_partner_id,
-            'buyer_address': get_address(self.commercial_partner_id),
+            'buyer': buyer,
+            'buyer_address': get_address(buyer),
             'invoice_lines': invoice_lines_vals,
             'tax_summary_vals': tax_summary_vals,
             'float_repr': float_repr,
@@ -262,6 +262,8 @@ class AccountMove(models.Model):
             'correction_info': correction_info,
             'special_transactions': {'OSS_Base', 'OSS_Tax', 'Triangular Sale'} & invoice_tag_names,
             'triangular_transaction': '1' if 'Triangular Sale' in invoice_tag_names else '2',
+            'jst_subordinate': self.commercial_partner_id,
+            'jst_address': get_address(self.commercial_partner_id),
         }
 
     def _l10n_pl_edi_render_xml(self):

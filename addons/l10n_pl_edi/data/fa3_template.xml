@@ -101,12 +101,45 @@
           <Email t-if="buyer.email" t-out="buyer.email"/>
           <Telefon t-if="buyer.phone" t-out="buyer.phone"/>
         </DaneKontaktowe>
-            <!-- JST flag: 1=subordinate local gov unit; 2=otherwise. If 1, complete Podmiot3 with NIP/IDWew and role=8 -->
-          <JST>2</JST>
+        <!-- JST flag: 1=subordinate local gov unit; 2=otherwise. If 1, complete Podmiot3 with NIP/IDWew and role=8 -->
+        <t t-if="buyer.l10n_pl_is_lgu">
+        <JST>1</JST>
+        </t>
+        <t t-else="">
+        <JST>2</JST>
+        </t>
 
           <!-- GV flag: 1=GV member; 2=otherwise. If 1, complete Podmiot3 with NIP/IDWew and role=10 -->
           <GV>2</GV>
       </Podmiot2>
+
+      <Podmiot3 t-if="buyer.l10n_pl_is_lgu">
+        <DaneIdentyfikacyjne>
+        <t t-if="lgu_subordinate.vat and (get_vat_country(lgu_subordinate.vat) or lgu_subordinate.country_code) == 'PL'">
+          <NIP t-out="get_vat_number(lgu_subordinate.vat)"/>
+        </t>
+          <!-- Nazwa: The full legal name of the lgu subordinate. -->
+          <Nazwa t-out="lgu_subordinate.name"/>
+        </DaneIdentyfikacyjne>
+        <t t-if="lgu_subordinate.street or lgu_subordinate.zip or lgu_subordinate.city or lgu_subordinate.country_id">
+        <Adres>
+          <!-- KodKraju: Two-letter ISO country code of the lgu_subordinate. -->
+          <KodKraju t-out="lgu_subordinate.country_code"/>
+          <!-- AdresL1: First line of the lgu_subordinate's address. -->
+          <AdresL1 t-out="lgu_subordinate_address"/>
+          <!-- AdresL2: Second line of the lgu_subordinate's address (optional). -->
+          <AdresL2 t-if="lgu_subordinate.street2" t-out="lgu_subordinate.street2"/>
+        </Adres>
+        </t>
+        <t t-if="lgu_subordinate.email or lgu_subordinate.phone">
+        <DaneKontaktowe>
+          <Email t-out="lgu_subordinate.email"/>
+          <Telefon t-out="lgu_subordinate.phone"/>
+        </DaneKontaktowe>
+        </t>
+        <!-- Rola: Role of the lgu subordinate. 8 = Local government unit (LGU) - recipient-->
+        <Rola>8</Rola>
+      </Podmiot3>
 
       <!--
         ======================================================================
