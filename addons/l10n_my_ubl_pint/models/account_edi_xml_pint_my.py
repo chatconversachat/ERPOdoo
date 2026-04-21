@@ -124,11 +124,31 @@ class AccountEdiXmlUBLPINTMY(models.AbstractModel):
 
     def _get_pint_model(self, vals):
         # EXTENDS account.edi.xml.ubl_bis3
-        if (invoice := vals.get('invoice')) and invoice.move_type == 'out_invoice':
-            return 'account.edi.ubl_pint_my_invoice'
-        elif (invoice := vals.get('invoice')) and invoice.move_type == 'out_refund':
-            return 'account.edi.ubl_pint_my_credit_note'
-        return super()._get_pint_model(vals)
+        return 'account.edi.ubl_pint_my'
+
+    def _ubl_default_tax_category_grouping_key(self, base_line, tax_data, vals, currency):
+        # EXTENDS account.edi.ubl_pint
+        # In malaysia, tax on good is paid at the manufacturer level. It is thus common to invoice without taxes,
+        # unless invoicing for a service.
+        if not tax_data:
+            return
+
+        grouping_key = super()._ubl_default_tax_category_grouping_key(base_line, tax_data, vals, currency)
+        if not grouping_key:
+            return
+
+        # If a business is not registered for SST and/or TTx, the business is not allowed to charge sales tax,
+        # service tax or tourism tax in the e-Invoice.
+        # In this case, the tax category code should be 'O' (Outside scope of tax).
+        supplier = vals['supplier']
+        if not supplier.sst_registration_number:
+            grouping_key['tax_category_code'] = 'O'
+        elif tax_data['tax'].amount != 0:
+            grouping_key['tax_category_code'] = 'T'
+        else:
+            grouping_key['tax_category_code'] = 'E'
+
+        return grouping_key
 
     def _add_invoice_tax_total_nodes(self, document_node, vals):
         # EXTENDS account.edi.xml.ubl_bis3
