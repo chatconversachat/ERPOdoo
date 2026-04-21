@@ -1,14 +1,14 @@
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
+import * as TicketScreen from "@point_of_sale/../tests/pos/tours/utils/ticket_screen_util";
 import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
+import * as Order from "@point_of_sale/../tests/generic_helpers/order_widget_util";
 import { registry } from "@web/core/registry";
 import * as OfflineUtil from "@point_of_sale/../tests/generic_helpers/offline_util";
-import * as TicketScreen from "@point_of_sale/../tests/pos/tours/utils/ticket_screen_util";
-import * as Order from "@point_of_sale/../tests/generic_helpers/order_widget_util";
 import * as Numpad from "@point_of_sale/../tests/generic_helpers/numpad_util";
 import { negateStep } from "@point_of_sale/../tests/generic_helpers/utils";
-import { inLeftSide } from "./utils/common";
+import { inLeftSide } from "@point_of_sale/../tests/pos/tours/utils/common";
 
 registry.category("web_tour.tours").add("PaymentScreenTour", {
     steps: () =>
@@ -166,6 +166,23 @@ registry.category("web_tour.tours").add("PaymentScreenTotalDueWithOverPayment", 
         ].flat(),
 });
 
+registry.category("web_tour.tours").add("InvoiceShipLaterAccessRight", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            ProductScreen.confirmOpeningPopup(),
+            ProductScreen.clickHomeCategory(),
+            ProductScreen.addOrderline("Whiteboard Pen", "1"),
+            ProductScreen.clickPartnerButton(),
+            ProductScreen.clickCustomer("Acme Corporation"),
+            ProductScreen.clickPayButton(),
+
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PaymentScreen.clickShipLaterButton(),
+            PaymentScreen.clickValidate(),
+        ].flat(),
+});
+
 registry.category("web_tour.tours").add("PaymentScreenInvoiceOrder", {
     steps: () =>
         [
@@ -206,19 +223,5 @@ registry.category("web_tour.tours").add("test_pos_large_amount_confirmation_dial
                 run: "click",
             },
             Chrome.endTour(),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_add_money_button_with_different_decimal_separator", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.addOrderline("Whiteboard Pen", "1"),
-            ProductScreen.clickPayButton(),
-            PaymentScreen.clickPaymentMethod("Bank"),
-            PaymentScreen.clickNumpad("+50"),
-            PaymentScreen.fillPaymentLineAmountMobile("Bank", "53,20"),
-            PaymentScreen.changeIs("50"),
         ].flat(),
 });

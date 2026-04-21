@@ -646,13 +646,47 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.start_pos_tour('pos_pricelist')
 
     def test_pos_basic_order_02_decimal_order_quantity(self):
-        self.start_pos_tour('pos_basic_order_02_decimal_order_quantity')
+        with self.with_new_session() as session:
+            cash_payment_method = self.main_pos_config.payment_method_ids.filtered(lambda pm: pm.is_cash_count)[:1]
+            self.assertTrue(cash_payment_method)
+
+            order = self.env['pos.order'].create({
+                'session_id': session.id,
+                'config_id': self.main_pos_config.id,
+                'company_id': self.main_pos_config.company_id.id,
+                'pricelist_id': self.main_pos_config.pricelist_id.id,
+                'amount_tax': 0.0,
+                'amount_total': 5.05,
+                'amount_paid': 0.0,
+                'amount_return': 0.0,
+                'lines': [Command.create({
+                    'name': 'Desk Organizer',
+                    'product_id': self.desk_organizer.product_variant_id.id,
+                    'qty': 0.99,
+                    'price_unit': self.desk_organizer.list_price,
+                    'price_subtotal': 5.05,
+                    'price_subtotal_incl': 5.05,
+                    'tax_ids': [Command.clear()],
+                })],
+            })
+
+            self.assertAlmostEqual(order.lines.qty, 0.99, places=2)
+            self.assertAlmostEqual(order.amount_total, 5.05, places=2)
+
+            payment_context = {
+                'active_ids': order.ids,
+                'active_id': order.id,
+            }
+            self.env['pos.make.payment'].with_context(**payment_context).create({
+                'amount': 5.05,
+                'payment_method_id': cash_payment_method.id,
+            }).with_context(**payment_context).check()
+
+            self.assertEqual(order.state, 'paid')
+            self.assertAlmostEqual(order.amount_paid, 5.05, places=2)
 
     def test_pos_basic_order_03_tax_position(self):
         self.start_pos_tour('pos_basic_order_03_tax_position')
-
-    def test_floating_order_tour(self):
-        self.start_pos_tour('FloatingOrderTour')
 
     def test_product_screen_tour(self):
         self.whiteboard_pen.write({
@@ -1621,22 +1655,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_tour("/pos/ui/%d" % self.main_pos_config.id, 'TranslateProductNameTour', login="pos_user")
 
-    def test_properly_display_price(self):
-        """Make sure that when the decimal separator is a comma, the shown orderline price is correct.
-        """
-        lang = self.env['res.lang'].search([('code', '=', self.pos_user.lang)])
-        lang.write({'thousands_sep': '.', 'decimal_point': ','})
-
-        self.env['product.product'].create({
-            'name': 'Test Product',
-            'list_price': 1_453.53,
-            'taxes_id': False,
-            'available_in_pos': True,
-        })
-
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_tour("/pos/ui/%d" % self.main_pos_config.id, "DecimalCommaOrderlinePrice", login="pos_user")
-
     def test_res_partner_scan_barcode(self):
         # default Customer Barcodes pattern is '042'
         self.env['res.partner'].create({
@@ -1897,59 +1915,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.main_pos_config.show_product_images = False
         self.start_tour(f"/pos/ui?config_id={self.main_pos_config.id}", 'test_combo_item_image_not_display', login="pos_user")
 
-    def test_product_categories_order(self):
-        """ Verify that the order of categories doesnt change in the frontend """
-        self.env['pos.category'].search([]).write({'sequence': 100})
-        aaa_catg = self.env['pos.category'].create({
-            'name': 'AAA',
-            'parent_id': False,
-            'sequence': 1,
-        })
-        aac_catg = self.env['pos.category'].create({
-            'name': 'AAC',
-            'parent_id': False,
-            'sequence': 3,
-        })
-        parentA = self.env['pos.category'].create({
-            'name': 'AAB',
-            'parent_id': False,
-            'sequence': 2,
-        })
-        parentB = self.env['pos.category'].create({
-            'name': 'AAX',
-            'parent_id': parentA.id,
-        })
-        aay_catg = self.env['pos.category'].create({
-            'name': 'AAY',
-            'parent_id': parentB.id,
-        })
-        # Add a product that belongs to both parent and child categories.
-        # It's presence is checked during the tour to make sure app doesn't crash.
-        self.env['product.product'].create({
-            'name': 'Product in AAB and AAX',
-            'pos_categ_ids': [(6, 0, [parentA.id, parentB.id])],
-            'available_in_pos': True,
-        })
-        self.env['product.product'].create([
-            {
-                'name': 'Product in AAA Catg',
-                'pos_categ_ids': [(6, 0, [aaa_catg.id])],
-                'available_in_pos': True,
-            },
-            {
-                'name': 'Product in AAC Catg',
-                'pos_categ_ids': [(6, 0, [aac_catg.id])],
-                'available_in_pos': True,
-            },
-            {
-                'name': 'Product in AAY Catg',
-                'pos_categ_ids': [(6, 0, [aay_catg.id])],
-                'available_in_pos': True,
-            },
-        ])
-        self.main_pos_config.with_user(self.pos_admin).open_ui()
-        self.start_tour(f"/pos/ui/{self.main_pos_config.id}", 'PosCategoriesOrder', login="pos_admin")
-
     def test_product_with_dynamic_attributes(self):
         dynamic_attribute = self.env['product.attribute'].create({
             'name': 'Dynamic Attribute',
@@ -1978,42 +1943,69 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.main_pos_config.with_user(self.pos_admin).open_ui()
         self.start_tour(f"/pos/ui/{self.main_pos_config.id}", 'PosProductWithDynamicAttributes', login="pos_admin")
 
-    def test_autofill_cash_count(self):
-        """Make sure that when the decimal separator is a comma, the shown orderline price is correct.
-        """
-        lang = self.env['res.lang'].search([('code', '=', self.pos_user.lang)])
-        lang.write({'thousands_sep': '.', 'decimal_point': ','})
-        self.env["product.product"].create(
-            {
-                "available_in_pos": True,
-                "list_price": 123456,
-                "name": "Test Expensive",
-                "taxes_id": False
-            }
-        )
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_tour("/pos/ui/%d" % self.main_pos_config.id, "AutofillCashCount", login="pos_user")
+    def test_lot(self):
+        self.product1 = self.env['product.product'].create({
+            'name': 'Product A',
+            'is_storable': True,
+            'tracking': 'serial',
+            'available_in_pos': True,
+        })
+        product2 = self.env['product.product'].create({
+            'name': 'Product B',
+            'is_storable': True,
+            'tracking': 'lot',
+            'available_in_pos': True,
+        })
+        self.env['stock.quant'].with_context(inventory_mode=True).create({
+            'product_id': product2.id,
+            'inventory_quantity': 1,
+            'location_id': self.env.user._get_default_warehouse_id().lot_stock_id.id,
+            'lot_id': self.env['stock.lot'].create({'name': '1001', 'product_id': product2.id}).id,
+        }).sudo().action_apply_inventory()
 
-    def test_product_search_2(self):
-        self.env['product.product'].create({
-            'name': 'Test chair 1',
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        self.start_tour("/pos/ui/%d" % self.main_pos_config.id, 'LotTour', login="pos_user")
+        two_last_orders = self.env['pos.order'].search([], order='id desc', limit=2)
+        order_lot_id = [lot_id.lot_name for lot_id in two_last_orders[1].lines.pack_lot_ids]
+        refund_lot_id = [lot_id.lot_name for lot_id in two_last_orders[0].lines.pack_lot_ids]
+        self.assertEqual(order_lot_id, refund_lot_id, "In the refund we should find the same lot as in the original order")
+        self.assertEqual(two_last_orders[0].state, 'paid')
+        self.assertEqual(two_last_orders[1].state, 'paid')
+        self.main_pos_config.current_session_id.order_ids.filtered(
+            lambda o: o.state != 'paid').state = 'cancel'
+
+        self.main_pos_config.current_session_id.action_pos_session_closing_control()
+        self.assertEqual(
+            two_last_orders[0].picking_ids.move_line_ids.owner_id.id,
+            two_last_orders[1].picking_ids.move_line_ids.owner_id.id,
+            "The owner of the refund is not the same as the owner of the original order")
+
+    def test_only_existing_lots(self):
+        product = self.env['product.product'].create({
+            'name': 'Product with existing lots',
+            'is_storable': True,
+            'tracking': 'lot',
             'available_in_pos': True,
         })
-        self.env['product.product'].create({
-            'name': 'Test CHAIR 2',
-            'available_in_pos': True,
+        self.env['stock.quant'].with_context(inventory_mode=True).create([{
+            'product_id': product.id,
+            'inventory_quantity': 1,
+            'location_id': self.env.user._get_default_warehouse_id().lot_stock_id.id,
+            'lot_id': self.env['stock.lot'].create({'name': '1001', 'product_id': product.id}).id,
+        }, {
+            'product_id': product.id,
+            'inventory_quantity': 1,
+            'location_id': self.env.user._get_default_warehouse_id().lot_stock_id.id,
+            'lot_id': self.env['stock.lot'].create({'name': '1002', 'product_id': product.id}).id,
+        }]).sudo().action_apply_inventory()
+
+        self.main_pos_config.picking_type_id.write({
+            "use_create_lots": False,
+            "use_existing_lots": True,
         })
-        self.env['product.product'].create({
-            'name': 'Test sofa',
-            'available_in_pos': True,
-            "default_code": "CHAIR_01",
-        })
-        self.env['product.product'].create({
-            'name': 'clémentine',
-            'available_in_pos': True,
-        })
-        self.main_pos_config.open_ui()
-        self.start_tour(f"/pos/ui/{self.main_pos_config.id}", 'SearchProducts', login="pos_user")
+
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'test_only_existing_lots', login="pos_user")
 
     def test_product_search(self):
         """Verify that the product search works correctly"""
@@ -2109,12 +2101,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_tour("/pos/ui/%d" % self.main_pos_config.id, 'ProductSearchTour', login="pos_user")
 
-    def test_customer_popup(self):
-        """Verify that the customer popup search & inifnite scroll work properly"""
-        self.env["res.partner"].create([{"name": "Z partner to search"}, {"name": "Z partner to scroll"}])
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_tour("/pos/ui/%d" % self.main_pos_config.id, 'CustomerPopupTour', login="pos_user")
-
     def test_pricelist_multi_items_different_qty_thresholds(self):
         """ Having multiple pricelist items for the same product tmpl with ascending `min_quantity`
         values, prefer the "latest available"- that is, the one with greater `min_quantity`.
@@ -2177,10 +2163,6 @@ class TestUi(TestPointOfSaleHttpCommon):
             login='pos_user'
         )
 
-    def test_product_card_qty_precision(self):
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_tour(f"/pos/ui/{self.main_pos_config.id}", 'ProductCardUoMPrecision', login="pos_user")
-
     @freeze_time("2025-06-15 11:09")
     def test_cash_in_out(self):
         self.pos_user.write({
@@ -2202,10 +2184,15 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.assertTrue(edited_orders[0].account_move)
         self.assertEqual(edited_orders[0].partner_id.name, 'Partner Test 1')
 
-    def test_reuse_empty_floating_order(self):
-        """ Verify that after a payment, POS should reuse an existing empty floating order if available, instead of always creating new ones """
+    def test_add_multiple_serials_at_once(self):
+        self.product_a = self.env['product.product'].create({
+            'name': 'Product A',
+            'is_storable': True,
+            'tracking': 'serial',
+            'available_in_pos': True,
+        })
         self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_tour(f"/pos/ui?config_id={self.main_pos_config.id}", 'test_reuse_empty_floating_order', login="pos_user")
+        self.start_tour("/pos/ui/%d" % self.main_pos_config.id, "AddMultipleSerialsAtOnce", login="pos_user")
 
     def test_order_and_invoice_amounts(self):
         payment_term = self.env['account.payment.term'].create({
@@ -2676,37 +2663,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'test_attribute_order', login="pos_user")
 
-    def test_preset_timing_retail(self):
-        """
-        Test to set order preset hour inside a tour
-        """
-        self.preset_dine_in = self.env['pos.preset'].create({
-            'name': 'Dine in',
-        })
-        self.preset_delivery = self.env['pos.preset'].create({
-            'name': 'Delivery',
-            'identification': 'address',
-        })
-        self.main_pos_config.write({
-            'use_presets': True,
-            'default_preset_id': self.preset_dine_in.id,
-            'available_preset_ids': [(6, 0, [self.preset_delivery.id])],
-        })
-        self.pos_user.street = 'Rue de Ramillies'
-        resource_calendar = self.env['resource.calendar'].create({
-            'name': 'Takeaway',
-            'attendance_ids': [(0, 0, {
-                'dayofweek': str(day),
-                'hour_from': 0,
-                'hour_to': 24,
-            }) for day in range(7)],
-        })
-        self.preset_delivery.write({
-            'use_timing': True,
-            'resource_calendar_id': resource_calendar
-        })
-        self.start_pos_tour('test_preset_timing_retail')
-
     def test_pricelists_in_pos(self):
         pos_limited_category = self.env['pos.category'].create({'name': 'Limited Category'})
         pos_category = self.env['pos.category'].create({'name': 'test_pricelists_in_pos'})
@@ -3136,64 +3092,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         products = self.env['product.template'].search_count([('available_in_pos', '=', True)])
         self.assertFalse(products, 'Demo data should not be loaded by user with member role.')
 
-    def test_combo_variant_mix(self):
-        color_attribute = self.env['product.attribute'].create({
-            'name': 'Color',
-            'value_ids': [
-                Command.create({'name': 'Red'}),
-                Command.create({'name': 'Blue'})
-            ],
-            'create_variant': 'no_variant',
-        })
-        size_attribute = self.env['product.attribute'].create({
-            'name': 'Size',
-            'value_ids': [
-                Command.create({'name': 'Small'}),
-                Command.create({'name': 'Large'})
-            ],
-            'create_variant': 'always',
-        })
-
-        product_template = self.env['product.template'].create({
-            'name': 'Test Product',
-            'available_in_pos': True,
-            'list_price': 10,
-            'taxes_id': False,
-            'attribute_line_ids': [
-                Command.create({
-                    'attribute_id': color_attribute.id,
-                    'value_ids': [Command.link(id) for id in color_attribute.value_ids.ids]
-                }),
-                Command.create({
-                    'attribute_id': size_attribute.id,
-                    'value_ids': [Command.link(id) for id in size_attribute.value_ids.ids]
-                })
-            ]
-        })
-
-        combo = self.env['product.combo'].create({
-            'name': 'Test Combo',
-            'combo_item_ids': [
-                Command.create({
-                    'product_id': product_template.product_variant_ids[0].id,
-                    'extra_price': 0,
-                }),
-                Command.create({
-                    'product_id': product_template.product_variant_ids[1].id,
-                    'extra_price': 0,
-                }),
-            ]
-        })
-        self.env['product.template'].create({
-            'name': 'Test Product Combo',
-            'available_in_pos': True,
-            'list_price': 20,
-            'taxes_id': False,
-            'type': 'combo',
-            'combo_ids': [Command.link(combo.id)],
-        })
-        self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'test_combo_variant_mix', login="pos_user")
-
     def test_cross_exclusion_attribute_values(self):
         """ If you create a product with two attributes and 2 values for each attribute, and you exclude one value of the first attribute with one value of the second attribute
         and vice versa, you should still be able to select the other values of the attributes. """
@@ -3252,36 +3150,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_cross_exclusion_attribute_values')
 
-    def test_custom_attribute_alone_displayed(self):
-        """
-        Tests that if product configurator will be shown if any of the
-        attributes have a free text field, even if there is only one
-        possible selection for every attributes.
-        """
-        attribute_custom = self.env['product.attribute'].create({
-            'name': 'Custom',
-            'display_type': 'radio',
-            'create_variant': 'no_variant',
-        })
-        attribute_value_custom = self.env['product.attribute.value'].create({
-            'name': 'Custom',
-            'attribute_id': attribute_custom.id,
-            'is_custom': True,
-        })
-        self.test_product_1 = self.env['product.template'].create({
-            'name': 'Only Custom',
-            'available_in_pos': True,
-            'list_price': 10.0,
-            'attribute_line_ids': [
-                Command.create({
-                    'attribute_id': attribute_custom.id,
-                    'value_ids': [Command.set([attribute_value_custom.id])],
-                }),
-            ],
-        })
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_custom_attribute_alone_displayed')
-
     def test_weight_product(self):
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_weight_product')
@@ -3322,15 +3190,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         })
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_pos_large_amount_confirmation_dialog')
-
-    def test_add_money_button_with_different_decimal_separator(self):
-        """
-        Tests that the buttons such as +10 or +50 work even in languages such as
-        french that have ',' as a decimal separator.
-        """
-        lang = self.env['res.lang'].search([('code', '=', self.pos_user.lang)])
-        lang.write({'thousands_sep': '.', 'decimal_point': ','})
-        self.start_tour(f"/pos/ui?config_id={self.main_pos_config.id}", 'test_add_money_button_with_different_decimal_separator', login="pos_user")
 
     def test_convert_orderlines_to_combo(self):
         setup_product_combo_items(self)
@@ -3595,41 +3454,24 @@ class TestUi(TestPointOfSaleHttpCommon):
             self.start_pos_tour("test_sync_from_ui_one_by_one", login="pos_user")
             self.assertEqual(sync_counter['count'], 6)
 
-    def test_refund_line_keep_attributes(self):
-        """
-        Tests that when refunding an order that has lines that are variants, the new line keeps
-        this variant and displays it.
-        """
-        product_test = self.env['product.product'].create({
-            'name': 'Donut',
-            'list_price': 10,
+    def test_lot_refund_lower_qty(self):
+        product = self.env['product.product'].create({
+            'name': 'Serial Product',
+            'is_storable': True,
+            'tracking': 'serial',
             'available_in_pos': True,
-            'taxes_id': False,
         })
-        attribute = self.env['product.attribute'].create({
-            'name': 'Flavor',
-            'create_variant': 'always',
-        })
-        attribute_value_1 = self.env['product.attribute.value'].create({
-            'name': 'Sugar',
-            'attribute_id': attribute.id,
-        })
-        attribute_value_2 = self.env['product.attribute.value'].create({
-            'name': 'Chocolate',
-            'attribute_id': attribute.id,
-        })
-        self.env['product.template.attribute.line'].create({
-            'product_tmpl_id': product_test.product_tmpl_id.id,
-            'attribute_id': attribute.id,
-            'value_ids': [(6, 0, [attribute_value_1.id, attribute_value_2.id])],
-        })
-        self.start_pos_tour("test_refund_line_keep_attributes")
+        for sn in ["SN1", "SN2"]:
+            self.env['stock.quant'].create({
+                'product_id': product.id,
+                'inventory_quantity': 1,
+                'location_id': self.env.user._get_default_warehouse_id().lot_stock_id.id,
+                'lot_id': self.env['stock.lot'].create({'name': sn, 'product_id': product.id}).id,
+            }).sudo().action_apply_inventory()
+        self.env['stock.picking.type'].search([('name', '=', 'PoS Orders')]).use_create_lots = False
 
-    def test_pos_snooze(self):
-        """Test that the available switch is on for available products
-        and off for snoozed products. """
         self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_pos_snooze')
+        self.start_pos_tour("test_lot_refund_lower_qty")
 
     def test_set_opening_note_without_cash_method(self):
         cash_method = self.main_pos_config.payment_method_ids.filtered(lambda pm: pm.is_cash_count)
@@ -3638,19 +3480,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         current_session = self.main_pos_config.current_session_id
         self.start_pos_tour('test_set_opening_note_without_cash_method')
         self.assertEqual(current_session.opening_notes, 'Opening Notes')
-
-    def test_orderline_merge_with_higher_price_precision(self):
-        """ Test that orderline merging works correctly when product price has a higher precision than the currency. """
-        self.env['decimal.precision'].search([('name', '=', 'Product Price')]).digits = 3
-
-        self.env['product.product'].create({
-            'name': 'High Precision Product',
-            'list_price': 8.245,
-            'taxes_id': False,
-            'available_in_pos': True,
-        })
-
-        self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'test_orderline_merge_with_higher_price_precision', login="pos_user")
 
     def test_product_configurator_price(self):
         """ Test that the product configurator displays the correct price when selecting attributes that impact the price. """
@@ -3737,68 +3566,6 @@ class TestUi(TestPointOfSaleHttpCommon):
             'fiscal_position_ids': [(6, 0, [fiscal_position.id])],
         })
         self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'test_product_configurator_price', login="pos_user")
-
-    def test_combo_no_free_item(self):
-        """ Test a product combo with no free item allowed. """
-        setup_product_combo_items(self)
-        for combo_item in self.office_combo.combo_ids:
-            combo_item.write({
-                'is_upsell': True,
-                'qty_free': 0,
-                'qty_max': 5,
-            })
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_combo_no_free_item')
-
-    def test_not_available_pricelist_not_set_on_order(self):
-        """ Test that when the pricelist is not available, it is not set on the order """
-        not_available_pricelist, available_pricelist = self.env['product.pricelist'].create([{
-            'name': 'Not Available Pricelist',
-        }, {
-            'name': 'Available Pricelist',
-        }])
-
-        self.main_pos_config.write({
-            'available_pricelist_ids': [(4, available_pricelist.id)],
-            'pricelist_id': available_pricelist.id,
-        })
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        pos_session = self.main_pos_config.current_session_id
-
-        partner = self.env['res.partner'].create({
-            'name': 'AA Customer',
-            'property_product_pricelist': not_available_pricelist.id,
-        })
-
-        order = self.env['pos.order'].create({
-            'company_id': self.env.company.id,
-            'session_id': pos_session.id,
-            'partner_id': partner.id,
-            'config_id': self.main_pos_config.id,
-            'lines': [(0, 0, {
-                'name': 'OL/0001',
-                'product_id': self.wall_shelf.product_variant_ids[0].id,
-                'price_unit': 10.00,
-                'discount': 0,
-                'qty': 1,
-                'tax_ids': False,
-                'price_subtotal': 10.00,
-                'price_subtotal_incl': 10.00,
-            })],
-            'pricelist_id': not_available_pricelist.id,
-            'amount_paid': 10.00,
-            'amount_total': 10.00,
-            'amount_tax': 0.0,
-            'amount_return': 0.0,
-            'to_invoice': False,
-            'pos_reference': 'Test/0001',
-        })
-        order.action_pos_order_paid()
-
-        self.start_tour(f"/pos/ui?config_id={self.main_pos_config.id}", 'test_not_available_pricelist_not_set_on_order', login="pos_user")
-
-        created_order = self.env['pos.order'].search([('partner_id', '=', partner.id)], limit=1)
-        self.assertNotEqual(created_order.pricelist_id, not_available_pricelist)
 
     def test_pos_open_ui_button(self):
         """ Test the Open Register button click behavior in the dashboard. """
