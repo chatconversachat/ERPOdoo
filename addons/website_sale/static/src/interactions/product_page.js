@@ -698,6 +698,24 @@ export class ProductPage extends Interaction {
                 );
                 variantSection.classList.toggle('d-none', !hasAttributes && !hasPackaging);
             }
+
+            if (combination.extra_fields_html) {
+                const accordionEl = document.querySelector("#product_accordion");
+                if (accordionEl) {
+                    accordionEl.insertAdjacentHTML("afterend", combination.extra_fields_html);
+                    accordionEl.remove();
+                    const replacedAccordion = document.querySelector("#product_accordion");
+                    if (replacedAccordion) {
+                        this.services["public.interactions"].startInteractions(replacedAccordion);
+                    }
+                } else {
+                    const specSection = document.querySelector("#product_full_spec");
+                    if (specSection) {
+                        specSection.insertAdjacentHTML("beforebegin", markup(combination.extra_fields_html));
+                        specSection.remove();
+                    }
+                }
+            }
         }
 
         const productIdElements = parent.querySelectorAll('[data-product-id]');

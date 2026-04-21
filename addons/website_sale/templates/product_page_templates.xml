@@ -1562,7 +1562,7 @@
                         if product_variant
                         else product.sudo()[extra_field.name]
                     "/>
-                    <tr t-if="field_value" t-att-data-extra-field-id="extra_field.id">
+                    <tr t-if="field_value" t-att-data-extra-field-id="extra_field.id" contenteditable="false">
                         <td t-attf-class="w-50 ps-0 pe-3 {{extra_field_last and is_accordion and 'border-bottom-0' or ''}}">
                             <span t-out="extra_field.label"/>
                         </td>
