@@ -4,11 +4,35 @@ import { useService } from "@web/core/utils/hooks";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { AccountMoveListController } from "@account/views/account_move_list/account_move_list_controller";
 
+
 patch(AccountMoveListController.prototype, {
     setup() {
         super.setup();
         this.notification = useService("notification");
+        this.dialogService = useService("dialog");
     },
+
+    async _processAccountMovePeppolRecords(accountMoves) {
+        const cancelledRecords = accountMoves.filter(rec => rec.state === 'cancel');
+        const otherRecords = accountMoves.filter(rec => rec.state !== 'cancel' && rec.state !== 'draft');
+
+        if (cancelledRecords.length > 0) {
+            await this.model.orm.call(
+                'account.move',
+                'button_draft',
+                [cancelledRecords.map(rec => rec.id)]
+            );
+        }
+
+        if (otherRecords.length > 0) {
+            await this.model.orm.call(
+                'account.move',
+                'button_cancel',
+                [otherRecords.map(rec => rec.id)]
+            );
+        }
+    },
+
     async onDeleteSelectedRecords() {
         const model = this.model.root.resModel;
 
@@ -16,7 +40,6 @@ patch(AccountMoveListController.prototype, {
             const selectedRecords = this.model.root.selection;
             const selectedIds = selectedRecords.map(rec => rec.resId);
 
-            // we don't have peppol_message_uuid on the view... we need to request it
             const recordsData = await this.model.orm.read(
                 'account.move',
                 selectedIds,
@@ -26,19 +49,18 @@ patch(AccountMoveListController.prototype, {
             const peppolRecords = recordsData.filter(rec => rec.peppol_message_uuid);
 
             if (peppolRecords.length > 0) {
-                const peppolIds = peppolRecords.map(rec => rec.id);
                 const peppolNames = peppolRecords.map(rec => rec.name || rec.display_name).join('\n• ');
-                const regularIds = selectedIds.filter(id => !peppolIds.includes(id));
+                const regularIds = selectedIds.filter(id => !peppolRecords.some(p => p.id === id));
 
                 let message = _t(
-                    "The following %s document(s) were sent/received via Peppol and will be CANCELLED instead of deleted:\n\n• %s",
+                    "The following %s Peppol document(s) cannot be deleted and will be set to draft or cancelled:\n\n• %s",
                     peppolRecords.length,
                     peppolNames
                 );
 
                 if (regularIds.length > 0) {
                     message += _t(
-                        "\n\nThe remaining %s document(s) will be deleted normally.",
+                        "\n\nThe remaining %s document(s) will be deleted.",
                         regularIds.length
                     );
                 }
@@ -46,59 +68,37 @@ patch(AccountMoveListController.prototype, {
                 message += _t("\n\nDo you want to proceed?");
 
                 this.dialogService.add(ConfirmationDialog, {
-                    title: _t("Peppol Documents Will Be Cancelled"),
+                    title: _t("Peppol Documents Cannot Be Deleted"),
                     body: message,
                     confirm: async () => {
-
-                        const postedPeppolIds = peppolRecords
-                            .filter(rec => rec.state === 'posted')
-                            .map(rec => rec.id);
+                        await this._processAccountMovePeppolRecords(peppolRecords);
 
                         if (regularIds.length > 0) {
-                            await this.model.orm.unlink(
-                                'account.move',
-                                regularIds
-                            );
+                            await this.model.orm.unlink('account.move', regularIds);
                         }
 
-                        if (postedPeppolIds.length > 0) {
-                            await this.model.orm.call(
-                                'account.move',
-                                'button_draft',
-                                [postedPeppolIds]
-                            );
-                        }
-
-                        if (peppolIds.length > 0) {
-                            await this.model.orm.call(
-                                'account.move',
-                                'button_cancel',
-                                [peppolIds]
-                            );
-                        }
+                        const processedCount = peppolRecords.filter(rec => rec.state !== 'draft').length;
 
                         this.notification.add(
                             _t(
-                                "%(peppol_count)s Peppol document(s) cancelled, %(deleted_count)s document(s) deleted",
-                                {
-                                    peppol_count: peppolRecords.length,
-                                    deleted_count: regularIds.length,
-                                }
+                                "%(processed)s Peppol document(s) set to draft or cancelled, %(deleted)s document(s) deleted",
+                                { processed: processedCount, deleted: regularIds.length }
                             ),
                             { type: 'success' }
                         );
 
                         await this.model.root.load();
                         this.model.notify();
-
                     },
-                    cancel: () => { },
+                    cancel: () => {},
                     confirmLabel: _t("Yes, Proceed"),
                     cancelLabel: _t("Cancel"),
                 });
+                
                 return;
             }
         }
+        
         return super.onDeleteSelectedRecords(...arguments);
     }
 });
