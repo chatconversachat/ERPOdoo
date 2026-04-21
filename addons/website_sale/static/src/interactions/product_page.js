@@ -326,6 +326,28 @@ export class ProductPage extends Interaction {
     }
 
     /**
+     * Update the documents section of the product page.
+     */
+    _updateDocumentsSection(productContainer, newDocumentsSection) {
+        const documentsSection = productContainer.querySelector('#product_documents');
+        if (documentsSection && newDocumentsSection) {
+            documentsSection.insertAdjacentHTML('beforebegin', htmlEscape(newDocumentsSection));
+            documentsSection.remove();
+            return;
+        }
+
+        if (documentsSection && !newDocumentsSection) {
+            documentsSection.remove();
+            return;
+        }
+
+        if (!documentsSection && newDocumentsSection) {
+            const productArticle = productContainer.querySelector('#product_details article');
+            productArticle?.insertAdjacentHTML('beforeend', htmlEscape(newDocumentsSection));
+        }
+    }
+
+    /**
      * Toggles the disabled class on the parent element and the "add to cart" and "buy now" buttons
      * depending on whether the current combination is possible.
      *
@@ -367,6 +389,9 @@ export class ProductPage extends Interaction {
         }));
         if (combinationInfo.product_tags) {
             combinationInfo.product_tags = markup(combinationInfo.product_tags);
+        }
+        if (combinationInfo.documents) {
+            combinationInfo.documents = markup(combinationInfo.documents);
         }
         combinationInfo.packaging_selector = markup(combinationInfo.packaging_selector);
 
@@ -673,6 +698,7 @@ export class ProductPage extends Interaction {
         // Only update the images, tags and packaging selector if the product has changed.
         if (!combination.no_product_change) {
             this._updateProductImages(parent.closest('#product_detail_main'), combination.carousel);
+            this._updateDocumentsSection(parent.closest('#product_detail_main'), combination.documents);
             const productTags = parent.querySelector('.o_product_tags');
             productTags?.insertAdjacentHTML('beforebegin', htmlEscape(combination.product_tags));
             productTags?.remove();
