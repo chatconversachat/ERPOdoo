@@ -1,6 +1,7 @@
 import { Plugin } from "@html_editor/plugin";
 import { closestElement } from "@html_editor/utils/dom_traversal";
 import { generateChannelMentionElement } from "@mail/utils/common/format";
+import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
 
 export class MentionPlugin extends Plugin {
     static id = "mention";
@@ -14,6 +15,15 @@ export class MentionPlugin extends Plugin {
             }
         },
         select_all_overrides: this.selectAll.bind(this),
+        link_click_overrides: (ev, linkEl) => {
+            if (linkEl.matches(".o_mail_redirect")) {
+                this.services.popover.add(ev.target, AvatarCard, {
+                    id: linkEl.dataset.oeId,
+                    model: linkEl.dataset.oeModel,
+                });
+                return true;
+            }
+        },
         on_selectionchange_handlers: this.detectMentions.bind(this),
         selectors_for_feff_providers: () =>
             this.MENTION_SELECTORS.map(({ selector }) => selector).join(", "),
