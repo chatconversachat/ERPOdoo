@@ -545,14 +545,13 @@ class PdpFlow(models.Model):
 
     def _send_to_proxy(self):
         self.ensure_one()
-        if not self.payload or not self.payload_filename:
+        if not self.payload_id:
             raise UserError(_("The flow payload is missing. Build the payload before sending."))
         proxy_user = self._get_pdp_proxy_user()
-        payload_value = self.payload.decode() if isinstance(self.payload, bytes) else self.payload
         payload_doc = {
             'flow_number': 10,
-            'filename': self.payload_filename,
-            'ubl': payload_value,
+            'filename': self.payload_id.name,
+            'ubl': self.payload_id.raw.decode(),
             'external_ref': self.tracking_id,
         }
         # if not proxy_user:
@@ -564,9 +563,10 @@ class PdpFlow(models.Model):
         #         'message': _("PDP proxy mocked in test mode."),
         #         'acknowledgement': [],
         #     }
-        result = proxy_user._call_pdp_proxy('/api/pdp/1/send_document', {
-            'documents': [payload_doc],
-        })
+        result = proxy_user._call_peppol_proxy(
+            proxy_user._get_peppol_proxy_endpoint('send_document'),
+            {'documents': [payload_doc]},
+        )
         ppf_messages = result.get('ppf_messages') or []
         if not ppf_messages:
             raise UserError(_("The PDP proxy did not return a flow tracking identifier."))
@@ -762,7 +762,7 @@ class PdpFlow(models.Model):
                 proxy_user = flows[:1]._get_pdp_proxy_user()
                 if not proxy_user:
                     continue
-                response = proxy_user._call_pdp_proxy('/api/pdp/1/get_all_documents', {
+                response = proxy_user._call_peppol_proxy('/api/pdp/1/get_all_documents', {
                     'domain': {'direction': 'outgoing'},
                 })
                 messages = response.get('messages') or []
@@ -796,7 +796,7 @@ class PdpFlow(models.Model):
                     ack_uuids.append(flow.transport_identifier)
 
                 if ack_uuids:
-                    proxy_user._call_pdp_proxy('/api/pdp/1/ack', {
+                    proxy_user._call_peppol_proxy('/api/pdp/1/ack', {
                         'message_uuids': sorted(set(ack_uuids)),
                     })
             except Exception:
@@ -1164,7 +1164,7 @@ class PdpFlow(models.Model):
         """Create or replace the JSON attachment containing latest transport response."""
         self.ensure_one()
         Attachment = self.env['ir.attachment']
-        base_name = self.payload_filename or self.name or f"flow_{self.id}.xml"
+        base_name = self.payload_id.name or self.name or f"flow_{self.id}.xml"
         filename = (
             f"{base_name[:-4]}_transport_response.json"
             if base_name.lower().endswith('.xml')
@@ -1250,9 +1250,9 @@ class PdpFlow(models.Model):
     def action_download_payload(self):
         """Download flow payload as XML file."""
         self.ensure_one()
-        if not self.payload:
+        if not self.payload_id:
             raise UserError(_("This flow has no payload yet. Build it before downloading."))
-        filename = self.payload_filename or self._build_filename()
+        filename = self.payload_id.name or self._build_filename()
         return {
             'type': 'ir.actions.act_url',
             'url': f'/web/content/{self._name}/{self.id}/payload?download=true&filename={filename}',
