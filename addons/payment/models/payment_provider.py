@@ -1,10 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import uuid
-from json.decoder import JSONDecodeError
 from pprint import pformat
 
 import requests
+from requests.exceptions import JSONDecodeError #requests prioritize simplejson if installed. Standarding on JSONDecodeError for consistency.
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
