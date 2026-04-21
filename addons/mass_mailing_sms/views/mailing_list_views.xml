@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//div[hasclass('o_mailing_list_kanban_stats')]//a" position="after">
                 <div class="me-sm-0 me-3 fs-4 fw-light lh-1" tabindex="-1">
-                    <a invisible="is_dynamic"
+                    <a invisible="mailing_list_type == 'dynamic'"
                         name="action_view_contacts_sms" type="object">
                         <field name="contact_count_sms" class="fw-normal"/>
                         <br/>

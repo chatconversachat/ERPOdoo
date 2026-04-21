@@ -222,7 +222,7 @@
                                             <field name="contact_list_ids" widget="many2many_tags"
                                                 placeholder="Select recipients..." class="oe_inline mb-0"
                                                 context="{'form_view_ref': 'mass_mailing.mailing_list_view_form_simplified'}"
-                                                domain="[('active', '=', True), ('is_dynamic', '=', False)]" readonly="state in ('sending', 'done')" options="{'color_field': 'color'}"/>
+                                                domain="[('active', '=', True), ('mailing_list_type', '!=', 'dynamic')]" readonly="state in ('sending', 'done')" options="{'color_field': 'color'}"/>
                                             <button icon="fa-user-plus" type="object" class="btn btn-secondary py-0 px-1 ms-1"
                                                 invisible="not contact_list_ids or not contact_list_ids or state in ('sending', 'done')"
                                                 name="action_import_mailing_contacts" title="Import Mailing Contacts"/>
@@ -233,7 +233,7 @@
                                         <field name="contact_list_ids" widget="many2many_tags"
                                                     placeholder="Select dynamic lists..." class="oe_inline mb-0"
                                                     context="{'form_view_ref': 'mass_mailing.mailing_list_view_form_simplified'}"
-                                                    domain="[('active', '=', True), ('is_dynamic', '=', True), ('mailing_model_name', '=', mailing_model_name)]" 
+                                                    domain="[('active', '=', True), ('mailing_list_type', '=', 'dynamic'), ('mailing_model_name', '=', mailing_model_name)]" 
                                                     readonly="state in ('sending', 'done')" 
                                                     options="{'color_field': 'color', 'on_tag_click': 'open_form'}"/>
                                         <field name="mailing_domain" widget="mass_mailing_domain"

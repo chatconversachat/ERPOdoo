@@ -56,16 +56,10 @@ class MailingList(models.Model):
     mailing_model_real = fields.Char(
         string='Recipients Real Model', compute='_compute_mailing_model_real')
     mailing_list_type = fields.Selection([('manual', 'Manual'), ('dynamic', 'Dynamic')], string="List Type",
-    required=True, help='The mailing list is either manual, or dymamic (based on a domain)', default='manual')
-    is_dynamic = fields.Boolean(
-        string='Dynamic', compute='_compute_is_dynamic', store=True)
+        required=True, help='The mailing list is either manual, or dymamic (based on a domain)', default='manual')
     mailing_domain = fields.Char(
         string='Domain',
         compute='_compute_mailing_domain', readonly=False, store=True, compute_sudo=False)
-    use_exclusion_list = fields.Boolean(
-        'Use Exclusion List', default=True, copy=False, store=True,
-        readonly=False, compute='_compute_use_exclusion_list',
-        help='Prevent sending messages to blacklisted contacts. Disable only when absolutely necessary.')
 
     # ------------------------------------------------------
     # COMPUTE / ONCHANGE
@@ -136,11 +130,6 @@ class MailingList(models.Model):
             mailing.mailing_model_real = 'mailing.contact' if mailing.mailing_model_id.model in ('mailing.list', 'mailing.contact') \
                 else mailing.mailing_model_id.model
 
-    @api.depends('mailing_list_type')
-    def _compute_is_dynamic(self):
-        for mailing in self:
-            mailing.is_dynamic = mailing.mailing_list_type == 'dynamic'
-
     @api.onchange('mailing_model_name')
     def _onchange_mailing_model_name(self):
         if self.mailing_model_name not in ('mailing.list', 'mailing.contact'):
@@ -155,15 +144,6 @@ class MailingList(models.Model):
                 mailing_list.mailing_domain = ''
             else:
                 mailing_list.mailing_domain = repr(Domain.TRUE)
-
-    @api.depends('mailing_model_id')
-    def _compute_use_exclusion_list(self):
-        """Always reset to using exclusion list for mailing lists and contacts."""
-        mailing_list_model_id = self.env['ir.model']._get('mailing.list')
-        mailing_contact_model_id = self.env['ir.model']._get('mailing.contact')
-        self.filtered(
-            lambda m: m.mailing_model_id in (mailing_list_model_id, mailing_contact_model_id)
-        ).use_exclusion_list = True
 
     # ------------------------------------------------------
     # TOOLS
@@ -243,7 +223,7 @@ class MailingList(models.Model):
 
     def action_view_contacts(self):
         self.ensure_one()
-        if self.is_dynamic:
+        if self.mailing_list_type == 'dynamic':
             target_model = self.mailing_model_id
             action = {
                 'type': 'ir.actions.act_window',
@@ -682,7 +662,6 @@ class MailingList(models.Model):
         ctx = dict(
             **self.env.context,
             default_name=title,
-            default_is_dynamic=True,
             default_mailing_list_type='dynamic',
             default_mailing_model_id=mailing_contact_model_id)
         if domain:

@@ -311,9 +311,7 @@ class TestSubscriptionManagement(MassMailCommon):
         self.assertEqual(subs.list_id, ml_1 + ml_2)
 
 
-@tagged('dynamic_list')
-@tagged('mailing_list')
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('mailing_list', 'dynamic_list')
 class TestDynamicLists(MassMailCommon):
 
     @users('user_marketing')
