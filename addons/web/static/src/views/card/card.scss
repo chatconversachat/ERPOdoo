@@ -1,19 +1,121 @@
 .o_card {
-    --Kanban-background: #{$o-kanban-background};
-    --Kanban-gap: unset;
-    --Kanban-padding: 0;
+    --Card-border-width: 0px;
+    --Card-min-width: 240px;
+    --Card-padding-v: #{$o-kanban-inside-vgutter};
+    --Card-padding-h: #{$o-kanban-inside-hgutter};
+}
 
-    --KanbanGroup-background: var(--Kanban-background);
-    --KanbanGroup-padding-h: #{$o-kanban-group-padding};
-    --KanbanGroup-padding-bottom: #{$o-kanban-group-padding};
-    --KanbanRecord-border-width: 0px;
+// TODO AAB: clean this
+.o_card_record {
+    --fieldWidget-display: block;
+    --Tag-max-width: 100%;
+    --Tag-font-size: #{$o-font-size-base-smaller};
+    --Tags-margin: calc(1em - var(--Tag-font-size, .75rem)) 0;
 
-    --KanbanRecord-min-width: 240px;
-    --KanbanRecord-margin-v: #{$o-kanban-record-margin};
-    --KanbanRecord-margin-h: #{$o-kanban-record-margin};
-    --KanbanRecord-padding-v: #{$o-kanban-inside-vgutter};
-    --KanbanRecord-padding-h: #{$o-kanban-inside-hgutter};
-    --KanbanRecord-gap-v: #{$o-kanban-inner-hmargin};
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    min-width: var(--Card-min-width, 150px);
+    margin: 0 0 (-$border-width);
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: break-word;
+    break-inside: avoid;
 
-    --btn-active-border-color: transparent; // for menu dropdown toggler
+    &:has(.ribbon) {
+        min-height: var(--Ribbon-wrapper-width);
+    }
+
+    // do not break wrap inside buttons
+    button {
+        word-wrap: normal;
+        word-break: normal;
+    }
+
+    padding: var(--Card-padding-v) var(--Card-padding-h);
+    border-width: var(--Card-border-width, #{$border-width});
+    border-style: solid;
+    border-color: $border-color;
+    background-color: $o-view-background-color;
+
+    &:where(:not(.row)) {
+        flex-flow: column;
+
+        .o_record_main {
+            flex-grow: 1;
+        }
+
+        aside {
+            flex: 0 0 var(--Card__image-width);
+        }
+    }
+
+    > .o_record_main {
+        display: flex;
+        flex-flow: column;
+        min-width: 0;
+        height: 100%;
+    }
+
+    > footer, > .o_record_main > footer {
+        display: flex;
+        align-items: center;
+        column-gap: var(--Card-Footer-gap, #{map-get($spacers, 2)});
+        margin-top: auto;
+        padding-top: var(--Card-padding-v);
+        font-size: var(--Card-Footer-font-size, .875rem);
+    }
+
+    aside {
+        img {
+            height: var(--Card__image-height, var(--Card__image-width));
+        }
+
+        &.o_kanban_aside_full {
+            --Card__image-height: 100%;
+            --Card__image-width: var(--Card__image--fill-width);
+
+            .o_kanban_image_fill {
+                min-height: var(--Card__image-fill-width);
+                max-height: var(--Card__image-max-height, $o-kanban-image-fill-width * 1.5);
+            }
+
+            > * {
+                @include media-breakpoint-up(md) {
+                    height: calc(100% + var(--Card-padding-v)* 2);
+                    margin-top: calc(var(--Card-padding-v)* -1);
+                    margin-bottom: calc(var(--Card-padding-v)* -1);
+                    margin-left: calc(var(--Card-padding-h)* -1);
+                }
+            }
+        }
+    }
+
+    .o_dropdown_kanban {
+        visibility: hidden;
+    }
+
+    &:hover .o_dropdown_kanban,
+    .o_dropdown_kanban:has(.show) {
+        visibility: visible;
+    }
+
+    .o_attachment_image > img {
+        width: 100%;
+        height: auto;
+        border-radius: var(--Attachment-Image-border-radius, #{$border-radius});
+    }
+
+    // Records colours
+    @for $size from 2 through length($o-colors) {
+        // Note: the first color is not defined as it is the 'no color' for kanban
+        &.o_kanban_color_#{$size - 1}::after {
+            $-color: nth($o-colors, $size);
+
+            @include o-position-absolute(0, auto, 0, -$border-width);
+            border-left: $border-width solid rgba($-color, 0.5);
+            border-right: ($border-width * 2) solid $-color;
+            content: "";
+        }
+    }
 }
