@@ -187,6 +187,12 @@ class AccountMove(models.Model):
         self.with_context(skip_is_manually_modified=True).write({'l10n_it_edi_header': False})
         return super()._post(soft)
 
+    def write(self, vals):
+        # EXTENDS 'account'
+        if vals.get('l10n_it_edi_state') in ('rejected', 'rejected_by_pa_partner'):
+            vals['is_move_sent'] = False
+        return super().write(vals)
+
     def _extend_with_attachments(self, attachments, new=False):
         result = False
         # Prediction is an enterprise feature.
