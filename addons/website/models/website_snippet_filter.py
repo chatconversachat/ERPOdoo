@@ -88,20 +88,21 @@ class WebsiteSnippetFilter(models.Model):
         self and self.ensure_one()
 
         model_name = options.get('res_model') or self.filter_id.sudo().model_id
-        website_filter_models = list({
-            website_filter.action_server_id.model_id.model if website_filter.action_server_id
-            else website_filter.filter_id.model_id
-            for website_filter in self.env['website.snippet.filter'].search([])
-        })
-        if model_name and model_name not in website_filter_models:
-            return []
         res_id = options.get('res_id')
+        single_record_filter = limit == 1 and model_name and res_id
+        if single_record_filter:
+            website_filter_models = list({
+                website_filter.action_server_id.model_id.model if website_filter.action_server_id
+                else website_filter.filter_id.model_id
+                for website_filter in self.env['website.snippet.filter'].search([])
+            })
+            if model_name and model_name not in website_filter_models:
+                return []
         # The "limit" field is there to prevent loading an arbitrary number of
         # records asked by the client side. This here makes sure you can always
         # load at least 16 records as it is what the editor allows.
         max_limit = max(self.limit, 16)
         limit = limit and min(limit, max_limit) or max_limit
-        single_record_filter = limit == 1 and model_name and res_id
 
         # Either a multi-record filter is provided, or a single record is specified.
         if self.filter_id or single_record_filter:
