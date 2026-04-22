@@ -3,8 +3,9 @@
 
 from datetime import datetime, timedelta
 from freezegun import freeze_time
+from unittest.mock import patch
 
-from odoo import Command
+from odoo import Command, modules
 from odoo.addons.event.tests.common import EventCase
 from odoo import exceptions
 from odoo.fields import Datetime as FieldsDatetime
@@ -740,6 +741,30 @@ class TestEventRegistrationData(TestEventInternalsCommon):
         self.assertEqual(new_reg.name, contact.name)
         self.assertEqual(new_reg.email, contact.email)
         self.assertEqual(new_reg.phone, contact.phone)
+
+    def test_registration_import_preserves_savepoint(self):
+        """ Importing a registration on an event with an ``after_sub`` mail
+        scheduler must not commit the caller's transaction. """
+        event = self.env['event.event'].browse(self.event_0.ids)
+        self.assertTrue(
+            event.event_mail_ids.filtered(lambda m: m.interval_type == 'after_sub'),
+        )
+
+        ext_id = self.env['ir.model.data'].create({
+            'name': 'test_event_import_sp',
+            'module': '__export__',
+            'model': 'event.event',
+            'res_id': event.id,
+        }).complete_name
+
+        with patch.object(modules.module, 'current_test', False):
+            result = self.env['event.registration'].load(
+                ['event_id/id', 'name', 'email'],
+                [[ext_id, 'Alice', 'alice@test.example.com']],
+            )
+
+        self.assertEqual(result['messages'], [])
+        self.assertEqual(len(result['ids']), 1)
 
 
 @tagged('event_registration', 'phone_number')
