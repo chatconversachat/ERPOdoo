@@ -32,7 +32,13 @@ test("Drag & drop a 'Button' snippet in a <div> should put it inside a <p>", asy
     await drop(getDragHelper());
     await waitForEndOfOperation();
     expect(contentEl).toHaveInnerHTML(
+<<<<<<< 339ec30e872cd2d68d9889541fabaaa1ab22b079
         `<div><p>\ufeff<a class="btn btn-primary" href="/contactus">\ufeffButton\ufeff</a>\ufeff</p><p>Text</p></div>`
+||||||| 5e69337389b9a6e15788798062dc39824f8c4442
+        `<div><p>\ufeff<a class="btn btn-primary" href="#">\ufeffButton\ufeff</a>\ufeff</p><p>Text</p></div>`
+=======
+        `<div><p>\ufeff<a class="btn btn-primary o_translate_inline" href="#">\ufeffButton\ufeff</a>\ufeff</p><p>Text</p></div>`
+>>>>>>> f4a6b42d5f975f0b1a64da25870e6bcbf8526caf
     );
     expect(".o-website-builder_sidebar .fa-undo").toBeEnabled();
 });
@@ -61,7 +67,13 @@ test("Drag & drop a 'Button' snippet should align the button style with the butt
     await drop(getDragHelper());
     await waitForEndOfOperation();
     expect(contentEl).toHaveInnerHTML(
+<<<<<<< 339ec30e872cd2d68d9889541fabaaa1ab22b079
         `<div><a href="http://test.com" class="btn btn-fill-secondary mb-2" style="line-height: 50px;"> ButtonStyled </a> <a class="btn mb-2 btn-fill-secondary" href="/contactus"> Button </a></div>`
+||||||| 5e69337389b9a6e15788798062dc39824f8c4442
+        `<div class="o-paragraph"><a href="http://test.com" class="btn btn-fill-secondary mb-2" style="line-height: 50px;"> ButtonStyled </a> <a class="btn mb-2 btn-fill-secondary" href="#"> Button </a></div>`
+=======
+        `<div class="o-paragraph"><a href="http://test.com" class="btn btn-fill-secondary mb-2" style="line-height: 50px;"> ButtonStyled </a> <a class="btn mb-2 btn-fill-secondary o_translate_inline" href="#"> Button </a></div>`
+>>>>>>> f4a6b42d5f975f0b1a64da25870e6bcbf8526caf
     );
     expect(".o-website-builder_sidebar .fa-undo").toBeEnabled();
 });
@@ -100,7 +112,13 @@ test("Drag & drop a 'Button' snippet over a dropzone should preview it correctly
     expect(contentEl).toHaveInnerHTML(
         `<div><a href="http://test.com" class="btn btn-fill-secondary"> ButtonStyled </a>
          <p style="padding-bottom: 50px;"><a href="http://test.com" class="btn btn-fill-secondary"> ButtonStyled in a p </a></p>
+<<<<<<< 339ec30e872cd2d68d9889541fabaaa1ab22b079
          <p><a class="btn btn-primary" href="/contactus"> Button </a></p></div>`
+||||||| 5e69337389b9a6e15788798062dc39824f8c4442
+         <p><a class="btn btn-primary" href="#"> Button </a></p></div>`
+=======
+         <p><a class="btn btn-primary o_translate_inline" href="#"> Button </a></p></div>`
+>>>>>>> f4a6b42d5f975f0b1a64da25870e6bcbf8526caf
     );
     expect(".o-website-builder_sidebar .fa-undo").toBeEnabled();
 });
@@ -134,7 +152,7 @@ test("Custom button is not wrapped in <p> when dropped near sibling button", asy
     await waitForEndOfOperation();
     expect(getEditableContent()).toHaveInnerHTML(
         `<section class="o_colored_level">
-            <a class="btn btn-primary o_default_snippet_text s_custom_snippet mb-2" href="#" data-bs-original-title="" title="">Custom Button</a>
+            <a class="btn btn-primary o_default_snippet_text s_custom_snippet mb-2 o_translate_inline" href="#" data-bs-original-title="" title="">Custom Button</a>
             <a class="btn btn-primary mb-2" href="#">Button</a>
         </section>`
     );
