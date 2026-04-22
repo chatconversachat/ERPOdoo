@@ -14,6 +14,7 @@ import {
     startServer,
     triggerHotkey,
 } from "@mail/../tests/mail_test_helpers";
+import { Composer } from "@mail/core/common/composer";
 import { LONG_PRESS_DELAY } from "@mail/utils/common/hooks";
 import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame, leave, pointerDown, press, queryFirst } from "@odoo/hoot-dom";
@@ -203,6 +204,42 @@ test("Editing message keeps the mentioned roles", async () => {
     await click(".o-mail-Message a", { text: "save" });
     await contains(".o-mail-Message-content", { text: "@admin edit (edited)" });
     await contains(".o-discuss-mention", { text: "@admin" });
+});
+
+test("Full composer reply from history: send shows notification, discard does not", async () => {
+    const pyEnv = await startServer();
+    const messageId = pyEnv["mail.message"].create({
+        body: "Hello World!",
+        message_type: "comment",
+        model: "res.partner",
+        res_id: serverState.partnerId,
+    });
+    pyEnv["mail.notification"].create({
+        mail_message_id: messageId,
+        notification_type: "inbox",
+        is_read: true,
+        res_partner_id: serverState.partnerId,
+    });
+    await start();
+    await openDiscuss("mail.box_history");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:contains('Reply')");
+    await click(".o-mail-Composer button[title='More Actions']");
+    await click(".dropdown-item:contains('Open Full Composer')");
+    await click(".modal button:contains('Discard')");
+    await animationFrame();
+    await contains(".o_notification", { count: 0 });
+    patchWithCleanup(Composer.prototype, {
+        async onClickFullComposer() {
+            await this.notifySendFromMailbox();
+        },
+    });
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:contains('Reply')");
+    await click(".o-mail-Composer button[title='More Actions']");
+    await click(".dropdown-item:contains('Open Full Composer')");
+    await animationFrame();
+    await contains(".o_notification");
 });
 
 test("Can edit message comment in chatter", async () => {
