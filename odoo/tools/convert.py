@@ -249,6 +249,9 @@ class xml_import(object):
                     }),
                 }
             )
+        if not self.env.context.get('host_id') and 'website' in self.env:
+            website_id = self.env['website'].search([], limit=1).id
+            return self.env(context=dict(self.env.context, host_id=website_id))
         return self.env
 
     def make_xml_id(self, xml_id):

@@ -214,9 +214,20 @@ class IrHttp(models.AbstractModel):
                     return website_id
             return None
 
+        def _get_host():
+            # We will now try to find a website matching the request host/domain (if
+            # there is one on request) or return a random one.
+
+            # The format of `httprequest.host` is `domain:port`
+            domain_name = (
+                (request and request.httprequest.host)
+                or getattr(threading.current_thread(), 'url', None)
+                or '')
+            return request.env['ir.http']._get_website_id_from_domain(domain_name)
+
         website_id = get_current_website_id()
-        # TODO: inline get_host
-        host_id = request.env['ir.http']._get_host()
+        host_id = _get_host()
+        request.update_context(host_id=host_id)
 
         # set website into the context, used by match for the default lang
         if website_id or host_id:
@@ -249,30 +260,6 @@ class IrHttp(models.AbstractModel):
                     # 403 instead of using `sudo()` for perfs as this is
                     # low level.
                     raise werkzeug.exceptions.Forbidden()
-
-    @api.model
-    def _get_host(self):
-        """ The current fallback website is return in the following order:
-
-        - (if frontend or fallback) the website matching the request's "domain"
-        - arbitrary the first website found in the database if ``fallback`` is set
-          to ``True``
-        """
-        # Reaching this point means that:
-        # - We didn't find a website in the session or in the context.
-        # - And we are either:
-        #   - in a frontend context
-        #   - in a backend context (or early in the dispatch stack) and a
-        #     fallback website is requested.
-        # We will now try to find a website matching the request host/domain (if
-        # there is one on request) or return a random one.
-
-        # The format of `httprequest.host` is `domain:port`
-        domain_name = (
-            (request and request.httprequest.host)
-            or getattr(threading.current_thread(), 'url', None)
-            or '')
-        return self._get_website_id_from_domain(domain_name)
 
     @api.model
     @tools.ormcache('domain_name')
