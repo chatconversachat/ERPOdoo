@@ -380,7 +380,7 @@ class OfflineManager extends Reactive {
                     this._visited[action].views.form = this._visited[action].views.form || {};
                     if (fieldName) {
                         this._visited[action].views.form[fieldName] = Object.values(value).map(
-                            ({ fieldContext }) => fieldContext.context
+                            ({ fieldContext }) => JSON.parse(fieldContext.context || null)
                         );
                     } else {
                         this._visited[action].views.form[resId] = true;

@@ -171,7 +171,7 @@ export class StaticList extends DataPoint {
      */
     addNewRecord(params) {
         return this.model.mutex.exec(async () => {
-            const { activeFields, context, mode, position, withoutParent } = params;
+            const { activeFields, context, mode, position, withoutParent, controlContext } = params;
             const record = await this._createNewRecordDatapoint({
                 activeFields,
                 context,
@@ -179,6 +179,7 @@ export class StaticList extends DataPoint {
                 withoutParent,
                 manuallyAdded: true,
                 mode,
+                controlContext,
             });
             await this._addRecord(record, { position });
             await this._onUpdate({ withoutOnchange: !record._checkValidity({ silent: true }) });
@@ -861,7 +862,12 @@ export class StaticList extends DataPoint {
             },
             {
                 cache: this.model._getCacheParams(
-                    { ...this.config, isMonoRecord: true, context, fieldName: this._fieldName },
+                    {
+                        ...this.config,
+                        isMonoRecord: true,
+                        fieldName: this._fieldName,
+                        controlContext: params.controlContext,
+                    },
                     promise
                 ),
                 changes,

@@ -775,8 +775,8 @@ export class RelationalModel extends Model {
                 params.resId = false;
                 params.fieldName = config.fieldName;
                 params.fieldContext = {
-                    key: hashCode(JSON.stringify(config.context)),
-                    context: JSON.stringify(config.context),
+                    key: hashCode(JSON.stringify(config.controlContext)),
+                    context: JSON.stringify(config.controlContext),
                 };
             }
             params.resId = resId;
