@@ -5,7 +5,7 @@ import {
     waitForEndOfOperation,
 } from "@html_builder/../tests/helpers";
 import { expect, test } from "@odoo/hoot";
-import { click, queryAll, queryOne, waitFor } from "@odoo/hoot-dom";
+import { advanceTime, click, queryAll, queryOne, waitFor } from "@odoo/hoot-dom";
 import { contains, dataURItoBlob, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { uniqueId } from "@web/core/utils/functions";
 import {
@@ -81,6 +81,35 @@ test("Add image in gallery", async () => {
         "data-mimetype-before-conversion",
         "image/png"
     );
+});
+
+test("Add image in gallery does not timeout while media dialog is open", async () => {
+    onRpc("ir.attachment", "search_read", () => [
+        {
+            id: 1,
+            name: "logo",
+            mimetype: "image/png",
+            image_src: "/web/image/hoot.png",
+            access_token: false,
+            public: true,
+        },
+    ]);
+
+    onRpc("/web/image/hoot.png", () => {
+        const base64Image =
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX///+/v7+jQ3Y5AAAADklEQVQI12P4AIX8EAgALgAD/aNpbtEAAAAASUVORK5CYII=";
+        return dataURItoBlob(base64Image);
+    });
+
+    const { waitSidebarUpdated } = await setupWbsiteBuilderWithImageWall();
+    await contains(":iframe .o_masonry_col img[data-index='1']").click();
+    await waitSidebarUpdated();
+    await unfoldAllOptionsGroups();
+    await contains("[data-action-id='addImage']").click();
+    await waitFor(".o_select_media_dialog");
+    await advanceTime(10000);
+    expect(".o_select_media_dialog").toHaveCount(1);
+    expect(".o_notification").toHaveCount(0);
 });
 
 // TODO Re-enable once interactions run within iframe in hoot tests.
