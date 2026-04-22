@@ -116,7 +116,7 @@ class BaseMailPerformance(MailCommon, TransactionCaseWithUserDemo):
         self._mock_push_to_end_point(max_direct_push=10)
 
     def _create_test_records(self):
-        test_record_full = self.env['mail.test.ticket'].with_context(self._test_context).create({
+        test_record_full = self.env['mail.test.ticket'].create({
             'name': 'TestRecord',
             'customer_id': self.customer.id,
             'user_id': self.user_emp_inbox.id,
