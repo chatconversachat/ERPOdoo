@@ -1148,8 +1148,9 @@ class MockEmail(common.BaseCase, MockSmtplibCase):
             self.assertEqual(tracking.old_value_char, (old_value and old_value.display_name) or '')
             self.assertEqual(tracking.new_value_char, (new_value and new_value.display_name) or '')
         elif value_type == 'monetary':
-            currency = (additional_info or {})['currency']
-            self.assertEqual(tracking.field_info['currency_id'], currency.id)
+            currency = (additional_info or {}).get('currency')
+            if currency:
+                self.assertEqual(tracking.field_info['currency_id'], currency.id)
             self.assertEqual(tracking.old_value_float, old_value)
             self.assertEqual(tracking.new_value_float, new_value)
         else:
