@@ -970,7 +970,7 @@ class ResPartner(models.Model):
         Pre-existing entries are kept as-is and tracking is muted to avoid recomputing
         VAT-tracked computed fields mid-inverse."""
         for partner in self:
-            if not partner.vat or not partner.country_code:
+            if not partner.vat or not partner.country_code or self.env.context.get('no_vat_validation', False):
                 continue
             vat_key = get_tin_metadata_of_country(partner.country_code).get('key')
             if not vat_key:
