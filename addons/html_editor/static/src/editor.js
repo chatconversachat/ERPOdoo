@@ -51,8 +51,13 @@ import { hasTouch } from "@web/core/browser/feature_detection";
  * @property { Editor['trigger'] } trigger
  * @property { Editor['triggerAsync'] } triggerAsync
  * @property { Editor['delegateTo'] } delegateTo
+<<<<<<< b6b40bc733bbcf2577b568368639a313689fd75e
  * @property { Editor['processThrough'] } processThrough
  * @property { Editor['checkPredicates'] } checkPredicates
+||||||| 88e9cc8697910ea88c1c8289f3c517073ef617c4
+=======
+ * @property { Editor['checkPredicates'] } checkPredicates
+>>>>>>> a5b22a2dfda95cad5e2edf2e74385afe72bc7fcc
  */
 
 /**
@@ -275,8 +280,13 @@ export class Editor {
             trigger: this.trigger.bind(this),
             triggerAsync: this.triggerAsync.bind(this),
             delegateTo: this.delegateTo.bind(this),
+<<<<<<< b6b40bc733bbcf2577b568368639a313689fd75e
             processThrough: this.processThrough.bind(this),
             checkPredicates: this.checkPredicates.bind(this),
+||||||| 88e9cc8697910ea88c1c8289f3c517073ef617c4
+=======
+            checkPredicates: this.checkPredicates.bind(this),
+>>>>>>> a5b22a2dfda95cad5e2edf2e74385afe72bc7fcc
         };
     }
 
@@ -378,6 +388,7 @@ export class Editor {
         return this.getResource(resourceId).some((fn) => fn(...args));
     }
 
+<<<<<<< b6b40bc733bbcf2577b568368639a313689fd75e
     /**
      * Execute a series of functions that each process an item, and return its
      * final value.
@@ -441,6 +452,37 @@ export class Editor {
         return results.length ? results.every(Boolean) : undefined;
     }
 
+||||||| 88e9cc8697910ea88c1c8289f3c517073ef617c4
+=======
+    /**
+     * Test the given arguments against all the predicates registered under
+     * `resourceId` (which ends with "_predicates" by convention), and return
+     * true if any predicate returns `true` and none returns `false` (ignoring
+     * those that return `undefined`).
+     *
+     * Important note: since this function treats booleans and nullish results
+     * differently, make sure that:
+     * 1. Predicates only return a boolean when it's meaningful.
+     * 2. Any call to `checkPredicates` involves the declaration of a default
+     *    value in case it returns `undefined`.
+     *
+     * Example:
+     * ```js
+     * const isTrue = this.checkPredicates("my_predicates", arg1, arg2) ?? true;
+     * ```
+     *
+     * @param {string} resourceId
+     * @param  {...any} args The arguments to pass to the predicates.
+     * @returns {boolean | undefined}
+     */
+    checkPredicates(resourceId, ...args) {
+        const results = this.getResource(resourceId)
+            .map((predicate) => predicate(...args))
+            .filter((result) => result !== undefined);
+        return results.length ? results.every(Boolean) : undefined;
+    }
+
+>>>>>>> a5b22a2dfda95cad5e2edf2e74385afe72bc7fcc
     getContent() {
         return this.getElContent().innerHTML;
     }
