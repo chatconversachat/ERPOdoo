@@ -504,9 +504,10 @@ export class Message extends Record {
     get canToggleBookmark() {
         return Boolean(
             !this.is_transient &&
-            !this.isPending &&
-            this.store.self_user?.share === false &&
-            this.persistent
+                !this.isPending &&
+                this.store.self_user?.share === false &&
+                this.persistent &&
+                !this.isEmpty
         );
     }
 
@@ -609,6 +610,7 @@ export class Message extends Record {
     canReplyTo(thread) {
         return (
             ["discuss.channel", "mail.box"].includes(thread?.model) &&
+            !this.isEmpty &&
             this.message_type !== "user_notification" &&
             !thread.channel?.composerHidden
         );
