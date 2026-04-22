@@ -196,7 +196,11 @@ def parse_date(value: str, env: Environment) -> date | datetime:
 
     # always return a naive date
     if isinstance(dt, datetime) and dt.tzinfo is not None:
-        dt = dt.astimezone(pytz.utc).replace(tzinfo=None)
+        local_naive = dt.replace(tzinfo=None)
+        utc_naive = dt.astimezone(pytz.utc).replace(tzinfo=None)
+        if local_naive.time() == time.min and local_naive.date() != utc_naive.date():
+            return local_naive.date()
+        dt = utc_naive
     return dt
 
 
