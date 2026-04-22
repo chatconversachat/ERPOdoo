@@ -9,7 +9,7 @@ import {
     startServer,
 } from "@mail/../tests/mail_test_helpers";
 import { describe, globals, test } from "@odoo/hoot";
-import { Deferred, mockDate } from "@odoo/hoot-mock";
+import { mockDate } from "@odoo/hoot-mock";
 import { Command, patchWithCleanup, serverState } from "@web/../tests/web_test_helpers";
 
 import { loadLamejs } from "@mail/discuss/voice_message/common/voice_message_service";
@@ -22,7 +22,7 @@ defineMailModels();
 
 test("make voice message in chat", async () => {
     const file = new File([new Uint8Array(25000)], "test.mp3", { type: "audio/mp3" });
-    const voicePlayerDrawing = new Deferred();
+    const voicePlayerDrawing = Promise.withResolvers();
     patchWithCleanup(Mp3Encoder.prototype, {
         encode() {},
         finish() {

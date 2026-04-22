@@ -1,7 +1,6 @@
 import { reactive } from "@web/owl2/utils";
 import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
-import { Deferred } from "@web/core/utils/concurrency";
 import { registry } from "@web/core/registry";
 import { session } from "@web/session";
 import { EventBus } from "@odoo/owl";
@@ -123,7 +122,7 @@ export const busService = {
          */
         async function ensureWorkerStarted() {
             if (!connectionInitializedDeferred) {
-                connectionInitializedDeferred = new Deferred();
+                connectionInitializedDeferred = Promise.withResolvers();
                 let uid = Array.isArray(session.user_id) ? session.user_id[0] : user.userId;
                 if (!uid && uid !== undefined) {
                     uid = false;

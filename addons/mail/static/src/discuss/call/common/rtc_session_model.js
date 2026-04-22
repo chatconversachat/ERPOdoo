@@ -1,5 +1,4 @@
 import { fields, Record } from "@mail/model/export";
-import { Deferred } from "@web/core/utils/concurrency";
 
 /**
  * @typedef {object} ServerSessionInfo
@@ -34,7 +33,7 @@ export class RtcSession extends Record {
         if (!session) {
             let deferred = this.awaitedRecords.get(id);
             if (!deferred) {
-                deferred = new Deferred();
+                deferred = Promise.withResolvers();
                 this.awaitedRecords.set(id, deferred);
                 setTimeout(() => {
                     deferred.resolve();

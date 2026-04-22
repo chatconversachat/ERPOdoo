@@ -3,7 +3,6 @@ import "@mail/discuss/core/common/thread_model_patch";
 import { generateEmojisOnHtml } from "@mail/utils/common/format";
 
 import { patch } from "@web/core/utils/patch";
-import { Deferred } from "@web/core/utils/concurrency";
 
 patch(Thread.prototype, {
     setup() {
@@ -13,9 +12,9 @@ patch(Thread.prototype, {
          * with its temporary counterpart (i.e. when the actions following the
          * persist call are done to avoid flickering).
          *
-         * @type {Deferred}
+         * @type {PromiseWithResolvers<void>}
          */
-        this.readyToSwapDeferred = new Deferred();
+        this.readyToSwapDeferred = Promise.withResolvers();
         this._prevComposerDisabled = false;
     },
     /** @returns {Promise<import("models").Message} */

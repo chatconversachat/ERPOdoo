@@ -10,7 +10,7 @@ import {
     startServer,
 } from "@mail/../tests/mail_test_helpers";
 import { describe, test } from "@odoo/hoot";
-import { Deferred, mockDate, animationFrame } from "@odoo/hoot-mock";
+import { mockDate, animationFrame } from "@odoo/hoot-mock";
 import { Command, serverState, withUser } from "@web/../tests/web_test_helpers";
 import { rpc } from "@web/core/network/rpc";
 
@@ -124,7 +124,7 @@ test("create sub thread from existing message (slow network)", async () => {
         res_id: channelId,
         body: "<p>Selling a training session and selling the products after the training session is more efficient.</p>",
     });
-    const createSubChannelDef = new Deferred();
+    const createSubChannelDef = Promise.withResolvers();
     onRpcAfter("/discuss/channel/sub_channel/create", async () => await createSubChannelDef);
     await start();
     await openDiscuss(channelId);

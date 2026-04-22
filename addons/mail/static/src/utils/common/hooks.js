@@ -12,7 +12,6 @@ import { CallPermissionDeniedDialog } from "@mail/discuss/call/common/call_permi
 import { monitorAudio } from "@mail/utils/common/media_monitoring";
 import { browser } from "@web/core/browser/browser";
 import { OVERLAY_SYMBOL } from "@web/core/overlay/overlay_container";
-import { Deferred } from "@web/core/utils/concurrency";
 import { makeDraggableHook } from "@web/core/utils/draggable_hook_builder_owl";
 import { useService } from "@web/core/utils/hooks";
 
@@ -430,7 +429,7 @@ export function useMessageScrolling({
             }
             thread.scrollTop = messageScrollDirection === "top" ? "bottom" : undefined;
             if (thread.scrollTop === "bottom") {
-                state.startupDeferred = new Deferred();
+                state.startupDeferred = Promise.withResolvers();
                 await state.startupDeferred;
                 state.startupDeferred = null;
             }
@@ -454,7 +453,7 @@ export function useMessageScrolling({
          */
         scrollTo(el) {
             state.scrollPromise?.resolve();
-            const scrollPromise = new Deferred();
+            const scrollPromise = Promise.withResolvers();
             state.scrollPromise = scrollPromise;
             if ("onscrollend" in window) {
                 document.addEventListener("scrollend", scrollPromise.resolve, {

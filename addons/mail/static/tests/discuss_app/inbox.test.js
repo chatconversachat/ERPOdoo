@@ -11,7 +11,6 @@ import {
     triggerHotkey,
 } from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test } from "@odoo/hoot";
-import { Deferred } from "@odoo/hoot-mock";
 import { fields, mockService, serverState, withUser } from "@web/../tests/web_test_helpers";
 
 import { rpc } from "@web/core/network/rpc";
@@ -458,7 +457,7 @@ test("click on (non-channel/non-partner) origin thread link should redirect to f
         notification_type: "inbox",
         res_partner_id: serverState.partnerId,
     });
-    const def = new Deferred();
+    const def = Promise.withResolvers();
     mockService("action", {
         async doAction(action) {
             if (action?.res_model !== "res.fake") {

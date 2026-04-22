@@ -5,7 +5,6 @@ import { compareDatetime } from "@mail/utils/common/misc";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
-import { Deferred } from "@web/core/utils/concurrency";
 
 /**
  * @typedef SuggestedRecipient
@@ -154,7 +153,7 @@ export class Thread extends Record {
         },
     });
     isLoadingAttachments = false;
-    isLoadedDeferred = new Deferred();
+    isLoadedDeferred = Promise.withResolvers();
     isLoaded = fields.Attr(false, {
         /** @this {import("models").Thread} */
         onUpdate() {
@@ -162,7 +161,7 @@ export class Thread extends Record {
                 this.isLoadedDeferred.resolve();
             } else {
                 const def = this.isLoadedDeferred;
-                this.isLoadedDeferred = new Deferred();
+                this.isLoadedDeferred = Promise.withResolvers();
                 this.isLoadedDeferred.then(() => def.resolve());
             }
         },

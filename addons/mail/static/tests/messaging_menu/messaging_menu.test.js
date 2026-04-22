@@ -21,7 +21,7 @@ import { Store } from "@mail/model/store";
 import { toRawValue } from "@mail/utils/common/local_storage";
 
 import { describe, expect, mockPermission, test } from "@odoo/hoot";
-import { Deferred, mockUserAgent } from "@odoo/hoot-mock";
+import { mockUserAgent } from "@odoo/hoot-mock";
 import {
     Command,
     getService,
@@ -1224,7 +1224,7 @@ test("messaging menu should show new needaction messages from chatter", async ()
 test("can open messaging menu even if messaging is not initialized", async () => {
     mockPermission("notifications", "prompt");
     await startServer();
-    const def = new Deferred();
+    const def = Promise.withResolvers();
     listenStoreFetch("init_messaging", {
         async onRpc() {
             expect.step("before init_messaging");
@@ -1243,7 +1243,7 @@ test("can open messaging menu even if channels are not fetched", async () => {
     mockPermission("notifications", "denied");
     const pyEnv = await startServer();
     pyEnv["discuss.channel"].create({ name: "General" });
-    const def = new Deferred();
+    const def = Promise.withResolvers();
     listenStoreFetch("channels_as_member", {
         async onRpc() {
             expect.step("before channels_as_member");

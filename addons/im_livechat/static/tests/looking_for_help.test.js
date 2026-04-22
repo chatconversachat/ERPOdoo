@@ -16,7 +16,6 @@ import {
     serverState,
 } from "@web/../tests/web_test_helpers";
 import { rpc } from "@web/core/network/rpc";
-import { Deferred } from "@web/core/utils/concurrency";
 
 defineLivechatModels();
 describe.current.tags("desktop");
@@ -205,7 +204,7 @@ test("Hide 'help already received' notification when channel is not visible", as
     await contains(".o-livechat-LivechatStatusSelection .active", { text: "Looking for help" });
     await click("button[name='join-channel']");
     expect.waitForSteps(["warning - Someone has already joined this conversation"]);
-    canRespondDeferred = new Deferred();
+    canRespondDeferred = Promise.withResolvers();
     await click("button[name='join-channel']");
     await click(".o-mail-DiscussSidebar-item", { text: "Inbox" });
     await contains(".o-mail-DiscussContent-threadName[title='Inbox']");

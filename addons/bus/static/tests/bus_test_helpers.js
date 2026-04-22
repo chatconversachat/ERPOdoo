@@ -1,5 +1,4 @@
 import { after, expect, registerDebugInfo } from "@odoo/hoot";
-import { Deferred } from "@odoo/hoot-mock";
 import {
     MockServer,
     defineModels,
@@ -181,10 +180,10 @@ export function defineBusModels() {
  * Returns a deferred that resolves when a websocket subscription is
  * done.
  *
- * @returns {Deferred<void>}
+ * @returns {PromiseWithResolvers<void>}
  */
 export function waitUntilSubscribe() {
-    const def = new Deferred();
+    const def = Promise.withResolvers();
     const timeout = setTimeout(() => handleResult(false), TIMEOUT);
 
     function handleResult(success) {
@@ -215,7 +214,7 @@ export function waitUntilSubscribe() {
  */
 export async function waitForChannels(channels, { operation = "add" } = {}) {
     const { env } = MockServer;
-    const def = new Deferred();
+    const def = Promise.withResolvers();
     let done = false;
     let failTimeout;
 

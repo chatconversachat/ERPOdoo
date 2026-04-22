@@ -22,7 +22,7 @@ import {
 import { LONG_PRESS_DELAY } from "@mail/utils/common/hooks";
 import { describe, expect, test } from "@odoo/hoot";
 import { advanceTime, pointerDown, press } from "@odoo/hoot-dom";
-import { Deferred, mockTouch, mockUserAgent } from "@odoo/hoot-mock";
+import { mockTouch, mockUserAgent } from "@odoo/hoot-mock";
 
 import { browser } from "@web/core/browser/browser";
 import { serverState } from "@web/../tests/web_test_helpers";
@@ -46,7 +46,7 @@ test("auto-select 'Inbox' when discuss had channel as active thread", async () =
 
 test("show loading on initial opening", async () => {
     // This could load a lot of data (all pinned conversations)
-    const def = new Deferred();
+    const def = Promise.withResolvers();
     listenStoreFetch("channels_as_member", {
         async onRpc() {
             expect.step("before channels_as_member");

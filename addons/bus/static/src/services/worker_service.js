@@ -1,6 +1,5 @@
 import { browser } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
-import { Deferred } from "@web/core/utils/concurrency";
 import { session } from "@web/session";
 
 export const WORKER_STATE = Object.freeze({
@@ -16,7 +15,7 @@ export class WorkerService {
         this.worker = null;
         this.isUsingSharedWorker = Boolean(browser.SharedWorker);
         this._state = WORKER_STATE.UNINITIALIZED;
-        this.connectionInitializedDeferred = new Deferred();
+        this.connectionInitializedDeferred = Promise.withResolvers();
     }
 
     startWorker() {

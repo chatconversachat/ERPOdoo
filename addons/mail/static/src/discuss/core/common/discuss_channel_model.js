@@ -3,7 +3,6 @@ import { fields, Record } from "@mail/model/export";
 
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
-import { Deferred } from "@web/core/utils/concurrency";
 import { rpc } from "@web/core/network/rpc";
 import {
     compareDatetime,
@@ -61,7 +60,7 @@ export class DiscussChannel extends Record {
         if (fetchChannelInfoDeferred) {
             return fetchChannelInfoDeferred;
         }
-        const def = new Deferred();
+        const def = Promise.withResolvers();
         this.store.channelIdsFetchingDeferred.set(channel_id, def);
         this.store.fetchChannel(channel_id).then(
             () => {

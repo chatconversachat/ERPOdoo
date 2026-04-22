@@ -27,7 +27,7 @@ import {
     triggerHotkey,
 } from "@mail/../tests/mail_test_helpers";
 import { beforeEach, describe, expect, test } from "@odoo/hoot";
-import { Deferred, animationFrame, tick } from "@odoo/hoot-mock";
+import { animationFrame, tick } from "@odoo/hoot-mock";
 import {
     Command,
     getService,
@@ -951,7 +951,7 @@ test("composer: add an attachment in reply to message in history", async () => {
 
 test("composer: send button is disabled if attachment upload is not finished", async () => {
     const pyEnv = await startServer();
-    const attachmentUploadedDef = new Deferred();
+    const attachmentUploadedDef = Promise.withResolvers();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     const text = new File(["hello, world"], "text.txt", { type: "text/plain" });
     onRpcBefore("/mail/attachment/upload", async () => await attachmentUploadedDef);
@@ -1074,7 +1074,7 @@ test("remove an uploading attachment", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
     const text = new File(["hello, world"], "text.txt", { type: "text/plain" });
-    onRpc("/mail/attachment/upload", () => new Deferred()); // simulates uploading indefinitely
+    onRpc("/mail/attachment/upload", () => Promise.withResolvers()); // simulates uploading indefinitely
     await start();
     await openDiscuss(channelId);
     await inputFiles(".o-mail-Composer .o_input_file", [text]);
@@ -1088,7 +1088,7 @@ test("Uploading multiple files in the composer create multiple temporary attachm
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
     const text1 = new File(["hello, world"], "text1.txt", { type: "text/plain" });
     const text2 = new File(["hello, world"], "text2.txt", { type: "text/plain" });
-    onRpc("/mail/attachment/upload", () => new Deferred());
+    onRpc("/mail/attachment/upload", () => Promise.withResolvers());
     await start();
     await openDiscuss(channelId);
     await inputFiles(".o-mail-Composer .o_input_file", [text1, text2]);
@@ -1103,7 +1103,7 @@ test("[technical] does not crash when an attachment is removed before its upload
     // upload started.
     const pyEnv = await startServer();
     // Promise to block attachment uploading
-    const uploadDef = new Deferred();
+    const uploadDef = Promise.withResolvers();
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
     const text1 = new File(["hello, world"], "text1.txt", { type: "text/plain" });
     const text2 = new File(["hello, world"], "text2.txt", { type: "text/plain" });
@@ -1825,7 +1825,9 @@ test("mentions can be correctly selected with ctrl+A and deleted", async () => {
     await contains(`.o-mail-Composer-html.odoo-editor-editable:text('Hello General')`);
     await contains(editor.editable.querySelector("i.fa-hashtag"));
     await htmlInsertText(editor, "nice to meet you!");
-    await contains(".o-mail-Composer-html.odoo-editor-editable:text('Hello General nice to meet you!')");
+    await contains(
+        ".o-mail-Composer-html.odoo-editor-editable:text('Hello General nice to meet you!')"
+    );
     await focus(editor.editable);
     await press("Control+a");
     await press("Backspace");
