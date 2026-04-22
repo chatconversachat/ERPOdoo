@@ -925,7 +925,7 @@ export class ListRenderer extends Component {
         const fieldContexts = this.offlineService.isAvailableOffline(
             this.env.config.actionId,
             "form",
-            this.props.nestedKeyOptionalFieldsData.field
+            this.props.nestedKeyOptionalFieldsData.field // this.props.list._fieldName ?
         );
         if (!fieldContexts) {
             return false;
