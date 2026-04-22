@@ -1257,7 +1257,6 @@ class Approx:  # noqa: PLW1641
         return self.cmp(self.value, other) == 0
 
 
-
 class TransactionCase(BaseCase):
     """ Test class in which all test methods are run in a single transaction,
     but each test method is run in a sub-transaction managed by a savepoint.
@@ -1285,7 +1284,7 @@ class TransactionCase(BaseCase):
         # We need to check the status of the file system outside of the test cursor
         with Registry(get_db_name()).cursor() as cr:
             gc_env = api.Environment(cr, api.SUPERUSER_ID, {})
-            gc_env['ir.attachment']._gc_file_store_unsafe()
+            gc_env['ir.attachment']._gc_file_store_unsafe(grace_period=0)
 
     @classmethod
     def setUpClass(cls):
