@@ -58,7 +58,6 @@ registry.category("web_tour.tours").add("ZATCA_blocks_settle_due_and_sale_on_sam
                 "23.0",
                 "TSJ/2026/",
                 "",
-                false,
                 false
             ),
             ProductScreen.clickDisplayedProduct("Whiteboard Pen"),

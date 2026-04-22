@@ -3,7 +3,7 @@
 import json
 import uuid
 from unittest.mock import patch
-from datetime import timedelta
+from datetime import timedelta, datetime
 
 import odoo.tests
 from odoo.addons.pos_self_order.tests.self_order_common_test import SelfOrderCommonTest
@@ -21,19 +21,29 @@ class TestSelfOrderController(SelfOrderCommonTest):
         return response.json().get('result')
 
     def test_get_orders_by_access_token(self):
+        self.cola.taxes_id = False
         self.pos_config.self_ordering_mode = 'mobile'
         self.pos_config.with_user(self.pos_user).open_ui()
         self.pos_config.current_session_id.set_opening_control(0, '')
 
         order_data = self._create_order_data(
-            state='paid',
+            state='draft',
             product=self.cola,
             qty=3,
-            price_unit=1.0,
-            price_subtotal_incl=0
+            price_unit=2.2,
+            price_subtotal_incl=6.6,
         )
+
         data = self.make_request_to_controller('/pos-self-order/process-order/mobile', order_data)
         order1 = self.env['pos.order'].browse(data['pos.order'][0]['id'])
+        order1.payment_ids.create({
+            'payment_method_id': self.bank_payment_method.id,
+            'amount': 6.6,
+            'payment_date': datetime.now(),
+            'pos_order_id': order1.id,
+        })
+        order1.amount_paid = 6.6
+        order1.action_pos_order_paid()
 
         order_data = self._create_order_data(
             state='draft',
@@ -354,9 +364,64 @@ class TestSelfOrderController(SelfOrderCommonTest):
                     'tax_ids': [(6, 0, product.taxes_id.ids)],
                     'price_subtotal_incl': price_subtotal_incl or 0,
                 }]],
-                'payment_ids': payments,
+                'payment_ids': payments or [],
             }
         }
+
+    def test_delivery_fee_is_applied(self):
+        """Test that the delivery fee line is added server-side when the preset is delivery
+        and the order total is below the free delivery threshold."""
+        self.pos_config.self_ordering_mode = 'mobile'
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.pos_config.current_session_id.set_opening_control(0, '')
+
+        delivery_template = self.env['product.template'].create({
+            'name': 'Delivery Fee',
+            'available_in_pos': True,
+            'taxes_id': False,
+        })
+        delivery_product = delivery_template.product_variant_id
+        self.delivery_preset.write({
+            'delivery_product_id': delivery_product.id,
+            'delivery_product_price': 5.0,
+            'free_delivery_min_amount': 50.0,
+        })
+
+        # Submit a delivery order without a delivery fee line (cola total ~2.2, below 50.0 threshold)
+        order_data = {
+            'access_token': self.pos_config.access_token,
+            'table_identifier': self.pos_table_1.identifier,
+            'order': {
+                'table_id': self.pos_table_1.id,
+                'company_id': self.env.company.id,
+                'state': 'draft',
+                'preset_id': self.delivery_preset.id,
+                'session_id': self.pos_config.current_session_id.id,
+                'amount_total': 0,
+                'amount_paid': 0,
+                'amount_tax': 0,
+                'amount_return': 0,
+                'uuid': uuid.uuid4().hex,
+                'lines': [[0, 0, {
+                    'uuid': uuid.uuid4().hex,
+                    'product_id': self.cola.id,
+                    'qty': 1,
+                    'price_unit': self.cola.lst_price,
+                    'price_subtotal': self.cola.lst_price,
+                    'tax_ids': [(6, 0, self.cola.taxes_id.ids)],
+                    'price_subtotal_incl': self.cola.lst_price,
+                }]],
+            },
+        }
+
+        data = self.make_request_to_controller('/pos-self-order/process-order/mobile', order_data)
+        order = self.env['pos.order'].browse(data['pos.order'][0]['id'])
+
+        delivery_lines = order.lines.filtered(
+            lambda l: l.product_id == delivery_product
+        )
+        self.assertTrue(delivery_lines, "Delivery fee line should be added to the order")
+        self.assertAlmostEqual(delivery_lines[0].price_unit, 5.0)
 
     def test_delivery_fee_is_applied(self):
         """Test that the delivery fee line is added server-side when the preset is delivery
