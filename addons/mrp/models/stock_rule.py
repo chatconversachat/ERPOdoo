@@ -8,6 +8,8 @@ from odoo import api, fields, models, SUPERUSER_ID, _
 from odoo.fields import Domain, Command
 from odoo.tools import OrderedSet
 
+from odoo.addons.stock.models.stock_rule import ProcurementException
+
 
 class StockRule(models.Model):
     _inherit = 'stock.rule'
@@ -80,11 +82,26 @@ class StockRule(models.Model):
     @api.model
     def _run_manufacture(self, procurements):
         new_productions_values_by_company = defaultdict(lambda: defaultdict(list))
+        errors = []
         for procurement, rule in procurements:
             if procurement.product_uom.compare(procurement.product_qty, 0) <= 0:
                 # If procurement contains negative quantity, don't create a MO that would be for a negative value.
                 continue
             bom = rule._get_matching_bom(procurement.product_id, procurement.company_id, procurement.values)
+            bom_issue = not bom or rule.route_id not in procurement.product_id.route_ids
+
+            if bom_issue:
+                if self.env.context.get('from_orderpoint') and rule.route_id in procurement.product_id.route_ids:
+                    msg = _('There is no matching Bill of Material to generate the manufacturing order for product %s. Go on the product form and add a Bill of Material.', procurement.product_id.display_name)
+                    errors.append((procurement, msg))
+                else:
+                    # If the supplier is not set, we cannot create a PO.
+                    moves = procurement.values.get('move_dest_ids') or self.env['stock.move']
+                    if moves.propagate_cancel:
+                        moves._action_cancel()
+                    moves.procure_method = 'make_to_stock'
+                    self._notify_responsible(procurement)
+                continue
 
             mo = self.env['mrp.production']
             if procurement.origin != 'MPS':
@@ -108,6 +125,9 @@ class StockRule(models.Model):
                     'mo_id': mo.id,
                     'product_qty': mo.product_id.uom_id._compute_quantity((mo.product_uom_qty + procurement_product_uom_qty), mo.product_uom_id),
                 }).change_prod_qty()
+
+        if errors:
+            raise ProcurementException(errors)
 
         for company_id in new_productions_values_by_company:
             productions_vals_list = new_productions_values_by_company[company_id]['values']
