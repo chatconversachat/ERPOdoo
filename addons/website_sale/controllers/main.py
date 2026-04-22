@@ -155,7 +155,9 @@ class WebsiteSale(payment_portal.PaymentPortal):
     def _add_search_subdomains_hook(self, _search):
         return []
 
-    def _get_shop_domain(self, search, category, attribute_value_dict, search_in_description=True):
+    def _get_shop_domain(
+        self, search, category, attribute_value_dict, search_in_description=True, tags=None
+    ):
         domains = [request.website.sale_product_domain()]
         if search:
             for srch in search.split(" "):
@@ -179,6 +181,14 @@ class WebsiteSale(payment_portal.PaymentPortal):
         if attribute_value_dict:
             domains.extend(
                 request.env["product.template"]._get_attribute_value_domain(attribute_value_dict)
+            )
+
+        if tags:
+            domains.append(
+                Domain.OR([
+                    Domain("product_tag_ids", "in", list(tags)),
+                    Domain("product_variant_ids.additional_product_tag_ids", "in", list(tags)),
+                ])
             )
 
         return Domain.AND(domains)
@@ -399,7 +409,12 @@ class WebsiteSale(payment_portal.PaymentPortal):
             # TODO Find an alternative way to obtain the domain through the search metadata.
             Product = request.env["product.template"]
             search_term = fuzzy_search_term if fuzzy_search_term else search
-            domain = self._get_shop_domain(search_term, category, attribute_value_dict)
+            domain = self._get_shop_domain(
+                search_term,
+                category,
+                attribute_value_dict,
+                tags=tags if filter_by_tags_enabled else None,
+            )
 
             # This is ~4 times more efficient than a search for the cheapest and most expensive
             # products
@@ -432,12 +447,17 @@ class WebsiteSale(payment_portal.PaymentPortal):
 
         ProductTag = request.env["product.tag"]
         if filter_by_tags_enabled and search_product:
+            search_term = fuzzy_search_term if fuzzy_search_term else search
+            tag_domain = self._get_shop_domain(
+                search_term, category, attribute_value_dict, tags=tags
+            )
+            product_query = request.env["product.template"]._search(tag_domain)
             all_tags = ProductTag.search_fetch(
                 Domain.AND([
                     Domain("visible_to_customers", "=", True),
                     Domain.OR([
-                        Domain("product_template_ids.is_published", "=", True),
-                        Domain("product_ids.is_published", "=", True),
+                        Domain("product_template_ids", "in", product_query),
+                        Domain("product_product_ids.product_tmpl_id", "in", product_query),
                     ]),
                     website_domain,
                 ])
@@ -502,9 +522,13 @@ class WebsiteSale(payment_portal.PaymentPortal):
         pavs_per_attribute = defaultdict(lambda: ProductAttributeValue)
         if products:
             search_term = fuzzy_search_term if fuzzy_search_term else search
-            product_query = request.env["product.template"]._search(
-                self._get_shop_domain(search_term, category, attribute_value_dict)
+            attrib_domain = self._get_shop_domain(
+                search_term,
+                category,
+                attribute_value_dict,
+                tags=tags if filter_by_tags_enabled else None,
             )
+            product_query = request.env["product.template"]._search(attrib_domain)
             grouped_pavs = ProductAttributeValue._read_group(
                 domain=[
                     ("pav_attribute_line_ids.product_tmpl_id", "in", product_query),
