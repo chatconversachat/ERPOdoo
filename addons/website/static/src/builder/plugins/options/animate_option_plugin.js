@@ -58,7 +58,8 @@ export class AnimateOptionPlugin extends Plugin {
                 isAvailable: isHtmlContentSupported,
             },
         ],
-        system_classes: ["o_animating"],
+        system_classes: ["o_animating", "o_wanim_overflow_xy_hidden"],
+        system_style_properties: ["animation-name"],
         builder_actions: {
             SetAnimationModeAction,
             SetAnimateIntensityAction,
@@ -460,7 +461,7 @@ export class SetAnimationModeAction extends BuilderAction {
             await this.getResource("set_hover_effect_handlers")[0](editingElement);
         }
         if (forceAnimation) {
-            this.dependencies.animateOption.forceAnimation(editingElement);
+            await this.dependencies.animateOption.forceAnimation(editingElement);
         }
     }
     /**
@@ -506,9 +507,9 @@ export class SetAnimateIntensityAction extends BuilderAction {
         );
         return intensity;
     }
-    apply({ editingElement, value }) {
+    async apply({ editingElement, value }) {
         editingElement.style.setProperty("--wanim-intensity", `${value}`);
-        this.dependencies.animateOption.forceAnimation(editingElement);
+        await this.dependencies.animateOption.forceAnimation(editingElement);
     }
 }
 export class ForceAnimationAction extends BuilderAction {
@@ -518,8 +519,8 @@ export class ForceAnimationAction extends BuilderAction {
     isActive() {
         return true;
     }
-    apply({ editingElement }) {
-        this.dependencies.animateOption.forceAnimation(editingElement);
+    async apply({ editingElement }) {
+        await this.dependencies.animateOption.forceAnimation(editingElement);
     }
 }
 export class SetAnimationEffectAction extends BuilderAction {
@@ -543,12 +544,16 @@ export class SetAnimationEffectAction extends BuilderAction {
             }
         }
     }
-    apply({ editingElement, params: { mainParam: directionClassName }, value: effectClassName }) {
+    async apply({
+        editingElement,
+        params: { mainParam: directionClassName },
+        value: effectClassName,
+    }) {
         if (directionClassName) {
             editingElement.classList.add(directionClassName);
         }
         editingElement.classList.add(effectClassName);
-        this.dependencies.animateOption.forceAnimation(editingElement);
+        await this.dependencies.animateOption.forceAnimation(editingElement);
     }
 }
 
