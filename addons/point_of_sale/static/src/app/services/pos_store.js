@@ -1979,6 +1979,7 @@ export class PosStore extends WithLazyGetterTrap {
             preset_name: order.preset_id?.name || "",
             employee_name: order.employee_id?.name || order.user_id?.name,
             internal_note: this.getStrNotes(order.internal_note),
+            floor_name: order.table_id?.floor_id?.name || "",
             general_customer_note: order.general_customer_note,
             changes: {
                 title: "",
