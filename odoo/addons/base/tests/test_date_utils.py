@@ -238,6 +238,9 @@ class TestDateUtils(TransactionCase):
         with freeze_time('2024-01-04 23:05:00'):
             self.assertEqual(parse('today'), date(2024, 1, 5))
 
+        self.assertEqual(parse('=1d'), date(2024, 1, 1))
+        self.assertEqual(parse('=1d +1m'), date(2024, 2, 1))
+
 
 class TestDateRangeFunction(BaseCase):
     """ Test on date_range generator. """
