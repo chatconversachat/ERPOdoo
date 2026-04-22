@@ -9,7 +9,6 @@ logger = logging.getLogger(__name__)
 
 class SpreadsheetController(Controller):
 
-
     @http.route("/spreadsheet/log", type="jsonrpc", auth="user", methods=["POST"])
     def log_action(self, action_type, datasources, **kw):
         if datasources:
