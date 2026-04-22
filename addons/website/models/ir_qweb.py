@@ -1,15 +1,22 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import re
+import json
 
 from collections import OrderedDict
+from markupsafe import Markup, escape_silent
+import logging
 
+from lxml import etree
 from odoo import models
 from odoo.http import request
 from odoo.tools import lazy
+from odoo.addons.base.models.ir_qweb import indent_code
 from odoo.addons.website.models import ir_http
 from odoo.addons.website.tools import add_form_signature
 from odoo.exceptions import AccessError
+from odoo.fields import Domain
 
+_logger = logging.getLogger(__name__)
 
 re_background_image = re.compile(r"(background-image\s*:\s*url\(\s*['\"]?\s*)([^)'\"]+)")
 
@@ -120,6 +127,54 @@ class IrQweb(models.AbstractModel):
         irQweb = irQweb.with_context(cookies_allowed=is_allowed_optional_cookies)
 
         return irQweb
+
+    def _compile_directive_dynamic_filter_snippet(self, el, compile_context, indent):
+        args = el.attrib.pop('t-dynamic-filter-snippet')
+        if el.tag != 't': # TODO: if editable
+            el.attrib['data-oe-dynamic-filter-snippet'] = args
+        parsed_args = json.loads(args)
+
+        content_template_key = parsed_args.get('content_template_key')
+        content_extra_data = parsed_args.get('content_extra_data')
+        wrapper_template_key = parsed_args.get('wrapper_template_key')
+        wrapper_extra_data = parsed_args.get('wrapper_extra_data', {})
+        filter_id = parsed_args.get('filter_id')
+        res_model = parsed_args.get('res_model')
+        res_id = parsed_args.get('res_id')
+        search_domain = parsed_args.get('search_domain')
+        search_domain_extra = parsed_args.get('search_domain_extra')
+        limit = parsed_args.get('limit')
+
+        with_sample = el.tag == 't'
+
+        code = [indent_code(f"values['DYNAMIC_FILTER_SNIPPET_DATA'] = self._dynamic_filter_snippet_at_runtime({content_template_key!r}, {content_extra_data!r}, {filter_id!r}, {res_model!r}, {res_id!r}, {search_domain!r}, {search_domain_extra!r}, {limit!r}, {with_sample!r})", indent)]
+
+        tcall = etree.Element('t', dict({'t-call': wrapper_template_key, 'data': 'DYNAMIC_FILTER_SNIPPET_DATA', 'limit': f"{limit!r}"}, **{key: f"{value!r}" for key, value in wrapper_extra_data.items()}))
+        el.insert(0, tcall)
+        code.extend(self._compile_node(el, compile_context, indent))
+
+        return code
+
+    def _dynamic_filter_snippet_at_runtime(self, content_template_key, content_extra_data, filter_id, res_model, res_id, search_domain, search_domain_extra, limit, with_sample):
+        dynamic_filter_sudo = self.env['website.snippet.filter'].sudo().browse(filter_id)
+        single_record_filter = limit == 1 and res_model and res_id
+        dynamic_filter_found = single_record_filter or dynamic_filter_sudo
+        return [Markup(item) for item in dynamic_filter_sudo._render(
+            template_key=content_template_key,
+            limit=limit,
+            search_domain=search_domain,
+            search_domain_extra=search_domain_extra,
+            with_sample=with_sample,
+            res_model=res_model,
+            res_id=res_id,
+            **content_extra_data,
+        )] if dynamic_filter_found else []
+
+    def _directives_eval_order(self):
+        directives = super()._directives_eval_order()
+        index = directives.index('options')
+        directives.insert(index, 'dynamic-filter-snippet')
+        return directives
 
     def _post_processing_att(self, tagName, atts):
         if atts.get('data-no-post-process'):

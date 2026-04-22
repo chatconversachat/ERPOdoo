@@ -12,8 +12,145 @@ import { markup } from "@odoo/owl";
 const DEFAULT_NUMBER_OF_ELEMENTS = 4;
 const DEFAULT_NUMBER_OF_ELEMENTS_SM = 1;
 
+function computeChunkSize(
+    dataset,
+    { limitName, numberOfElementsName, numberOfElementsSmallDevicesName }
+) {
+    const limit = parseInt(dataset[limitName]);
+    let numberOfElements;
+    if (uiUtils.isSmall()) {
+        numberOfElements =
+            parseInt(dataset[numberOfElementsSmallDevicesName]) || DEFAULT_NUMBER_OF_ELEMENTS_SM;
+    } else {
+        numberOfElements = parseInt(dataset[numberOfElementsName]) || DEFAULT_NUMBER_OF_ELEMENTS;
+    }
+    return Math.min(limit, numberOfElements);
+}
+
+// TODO: maybe this should not be an interaction, but a mysterious function that starts early enough so that it does not flicker (and do it its own way to detect it should reorder)
+// TODO: find a better name, and rename all `fengshui`-based names
+export class DynamicFengshui extends Interaction {
+    // TODO: is this horrendous selector an issue? I just want the interaction to start after `DynamicFilterSnippet` set the content
+    static selector = ".s_dynamic_snippet_content [data-fengshui-row-limit]:first-child";
+    static selectorHas = "[data-fengshui-col]";
+    dynamicContent = {
+        _window: { "t-on-resize": this.throttled(this.reorder) },
+    };
+    start() {
+        this.reorder();
+    }
+
+    reorder() {
+        if (this.isSmall !== uiUtils.isSmall()) {
+            this.isSmall = uiUtils.isSmall();
+            this.order();
+        }
+    }
+
+    order() {
+        const dynamic = this.el.closest(".s_dynamic_snippet_content");
+        const rows = [...dynamic.querySelectorAll("[data-fengshui-row-limit]")];
+        const cols = [...dynamic.querySelectorAll("[data-fengshui-row-limit] [data-fengshui-col]")];
+        const chunkSize = computeChunkSize(rows[0].dataset, {
+            limitName: "fengshuiRowLimit",
+            numberOfElementsName: "fengshuiRowNumberOfElements",
+            numberOfElementsSmallDevicesName: "fengshuiRowNumberOfElementsSmallDevices",
+        });
+
+        const colClass = `col-${Math.trunc(12 / chunkSize)}`;
+        for (const col of cols) {
+            col.classList.remove(col.dataset.fengshuiCol);
+            col.classList.add(colClass);
+            col.dataset.fengshuiCol = colClass;
+        }
+        for (const row of rows) {
+            const placeholder = document.createElement("div");
+            placeholder.dataset.fengshuiCol = "";
+            row.querySelector("[data-fengshui-col]").before(placeholder);
+        }
+        const neededNumberOfRows = Math.ceil(cols.length / chunkSize);
+        while (rows.length < neededNumberOfRows) {
+            rows.push(this.createRow(rows.at(-1)));
+        }
+        while (rows.length > neededNumberOfRows) {
+            this.removeRow(rows.pop());
+        }
+        rows.forEach((row, index) => {
+            row.querySelector("[data-fengshui-col]").parentElement.replaceChildren(
+                ...cols.slice(index * chunkSize, (index + 1) * chunkSize)
+            );
+        });
+
+        if (
+            rows[0].matches(".carousel-item") &&
+            !rows[0].parentElement.querySelector(".carousel-item.active")
+        ) {
+            rows[0].classList.add("active");
+        }
+    }
+
+    createRow(lastRow) {
+        const newRow = lastRow.cloneNode(true);
+        if (newRow.matches(".carousel-item.active")) {
+            newRow.classList.remove("active");
+        }
+        lastRow.after(newRow);
+        return newRow;
+    }
+    removeRow(lastRow) {
+        lastRow.remove();
+    }
+}
+
+registry.category("public.interactions").add("website.fengshui", DynamicFengshui);
+registry.category("public.interactions.edit").add("website.fengshui", {
+    Interaction: DynamicFengshui,
+});
+registry.category("public.interactions.preview").add("website.fengshui", {
+    Interaction: DynamicFengshui,
+});
+
+export class DynamicCarousel extends Interaction {
+    static selector = ".s_dynamic_snippet_content .carousel";
+    dynamicContent = {
+        _window: { "t-on-resize": this.throttled(this.setChunkSize) },
+        _root: {
+            "t-att-style": () => ({ "--o-carousel-chunk-size": this.chunkSize }),
+            "t-att-data-bs-ride": () => (this.moreThanOneChunk ? "carousel" : undefined),
+        },
+        ".s_dynamic_snippet_arrows": {
+            "t-att-class": () => ({ "d-none": !this.moreThanOneChunk }),
+        },
+    };
+    start() {
+        this.setChunkSize();
+    }
+    setChunkSize() {
+        this.chunkSize = this.chunkSize = computeChunkSize(this.el.dataset, {
+            limitName: "limit",
+            numberOfElementsName: "numberOfElements",
+            numberOfElementsSmallDevicesName: "numberOfElementsSmallDevices",
+        });
+        this.moreThanOneChunk = this.chunkSize < parseInt(this.el.dataset.limit);
+        console.log({
+            moreThanOneChunk: this.moreThanOneChunk,
+            chunkSize: this.chunkSize,
+            limit: parseInt(this.el.dataset.limit),
+        });
+        this.updateContent();
+    }
+}
+
+registry.category("public.interactions").add("website.dynamic_carousel", DynamicCarousel);
+registry.category("public.interactions.edit").add("website.dynamic_carousel", {
+    Interaction: DynamicCarousel,
+});
+registry.category("public.interactions.preview").add("website.dynamic_carousel", {
+    Interaction: DynamicCarousel,
+});
+
 export class DynamicSnippet extends Interaction {
-    static selector = ".s_dynamic_snippet";
+    static selector = ".s_dynamic_snippet_heu_no";
     dynamicContent = {
         "[data-url]": {
             "t-on-click": this.callToAction,
@@ -54,14 +191,14 @@ export class DynamicSnippet extends Interaction {
     }
 
     start() {
-        this.render();
+        // this.render();
     }
 
     destroy() {
         // Clear content.
         const templateAreaEl = this.el.querySelector(".dynamic_snippet_template");
         // Nested interactions are stopped implicitly.
-        templateAreaEl.replaceChildren();
+        // templateAreaEl.replaceChildren();
     }
 
     /**
