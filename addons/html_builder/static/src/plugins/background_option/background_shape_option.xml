@@ -73,10 +73,10 @@
                 min="-2"
                 max="2"
                 step="0.1"
-                unit="'%'"
+                computedValues="this.ratioValueConverter"
+                unit="'x'"
                 applyWithUnit="false"
-                withNumberInput="true"
-                displayNormalizedValue="true" />
+                withNumberInput="true" />
         </BuilderRow>
     </t>
 </t>

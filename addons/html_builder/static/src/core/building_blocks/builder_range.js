@@ -22,6 +22,7 @@ export class BuilderRange extends Component {
         max: { type: Number, optional: true },
         step: { type: Number, optional: true },
         default: { type: Number, optional: true },
+        computedValues: { type: Object, optional: true },
         unit: { type: String, optional: true },
         saveUnit: { type: String, optional: true },
         applyWithUnit: { type: Boolean, optional: true },
@@ -74,10 +75,10 @@ export class BuilderRange extends Component {
         this.debouncedCommitRangeValue = useInputDebouncedCommit(this.inputRefRange);
 
         this.commit = commit;
-        this.preview = (value) => {
+        this.preview = (ratio, value) => {
             if (this.props.withNumberInput) {
                 // Syncronize the values of range and text inputs during preview
-                this.inputRefNumber.el.value = this.convertToRatio(value);
+                this.inputRefNumber.el.value = ratio || this.convertToRatio(value);
                 this.inputRefRange.el.value = value || this.min;
                 this.state.value = this.parseDisplayValue(value);
             }
@@ -87,19 +88,31 @@ export class BuilderRange extends Component {
     }
 
     convertToRatio(value) {
-        if (!this.props.displayNormalizedValue || !value) {
-            return value;
+        if (value) {
+            if (this.props.computedValues) {
+                const ratioValue = this.props.computedValues.toRatio(value);
+                return this.ensureFiniteValue(ratioValue);
+            } else if (this.props.displayNormalizedValue) {
+                const ratioValue =
+                    ((parseFloat(value) - this.min) / (this.max - this.min)) * 99 + 1;
+                return Math.round(ratioValue);
+            }
         }
-        const ratioValue = ((parseFloat(value) - this.min) / (this.max - this.min)) * 99 + 1;
-        return Math.round(ratioValue);
+        return value;
     }
 
     convertToValue(ratio) {
-        if (!this.props.displayNormalizedValue || !ratio) {
-            return String(ratio);
+        if (ratio) {
+            if (this.props.computedValues) {
+                const originalValue = this.props.computedValues.toValue(ratio);
+                return this.ensureFiniteValue(originalValue, { isRatio: false });
+            } else if (this.props.displayNormalizedValue) {
+                const originalValue =
+                    ((parseFloat(ratio) - 1) / 99) * (this.max - this.min) + this.min;
+                return String(originalValue.toFixed(2));
+            }
         }
-        const originalValue = ((parseFloat(ratio) - 1) / 99) * (this.max - this.min) + this.min;
-        return String(originalValue.toFixed(2));
+        return String(ratio);
     }
 
     onChangeRange(e) {
@@ -108,7 +121,7 @@ export class BuilderRange extends Component {
     }
 
     onInputRange(e) {
-        this.preview(e.target.value);
+        this.preview(null, e.target.value);
     }
 
     onKeydownRange(e) {
@@ -132,23 +145,40 @@ export class BuilderRange extends Component {
     }
 
     clampValueForInput(value) {
-        // When displayNormalizedValue is true, the input displays ratioed
-        // values. So we simply clamp to that range. When false, use the
-        // original clampValue.
-        if (this.props.displayNormalizedValue) {
-            return Math.min(100, Math.max(1, value));
+        // When displayNormalizedValue is true or computedValues is provided,
+        // the input displays ratioed values. So we simply clamp to that range.
+        // When false, use the original clampValue.
+        if (this.props.computedValues || this.props.displayNormalizedValue) {
+            return Math.min(this.ratioedMax, Math.max(this.ratioedMin, value));
         }
         return this.clampValue(value);
     }
 
     previewInput(ratio) {
-        this.preview(this.convertToValue(ratio));
+        this.preview(ratio, this.convertToValue(ratio));
     }
 
     commitInput(value) {
         const originalValue = value ? this.convertToValue(value) : this.min.toString();
         const committedValue = this.commit(originalValue);
         return this.convertToRatio(committedValue);
+    }
+
+    /**
+     * Ensures the value is finite. If not, return min in case of -Infinity and
+     * max in case of +Infinity.
+     *
+     * @param {number} value - The value to check.
+     * @param {Object} options - Options for the check.
+     * @param {boolean} options.isRatio - Whether the value is a ratio.
+     * @returns {string} The clamped value as a string.
+     */
+    ensureFiniteValue(value, { isRatio = true } = {}) {
+        if (isRatio) {
+            return Math.min(this.ratioedMax, Math.max(this.ratioedMin, value)).toString();
+        } else {
+            return Math.min(this.max, Math.max(this.min, value)).toString();
+        }
     }
 
     get inputValueRange() {
@@ -170,6 +200,14 @@ export class BuilderRange extends Component {
 
     get max() {
         return this.props.min > this.props.max ? this.props.min : this.props.max;
+    }
+
+    get ratioedMin() {
+        return this.props.computedValues ? this.props.computedValues.toRatio(this.min) : 1;
+    }
+
+    get ratioedMax() {
+        return this.props.computedValues ? this.props.computedValues.toRatio(this.max) : 100;
     }
 
     get textInputBaseProps() {
