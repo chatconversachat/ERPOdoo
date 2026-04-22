@@ -716,6 +716,31 @@ test("can mark message as unread from history", async () => {
     await contains(".o-mail-NotificationItem-text:text(John Doe: lorem ipsum)");
 });
 
+test("show toast notification when message unread from bookmarks", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write([serverState.userId], { notification_type: "inbox" });
+    const partnerId = pyEnv["res.partner"].create({ name: "John Doe" });
+    const messageId = pyEnv["mail.message"].create({
+        author_id: partnerId,
+        body: "lorem ipsum",
+        model: "res.partner",
+        res_id: partnerId,
+        bookmarked_partner_ids: [serverState.partnerId],
+    });
+    pyEnv["mail.notification"].create({
+        is_read: true,
+        mail_message_id: messageId,
+        notification_status: "sent",
+        notification_type: "inbox",
+        res_partner_id: serverState.partnerId,
+    });
+    await start();
+    await openDiscuss("mail.box_bookmark");
+    await click(".o-mail-Message:contains('lorem ipsum') [title='Expand']");
+    await click(".o-dropdown-item:contains(Mark as Unread)");
+    await contains(".o_notification:text(Marked as unread)");
+});
+
 test("show thread priority in Inbox", async () => {
     const pyEnv = await startServer();
     const fakeId = pyEnv["res.fake"].create({
