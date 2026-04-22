@@ -6,6 +6,7 @@ import { resourceSequenceSymbol, warnOfNamingConvention, withSequence } from "./
 import { fixInvalidHTML, initElementForEdition } from "./utils/sanitize";
 import { setElementContent } from "@web/core/utils/html";
 import { hasTouch } from "@web/core/browser/feature_detection";
+import { ContrastPlugin } from "./main/font/contrast_plugin";
 
 /** @typedef {import("plugins").EditorResources} EditorResources */
 /** @typedef {import("plugins").GlobalResources} GlobalResources */
@@ -171,9 +172,12 @@ export class Editor {
 
     preparePlugins() {
         const pluginList = this.config.Plugins || MAIN_PLUGINS;
-        const filteredPluginList = hasTouch()
+        let filteredPluginList = hasTouch()
             ? pluginList.filter((p) => !TOUCH_EXCLUDED_PLUGINS.includes(p))
             : pluginList;
+        if (this.config.includeContrastPlugin === false) {
+            filteredPluginList = filteredPluginList.filter((p) => p !== ContrastPlugin);
+        }
         const Plugins = sortPlugins(filteredPluginList);
         this.config = Object.assign({}, ...Plugins.map((P) => P.defaultConfig), this.config);
         this.pluginsMap = new Map();
