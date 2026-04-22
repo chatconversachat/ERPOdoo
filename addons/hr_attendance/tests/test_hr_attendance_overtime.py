@@ -164,9 +164,68 @@ class TestHrAttendanceOvertime(HttpCase):
         self.assertAlmostEqual(afternoon_att.validated_overtime_hours, 3, 2)
         self.assertAlmostEqual(morning_att.employee_id.total_overtime, 3, 2)
 
+<<<<<<< ad54c9a9cb424eafd6eb10b703bea4518841d7c4
         afternoon_att.action_refuse_overtime()
         self.assertEqual(morning_att.employee_id.total_overtime, 0, 0)
         self.assertEqual(afternoon_att.employee_id.total_overtime, 0, 0)
+||||||| e548d1941155e492368ebd5c2341c187c18efbc3
+        attendance.action_refuse_overtime()
+        self.assertEqual(attendance.employee_id.total_overtime, 0, 0)
+=======
+        # CASE 1: Daily Rule Only, Different Day
+        attendance_2 = self.env['hr.attendance'].create({
+            'employee_id': self.employee.id,
+            'check_in': datetime(2021, 1, 5, 8, 0),
+            'check_out': datetime(2021, 1, 5, 20, 0)
+        })
+        self.assertEqual(
+            attendance.linked_overtime_ids.status, 'approved',
+            "Updating an attendance on a different day should NOT reset a previously approved overtime."
+        )
+
+        # CASE 2: Daily Rule Only, Same Day
+        attendance_2.action_approve_overtime()
+        self.assertEqual(attendance_2.overtime_status, 'approved')
+
+        self.env['hr.attendance'].create({
+            'employee_id': self.employee.id,
+            'check_in': datetime(2021, 1, 5, 21, 0),
+            'check_out': datetime(2021, 1, 5, 22, 0)
+        })
+        self.assertEqual(
+            attendance_2.linked_overtime_ids.status, 'to_approve',
+            "A second attendance on the same day MUST reset that day's approval."
+        )
+        self.assertEqual(
+            attendance.linked_overtime_ids.status, 'approved',
+            "An attendance on a previous day should still remain unaffected."
+        )
+
+        # CASE 3: Weekly Rule Exists, Different Day
+        self.env['hr.attendance.overtime.rule'].create({
+            'name': 'Weekly Rule',
+            'base_off': 'quantity',
+            'quantity_period': 'week',
+            'expected_hours': 40,
+            'ruleset_id': self.ruleset.id,
+        })
+
+        self.env['hr.attendance'].create({
+            'employee_id': self.employee.id,
+            'check_in': datetime(2021, 1, 8, 8, 0),
+            'check_out': datetime(2021, 1, 8, 20, 0)
+        })
+
+        self.assertEqual(
+            attendance.linked_overtime_ids.status, 'to_approve',
+            "Creating an attendance on another day of the week MUST reset the entire week's overtime approvals."
+        )
+
+        # Since the second and third days' overtimes are currently 'to_approve',
+        # refusing the first day's overtime will drop the employee's total validated overtime to 0.
+        attendance.action_refuse_overtime()
+        self.assertEqual(attendance.employee_id.total_overtime, 0, 0)
+>>>>>>> eb256d3e3c917962c085cc1f4fd919c1ec1604bc
 
     def test_simple_overtime(self):
         checkin_am = self.env['hr.attendance'].create({
@@ -900,10 +959,22 @@ class TestHrAttendanceOvertime(HttpCase):
             'check_out': datetime(2023, 1, 4, 18, 0)
         })
         # The hours will now be recomputed
+<<<<<<< ad54c9a9cb424eafd6eb10b703bea4518841d7c4
         # But they should have the 'to_approve' status
         self.assertEqual(attendance.linked_overtime_ids.status, 'to_approve', "Record should be flagged for approval")
         self.assertAlmostEqual(attendance.linked_overtime_ids.duration, 2.0, 2, "Math should be reset to 2.0")
         self.assertEqual(attendance.validated_overtime_hours, 0.0, "Validated hours should be 0 until approved")
+||||||| e548d1941155e492368ebd5c2341c187c18efbc3
+        # But they should have the 'to_approve' status
+        self.assertEqual(attendance.linked_overtime_ids.status, 'to_approve', "Record should be flagged for approval")
+        self.assertAlmostEqual(attendance.linked_overtime_ids.duration, 1.0, 2, "Math should be reset to 1.0")
+        self.assertEqual(attendance.validated_overtime_hours, 0.0, "Validated hours should be 0 until approved")
+=======
+        # But they should have the 'approved' status since it is on a different day and there is only daily rules
+        self.assertEqual(attendance.linked_overtime_ids.status, 'approved')
+        self.assertAlmostEqual(attendance.linked_overtime_ids.duration, 1.0, 2, "Math should be reset to 1.0")
+        self.assertEqual(attendance.validated_overtime_hours, 0.5, "Validated hours should be 0.5 as it was already approved")
+>>>>>>> eb256d3e3c917962c085cc1f4fd919c1ec1604bc
 
     def _check_overtimes(self, overtimes, vals_list):
         self.assertEqual(len(overtimes), len(vals_list), "Wrong number of overtimes")
