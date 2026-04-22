@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 
 from odoo import Command
+from odoo.addons.mail.tests.common import mail_new_test_user
+from odoo.addons.mail.tools.discuss import Store
 from odoo.tests import tagged
 
 from odoo.addons.project.tests.test_project_sharing import TestProjectSharingCommon
@@ -68,3 +70,36 @@ class TestPortalTimesheet(TestProjectSharingCommon):
                 self.assertEqual(view_id, form_view_id)
             elif view_type == 'kanban':
                 self.assertEqual(view_id, kanban_view_id)
+
+    def test_collaborators_accessible_by_timesheet_user(self):
+        """
+        Test that a restricted user (with only HR Timesheet User access) can
+        access project collaborators (fetched when fetching a project) without
+        getting an AccessError.
+        """
+        employee_user = mail_new_test_user(
+            self.env,
+            login='employee_user',
+            groups='hr_timesheet.group_hr_timesheet_user',
+        )
+        self.project_portal.collaborator_ids = [
+            Command.create({
+                'partner_id': self.partner_portal.id,
+                'limited_access': False,
+            })
+        ]
+
+        store = Store()
+        self.project_portal.with_user(employee_user)._thread_to_store(
+            store,
+            request_list=['followers'],
+        )
+        result = store.get_result()
+        self.assertIn('mail.thread', result, "Thread data should be in the result")
+
+        thread_data_list = result.get('mail.thread', [])
+        thread_data = thread_data_list[0]
+        self.assertIn('collaborator_ids', thread_data, "collaborator_ids should be in thread data")
+
+        collaborator_ids = thread_data.get('collaborator_ids', [])
+        self.assertEqual(collaborator_ids, [{'id': self.partner_portal.id, 'type': 'partner'}])
