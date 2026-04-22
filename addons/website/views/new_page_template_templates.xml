@@ -53,6 +53,36 @@ overridden by modules), because:
     </xpath>
 </template>
 
+<template id="new_page_template_s_cta_box" inherit_id="s_cta_box" primary="True">
+    <xpath expr="//figure[hasclass('o_card_img_wrapper')]" position="replace"/>
+    <xpath expr="//div[hasclass('card-body')]" position="attributes">
+        <attribute name="style" add="text-align: center;" separator=";"/>
+    </xpath>
+</template>
+
+<!-- Contact Us - Announcement Scroll: override marquee text -->
+<template id="new_page_template_contact_us_s_announcement_scroll"
+          inherit_id="website.s_announcement_scroll"
+          primary="True">
+    <xpath expr="//section" position="attributes">
+        <attribute name="class" add="pt80 pb80" remove="pt24 pb24" separator=" "/>
+    </xpath>
+    <xpath expr="//div[hasclass('s_announcement_scroll_marquee_item')]" position="replace">
+        <div class="o_not_editable s_announcement_scroll_marquee_item lh-1">— GET IN TOUCH — LET'S TALK</div>
+    </xpath>
+</template>
+
+<template id="new_page_template_contact_us_s_website_form_cover"
+          inherit_id="website.s_website_form_cover"
+          primary="True">
+    <xpath expr="//div[hasclass('container-fluid')]" position="attributes">
+        <attribute name="class" add="container" remove="container-fluid" separator=" "/>
+    </xpath>
+    <xpath expr="//div[hasclass('col-lg-6')][2]" position="attributes">
+        <attribute name="class" add="o_cc2" separator=" "/>
+    </xpath>
+</template>
+
 <!-- About Us - Layout #1: -->
 <template id="new_page_template_s_splash_intro"
           inherit_id="website.s_splash_intro"
