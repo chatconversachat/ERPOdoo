@@ -687,7 +687,14 @@ class TestItEdiImport(TestItEdi, TestAccountEdiProxyUser):
             ('res_field', '=', 'l10n_it_edi_attachment_file'),
         ])
         self.assertEqual(len(it_edi_attachment), 1)
+<<<<<<< b6b40bc733bbcf2577b568368639a313689fd75e
         self.assertEqual(move.l10n_it_edi_attachment_file.decode(), import_content.decode())
+||||||| a23b8f04043d6f0532c467f1fe30e19b190f6600
+        self.assertEqual(move.l10n_it_edi_attachment_file, b64encode(import_content))
+=======
+        self.assertEqual(move.l10n_it_edi_attachment_name, 'IT01234567890_FPR02.xml')
+        self.assertEqual(move.l10n_it_edi_attachment_file, b64encode(import_content))
+>>>>>>> c807bd1b3afb705004373201294773b9316a3e79
 
         # ensure that the embedded files are imported correctly
         for filename, (extension, raw) in embedded_files.items():
