@@ -38,3 +38,25 @@ class TestFuzzy(ProductVariantsCommon):
         results_count, _, fuzzy_term = website._search_with_fuzzy('products_only', 'SQWBRNZ', 5, 'name asc', options)
         self.assertEqual(0, results_count, "Should have found none")
         self.assertIsNone(fuzzy_term, "Should have no suggestion")
+
+    def test_search_products_from_another_company(self):
+        company_2 = self.env['res.company'].create({'name': 'test'})
+        website = self.env.ref('website.default_website')
+        self.product_template_sofa.company_id = company_2
+        self.env.user.company_ids = company_2
+        options = {
+            'displayDescription': True, 'displayDetail': True, 'display_currency': True,
+            'displayExtraDetail': True, 'displayExtraLink': True,
+            'displayImage': True, 'allowFuzzy': True
+        }
+        _, results, _ = website._search_with_fuzzy('products_only', 'Sofa', 5, 'name asc', options)
+        self.assertNotIn(self.product_template_sofa, results[0]['results'])
+
+        self.env.user.company_ids += website.company_id
+        self.product_template_sofa.company_id = website.company_id
+        _, results, _ = website._search_with_fuzzy('products_only', 'Sofa', 5, 'name asc', options)
+        self.assertIn(self.product_template_sofa, results[0]['results'])
+
+        self.product_template_sofa.company_id = False
+        _, results, _ = website._search_with_fuzzy('products_only', 'Sofa', 5, 'name asc', options)
+        self.assertIn(self.product_template_sofa, results[0]['results'])
