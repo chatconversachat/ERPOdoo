@@ -6,7 +6,7 @@
             <div class="print-popup-modal d-grid gap-2 py-3">
                 <button t-foreach="this.printList" t-as="item" t-key="item_index"
                         class="btn btn-lg py-3 rounded-3 d-flex gap-2 align-items-center justify-content-center"
-                        t-att-class="item.isPrimary ? 'btn-primary' : 'btn-secondary'"
+                        t-att-class="`${item.isPrimary ? 'btn-primary' : 'btn-secondary'} ${item.isPrimary and this.printList.length % 2 !== 0 ? 'col-span-2' : ''}`"
                         t-on-click="() => this.clickPrintButton(item)">
                         <i t-attf-class="fa fa-2x {{item.status === 'loading' ? 'fa-fw fa-spin fa-circle-o-notch' : item.icon}} me-1" /><t t-out="item.label" />
                 </button>

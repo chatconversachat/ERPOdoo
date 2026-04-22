@@ -8,6 +8,12 @@
             <form position="inside">
                 <field name="country_code" invisible="1"/>
             </form>
+
+            <setting id="basic_receipt" position="before">
+                <setting id="simplified_receipt" string="Simplified Receipt" help="Hide order details from printed receipts. Show only tax summary." invisible="not is_france_country">
+                    <field name="pos_simplified_receipt"/>
+                </setting>
+            </setting>
         </field>
     </record>
 </odoo>

@@ -1,3 +1,5 @@
+/* global posmodel */
+
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as FeedbackScreen from "@point_of_sale/../tests/pos/tours/utils/feedback_screen_util";
@@ -53,5 +55,36 @@ registry.category("web_tour.tours").add("test_correct_old_price_upon_price_chang
                     },
                 ],
             }),
+        ].flat(),
+});
+
+registry.category("web_tour.tours").add("test_simplified_receipt_tour", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            ProductScreen.addOrderline("Desk Pad", "1", "5"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("Bank"),
+            PaymentScreen.clickValidate(),
+            FeedbackScreen.isShown(),
+            {
+                trigger: "body",
+                run: () => {
+                    posmodel.ticketPrinter.simplifiedReceipt = true;
+                },
+            },
+            FeedbackScreen.checkTicketData(
+                {
+                    cssRules: [
+                        {
+                            css: "[name='simplified_receipt_label']",
+                            text: "Simplified Receipt",
+                            negation: false,
+                        },
+                    ],
+                },
+                false
+            ),
         ].flat(),
 });

@@ -14,6 +14,8 @@ _logger = logging.getLogger(__name__)
 class PosConfig(models.Model):
     _inherit = 'pos.config'
 
+    simplified_receipt = fields.Boolean(string='Simplified Receipt', default=True, help="Hide order details from printed receipts. Show only tax summary.")
+
     def open_ui(self):
         for config in self:
             if not config.company_id.country_id:
@@ -22,6 +24,13 @@ class PosConfig(models.Model):
                 if config.current_session_id:
                     config.current_session_id._check_session_timing()
         return super().open_ui()
+
+
+class ResConfigSettings(models.TransientModel):
+    _inherit = 'res.config.settings'
+
+    pos_simplified_receipt = fields.Boolean(related='pos_config_id.simplified_receipt', readonly=False)
+    is_france_country = fields.Boolean(related="company_id.is_france_country", string="Is Part of DOM-TOM")
 
 
 class PosSession(models.Model):
