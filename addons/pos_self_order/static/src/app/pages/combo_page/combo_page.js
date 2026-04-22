@@ -114,6 +114,7 @@ export class ComboPage extends Component {
         }
 
         const selectedItems = (this.currentChoiceState.selectedItems ||= {});
+        const selectedItemsOrder = (this.currentChoiceState.selectedItemsOrder ||= []);
 
         if (selectedItems[item.id]) {
             this.changeItemQuantity(null, item, +1);
@@ -123,6 +124,7 @@ export class ComboPage extends Component {
         const selection = (selectedItems[item.id] ||= { item });
         selection.item = item;
         selection.qty = 1;
+        selectedItemsOrder.push(item.id);
         if (this.hasAttribute(product)) {
             this.currentChoiceState.displayAttributesOfItem = item;
         } else if (!this.hasMultiItemSelection) {
@@ -170,6 +172,56 @@ export class ComboPage extends Component {
         return this.getSelectedItems().some((item) => item.qty > 0);
     }
 
+    getExtraQtyForItem(item) {
+        if (this.selectedChoice.qty_free === 0) {
+            return false;
+        }
+        const selectedItemsOrder = this.currentChoiceState.selectedItemsOrder;
+        if (!selectedItemsOrder || !selectedItemsOrder.includes(item.id)) {
+            return false;
+        }
+        const remainingFree = this.selectedChoice.qty_free;
+        const extraPriceItems = selectedItemsOrder.slice(remainingFree);
+        let extraPriceQty = 0;
+        for (const selectedItem of extraPriceItems) {
+            if (selectedItem === item.id) {
+                extraPriceQty += 1;
+            }
+        }
+        return extraPriceQty;
+    }
+
+    getBasePriceForItem(item) {
+        const comboSelection = this.getComboSelection().find(
+            (comboChoice) => comboChoice.combo_item_id.id === item.id
+        );
+        if (!comboSelection || !comboSelection.configuration) {
+            return {
+                pricePerExtra: 0,
+                pricePerUnit: 0,
+            };
+        }
+        let attributeExtraPrice = 0;
+        for (const attribute of comboSelection.configuration.attribute_value_ids) {
+            const attributeValuePriceExtra =
+                this.selfOrder.models["product.template.attribute.value"].get(
+                    attribute
+                ).price_extra;
+            attributeExtraPrice += attributeValuePriceExtra || 0;
+        }
+        return {
+            pricePerExtra: this.selectedChoice.base_price + item.extra_price,
+            pricePerUnit: attributeExtraPrice,
+        };
+    }
+
+    getExtraPriceForItem(item) {
+        const itemQty = this.currentChoiceState.selectedItems?.[item.id]?.qty || 0;
+        const extraQty = this.getExtraQtyForItem(item);
+        const basePrice = this.getBasePriceForItem(item);
+        return extraQty * basePrice.pricePerExtra + itemQty * basePrice.pricePerUnit;
+    }
+
     changeItemQuantity(evt, item, value) {
         evt?.stopPropagation();
 
@@ -181,6 +233,14 @@ export class ComboPage extends Component {
             return;
         }
         itemState.qty = Math.max(0, itemState.qty + value);
+        if (value < 0) {
+            const lastIndex = this.currentChoiceState.selectedItemsOrder.lastIndexOf(item.id);
+            if (lastIndex !== -1) {
+                this.currentChoiceState.selectedItemsOrder.splice(lastIndex, 1);
+            }
+        } else if (value > 0) {
+            this.currentChoiceState.selectedItemsOrder.push(item.id);
+        }
         if (itemState.qty === 0) {
             delete this.currentChoiceState.selectedItems[item.id];
         }
