@@ -129,7 +129,6 @@ export class CardRenderer extends Component {
     static menuTemplate = "web.CardMenu";
     static Compiler = CardCompiler;
     static CoverImageDialog = CardCoverImageDialog;
-    static CARD_CLASS = "o_card_record";
     static PROGRESS_COLOR_PREFIX = "o_card_color_";
     static HIGHLIGHT_COLOR_PREFIX = "o_card_color_";
 
@@ -186,7 +185,7 @@ export class CardRenderer extends Component {
     // TODO AAB: rename into getCardClasses
     getRecordClasses() {
         const { archInfo } = this.props;
-        const classes = [`${this.constructor.CARD_CLASS} d-flex`];
+        const classes = ["o_card_record d-flex"];
         classes.push(archInfo.cardClassName);
         return classes.join(" ");
     }

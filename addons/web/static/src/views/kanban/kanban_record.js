@@ -36,7 +36,6 @@ export class KanbanRecord extends CardRenderer {
     };
 
     static CANCEL_GLOBAL_CLICK = CANCEL_GLOBAL_CLICK;
-    static CARD_CLASS = "o_kanban_record"; // TODO AAB: rename
     static PROGRESS_COLOR_PREFIX = "oe_kanban_card_"; // TODO AAB: rename
     static HIGHLIGHT_COLOR_PREFIX = "o_kanban_color_"; // TODO AAB: rename
 
@@ -64,6 +63,8 @@ export class KanbanRecord extends CardRenderer {
 
     getRecordClasses() {
         const classes = super.getRecordClasses().split(" ");
+
+        classes.push("o_kanban_record");
 
         const { archInfo, canResequence, forceGlobalClick, record, progressBarState } = this.props;
         if (canResequence) {
