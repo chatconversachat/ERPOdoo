@@ -12,6 +12,30 @@ patch(OrderPaymentValidation.prototype, {
     async finalizeValidation() {
         const potentialValidationError = await super.finalizeValidation(...arguments);
 
+<<<<<<< d58f4ed332af35f6de26a93f07adf05368731e20:addons/l10n_sa_edi_pos/static/src/app/utils/order_payment_validation.js
+||||||| 221e0123a9ab4499881c49e37883c7a59f45612e:addons/l10n_sa_edi_pos/static/src/overrides/components/payment_screen/payment_screen.js
+patch(PaymentScreen.prototype, {
+    //@Override
+    async _finalizeValidation() {
+        await super._finalizeValidation(...arguments);
+        const order = this.currentOrder;
+=======
+patch(PaymentScreen.prototype, {
+    //@Override
+    shouldDownloadInvoice() {
+        // For SA companies the PDF is deferred (generated on demand). Skip the
+        // automatic post-checkout download so the cashier is never presented
+        // with a proforma instead of the real invoice.
+        if (this.currentOrder?.isSACompany) {
+            return false;
+        }
+        return super.shouldDownloadInvoice();
+    },
+    //@Override
+    async _finalizeValidation() {
+        await super._finalizeValidation(...arguments);
+        const order = this.currentOrder;
+>>>>>>> 68d2b46710f8e94f3a56da65d432b5e027bd850f:addons/l10n_sa_edi_pos/static/src/overrides/components/payment_screen/payment_screen.js
         // note: isSACompany guarantees order.is_to_invoice()
         // expect for cases like deposit and settlement
         // Skip if invoice is not mandatory(Ex: settlement)
