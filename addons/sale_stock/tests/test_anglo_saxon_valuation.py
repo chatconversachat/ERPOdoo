@@ -1215,16 +1215,16 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
 
         amls = reverse_invoice.line_ids
         stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.account_stock_valuation)
-        self.assertEqual(stock_out_aml.debit, 30, 'Should be to the value of the returned product')
+        self.assertEqual(stock_out_aml.debit, 20, 'Should be to the value of the returned product')
         self.assertEqual(stock_out_aml.credit, 0)
         cogs_aml = amls.filtered(lambda aml: aml.account_id == self.account_expense)
         self.assertEqual(cogs_aml.debit, 0)
-        self.assertEqual(cogs_aml.credit, 30, 'Should be to the value of the returned product')
+        self.assertEqual(cogs_aml.credit, 20, 'Should be to the value of the returned product')
 
         closing_move = self._close()
         self.assertRecordValues(closing_move.line_ids, [
-            {'account_id': self.account_stock_variation.id, 'debit': 0.0, 'credit': 180.0},
-            {'account_id': self.account_stock_valuation.id, 'debit': 180.0, 'credit': 0.0},
+            {'account_id': self.account_stock_variation.id, 'debit': 0.0, 'credit': 190.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 190.0, 'credit': 0.0},
         ])
 
     def test_fifo_return_and_create_invoice(self):
@@ -1331,6 +1331,61 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.assertRecordValues(cogs_lines, [
             {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 5.0},
             {'account_id': self.account_expense.id, 'debit': 5.0, 'credit': 0.0},
+        ])
+
+    def test_fifo_return_and_create_credit_note_from_invoice(self):
+        """
+        When creating a credit note from the invoice for a returned fifo product,
+        the value of the anglo-saxo lines should be based on the returned product's value
+        """
+        self.product_fifo_auto.invoice_policy = 'delivery'
+
+        # Receive one @10, one @20 and one @60
+        svl_values = [10, 20, 60]
+        for val in svl_values:
+            self._make_in_move(self.product_fifo_auto, 1, val)
+        # Sell 3 units
+        so = self._so_deliver(self.product_fifo_auto, 3, 100, picking=False)
+
+        # Deliver 1@10, then 1@20 and then 1@60
+        pickings = []
+        picking = so.picking_ids
+        while picking:
+            pickings.append(picking)
+            picking.move_ids.write({'quantity': 1, 'picked': True})
+            action = picking.button_validate()
+            if isinstance(action, dict):
+                Form.from_action(self.env, action).save().process()
+            picking = picking.backorder_ids
+
+        invoice = so._create_invoices()
+        invoice.action_post()
+
+        # Return the second picking (i.e. 1@20)
+        ctx = {'active_id': pickings[1].id, 'active_model': 'stock.picking'}
+        return_wizard = Form(self.env['stock.return.picking'].with_context(ctx)).save()
+        return_wizard.product_return_moves.quantity = 1
+        return_picking = return_wizard._create_return()
+        return_picking.move_ids.write({'quantity': 1, 'picked': True})
+        return_picking.button_validate()
+
+        # create credit note from the invoice
+        action = invoice.action_reverse()
+        reversal_wizard = self.env[action['res_model']].with_context(
+            active_ids=invoice.ids,
+            active_model='account.move',
+            default_journal_id=invoice.journal_id.id,
+        ).create({})
+        action = reversal_wizard.reverse_moves()
+        credit_note = self.env['account.move'].browse(action['res_id'])
+        credit_note.invoice_line_ids[0].quantity = 1
+        credit_note.action_post()
+
+        # check that the value is the one of the move returned
+        credit_note_cogs_aml = credit_note.line_ids.filtered(lambda l: l.display_type == 'cogs').sorted('debit')
+        self.assertRecordValues(credit_note_cogs_aml, [
+            {'account_id': self.account_expense.id, 'debit': 0.0, 'credit': 20.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 20.0, 'credit': 0.0},
         ])
 
     def test_fifo_several_invoices_reset_repost(self):
@@ -1632,6 +1687,47 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.assertRecordValues(cogs_aml, [
             {'account_id': self.account_stock_valuation.id, 'debit': 90.0, 'credit': 0.0},
             {'account_id': self.account_expense.id, 'debit': 0.0, 'credit': 90.0},
+        ])
+
+    def test_avco_credit_note_same_unit_price(self):
+        """ Check that when a credit note is created from the sale order for an avco product,
+        the unit price for the cogs is the same as on the invoice (same as if the credit not
+        was created from the invoice)
+        """
+        self.product_avco_auto.invoice_policy = 'delivery'
+        # in move to make avco price 10
+        self._make_in_move(self.product_avco_auto, 10, 10)
+
+        # SO + deliver
+        sale_order = self._so_deliver(self.product_avco_auto, 5, 100)
+        sale_order.picking_ids.button_validate()
+
+        # validate invoice
+        invoice = sale_order._create_invoices()
+        invoice.action_post()
+        cogs_aml = invoice.line_ids.filtered(lambda l: l.display_type == 'cogs').sorted('debit')
+        self.assertRecordValues(cogs_aml, [
+            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 50.0},
+            {'account_id': self.account_expense.id, 'debit': 50.0, 'credit': 0.0},
+        ])
+        # in move to make avco price 20
+        self._make_in_move(self.product_avco_auto, 5, 30)
+
+        # Return 1 quantity
+        ctx = {'active_id': sale_order.picking_ids[0].id, 'active_model': 'stock.picking'}
+        return_wizard = Form(self.env['stock.return.picking'].with_context(ctx)).save()
+        return_wizard.product_return_moves.quantity = 1
+        return_picking = return_wizard._create_return()
+        return_picking.move_ids.write({'quantity': 1, 'picked': True})
+        return_picking.button_validate()
+
+        # create credit note from SO and confirm
+        credit_note = sale_order._create_invoices(final=True)
+        credit_note.action_post()
+        credit_note_cogs_aml = credit_note.line_ids.filtered(lambda l: l.display_type == 'cogs').sorted('debit')
+        self.assertRecordValues(credit_note_cogs_aml, [
+            {'account_id': self.account_expense.id, 'debit': 0.0, 'credit': 10.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 10.0, 'credit': 0.0},
         ])
 
     def test_backorder_cogs_different_uom(self):
