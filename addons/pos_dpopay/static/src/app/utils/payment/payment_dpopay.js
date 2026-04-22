@@ -61,10 +61,16 @@ export class PaymentDPOPay extends PaymentInterface {
             }
         }
 
-        const orderId = order?.pos_reference?.replace(" ", "").replaceAll("-", "").toUpperCase();
-        const referencePrefix = this.pos.config.name.replace(/\s/g, "").slice(0, 4);
-        paymentLine.transaction_id =
-            referencePrefix + "/" + orderId + "/" + crypto.randomUUID().replaceAll("-", "");
+        const orderId = order.pos_reference.replace(" ", "").replaceAll("-", "").slice(-2);
+        const referencePrefix = this.pos.config.name.replace(/\s/g, "").slice(0, 3);
+        const orderUuidSuffix = order.uuid.slice(-5);
+        const randomUuidSuffix = crypto.randomUUID().replaceAll("-", "").slice(-5);
+        paymentLine.transaction_id = (
+            referencePrefix +
+            orderId +
+            orderUuidSuffix +
+            randomUuidSuffix
+        ).toUpperCase();
 
         const currency = paymentLine.pos_order_id.currency;
         const data = {
