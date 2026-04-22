@@ -12,6 +12,7 @@
                     <field name="stage_id"/>
                     <field name="milestone_id" groups="project.group_project_milestone" invisible="not context.get('allow_milestones', True)"/>
                     <field name="partner_id" operator="child_of" invisible="context.get('template_project')"/>
+                    <filter string="My Tasks" name="my_tasks" domain="[('user_ids', 'in', uid)]"/>
                     <filter string="Unassigned" name="unassigned" domain="[('user_ids', '=', False)]"/>
                     <separator invisible="context.get('default_project_id')"/>
                     <filter string="Favorite Projects" name="favorite_projects" domain="[('project_id.is_favorite', '=', True)]" invisible="context.get('default_project_id')"/>
@@ -59,7 +60,6 @@
                 </field>
                 <field name="partner_id" position="after">
                     <field name="company_id" groups="base.group_multi_company" placeholder="Visible to all"/>
-                    <filter string="My Tasks" name="my_tasks" domain="[('user_ids', 'in', uid)]"/>
                 </field>
                 <filter name="stage" position="before">
                     <filter string="Assignees" name="user" context="{'group_by': 'user_ids'}"/>
