@@ -10,7 +10,6 @@ import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import { inLeftSide } from "@point_of_sale/../tests/pos/tours/utils/common";
 import { registry } from "@web/core/registry";
 import * as OfflineUtil from "@point_of_sale/../tests/generic_helpers/offline_util";
-import * as ProductConfiguratorPopup from "@point_of_sale/../tests/pos/tours/utils/product_configurator_util";
 import { formatDate, today } from "@web/core/l10n/dates";
 
 registry.category("web_tour.tours").add("TicketScreenTour", {
@@ -459,14 +458,40 @@ registry.category("web_tour.tours").add("test_order_invoice_search", {
         ].flat(),
 });
 
-registry.category("web_tour.tours").add("test_refund_line_keep_attributes", {
+registry.category("web_tour.tours").add("test_lot_refund_lower_qty", {
     steps: () =>
         [
             Chrome.startPoS(),
             Dialog.confirm("Open Register"),
-            ProductScreen.clickDisplayedProduct("Donut"),
-            ProductConfiguratorPopup.pickRadio("Sugar"),
+            ProductScreen.clickDisplayedProduct("Serial Product"),
+            ProductScreen.enterExistingLotNumbers(["SN1", "SN2"]),
+            ProductScreen.selectedOrderlineHas("Serial Product", "2.00"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("Bank"),
+            PaymentScreen.clickValidate(),
+            FeedbackScreen.isShown(),
+            FeedbackScreen.clickNextOrder(),
+            ProductScreen.clickRefund(),
+            TicketScreen.selectOrder("001"),
+            ProductScreen.clickNumpad("1"),
+            TicketScreen.toRefundTextContains("1"),
+            TicketScreen.confirmRefund(),
+            PaymentScreen.clickBack(),
+            ProductScreen.isShown(),
+            {
+                trigger: ".info-list:contains('SN SN1')",
+            },
+            ProductScreen.clickLotIcon(),
+            {
+                trigger: ".o-autocomplete--dropdown-item:contains('SN2')",
+            },
             Dialog.confirm(),
+            {
+                content: "go back to the products",
+                trigger: ".actionpad .back-button",
+                run: "click",
+                isActive: ["mobile"],
+            },
             ProductScreen.clickPayButton(),
             PaymentScreen.clickPaymentMethod("Bank"),
             PaymentScreen.clickValidate(),
@@ -477,27 +502,9 @@ registry.category("web_tour.tours").add("test_refund_line_keep_attributes", {
             ProductScreen.clickNumpad("1"),
             TicketScreen.confirmRefund(),
             PaymentScreen.clickBack(),
-            Order.hasLine({
-                productName: "Donut",
-                attributeLine: "Sugar",
-            }),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_not_available_pricelist_not_set_on_order", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            Chrome.clickOrders(),
-            TicketScreen.selectFilter("Paid"),
-            Chrome.createFloatingOrder(),
-            ProductScreen.addOrderline("Desk Pad", "2", "3"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AA Customer"),
-            ProductScreen.clickPayButton(),
-            PaymentScreen.clickPaymentMethod("Bank"),
-            PaymentScreen.clickValidate(),
-            FeedbackScreen.isShown(),
+            ProductScreen.isShown(),
+            {
+                trigger: ".info-list:contains('SN SN2')",
+            },
         ].flat(),
 });
