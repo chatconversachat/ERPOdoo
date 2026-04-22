@@ -1,6 +1,7 @@
 import { Plugin } from "@html_editor/plugin";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
+import { shouldEditableMediaBeEditable } from "@html_builder/utils/utils_css";
 import { withSequence } from "@html_editor/utils/resource";
 import { makeContentsInline, unwrapContents } from "@html_editor/utils/dom";
 import { DISABLED_NAMESPACE } from "@html_editor/main/toolbar/toolbar_plugin";
@@ -30,7 +31,15 @@ import { closestElement } from "@html_editor/utils/dom_traversal";
  * @typedef {((editableEls: HTMLElement[]) => void)[]} on_nodes_marked_translatable_handlers
  */
 
-const TRANSLATED_ATTRS = ["placeholder", "title", "alt", "value"];
+const TRANSLATED_ATTRS = [
+    "placeholder",
+    "title",
+    "alt",
+    "value",
+    "data-oe-translate-src",
+    "data-oe-translate-srcset",
+    "data-oe-translate-data-oe-expression",
+];
 const TRANSLATION_ATTRIBUTES_SELECTOR = TRANSLATED_ATTRS.map(
     (att) => `[${att}*="data-oe-translation-source-sha="]`
 ).join(", ");
@@ -68,7 +77,7 @@ function findOEditable(containerEl) {
 
 export class TranslationPlugin extends Plugin {
     static id = "translation";
-    static dependencies = ["history"];
+    static dependencies = ["builderOptions", "history"];
     static shared = ["getTranslationInfo", "updateTranslationMap"];
 
     /** @type {import("plugins").WebsiteResources} */
@@ -97,7 +106,9 @@ export class TranslationPlugin extends Plugin {
         },
         on_editor_started_handlers: withSequence(5, () => {
             this.prepareTranslation();
+            this.dependencies.builderOptions.updateContainers(this.editable);
         }),
+        on_image_saved_handlers: this.updateTranslationsOnImageSaved.bind(this),
         system_classes: ["o_savable_attribute"],
         before_insert_processors: withSequence(20, (container) => {
             makeContentsInline(container);
@@ -119,6 +130,7 @@ export class TranslationPlugin extends Plugin {
         this.dialogService = this.services.dialog;
         this.nonTranslatedSelector =
             `:not(${this.config.translatedElements.join(", ")})` + `:not(.o_translate_inline)`;
+        this.imageTranslationsMap = new Map();
     }
 
     prepareTranslation() {
@@ -156,6 +168,9 @@ export class TranslationPlugin extends Plugin {
             if (ev.target.closest(".s_table_of_content_navbar_wrap")) {
                 message = _t("Translate header in the text. Menu is generated automatically.");
             }
+            if (ev.target.closest(".o_carousel_controllers")) {
+                return;
+            }
             this.notificationService.add(message, {
                 type: "info",
                 sticky: false,
@@ -168,6 +183,12 @@ export class TranslationPlugin extends Plugin {
             ".o_not_editable .o_savable, .o_not_editable .o_savable_attribute"
         );
         for (const savableInsideNotEditableEl of savableInsideNotEditableEls) {
+            if (
+                savableInsideNotEditableEl.matches(".o_editable_media") &&
+                shouldEditableMediaBeEditable(savableInsideNotEditableEl)
+            ) {
+                continue;
+            }
             this.addDomListener(savableInsideNotEditableEl, "click", showNotification);
         }
         // Keep the original values of elToTranslationInfoMap so that we know
@@ -203,12 +224,11 @@ export class TranslationPlugin extends Plugin {
     buildTranslationInfoMap(editableEls) {
         /** @type {ElToTranslationInfoMap} */
         this.elToTranslationInfoMap = new Map();
-        const translatedAttrs = ["placeholder", "title", "alt", "value"];
         const translationRegex =
             /<span [^>]*data-oe-translation-source-sha="([^"]+)"[^>]*>([\s\S]*?)<\/span>/;
         const isEmpty = (el) => !el.hasChildNodes() || el.innerHTML.trim() === "";
-        const matchTag = (el) => el.matches("input, select, textarea, img");
-        for (const translatedAttr of translatedAttrs) {
+        const matchTag = (el) => el.matches("input, select, textarea, img, div");
+        for (const translatedAttr of TRANSLATED_ATTRS) {
             const filteredEditableEls = editableEls.filter(
                 (editableEl) =>
                     editableEl.hasAttribute(translatedAttr) &&
@@ -221,7 +241,17 @@ export class TranslationPlugin extends Plugin {
                 const translation = filteredEditableEl.getAttribute(translatedAttr);
                 this.setupTranslationMap(filteredEditableEl, translation, translatedAttr);
                 const match = translation.match(translationRegex);
-                filteredEditableEl.setAttribute(translatedAttr, match[2]);
+                if (translatedAttr.startsWith("data-oe-translate-")) {
+                    filteredEditableEl.removeAttribute(translatedAttr);
+                    const translationInfo = this.elToTranslationInfoMap.get(filteredEditableEl);
+                    const originalAttr = translatedAttr.split("data-oe-translate-")[1];
+                    // Use the original attribute in the translation map to make
+                    // it easier to update later.
+                    translationInfo[originalAttr] = translationInfo[translatedAttr];
+                    delete translationInfo[translatedAttr];
+                } else {
+                    filteredEditableEl.setAttribute(translatedAttr, match[2]);
+                }
                 if (translatedAttr === "value") {
                     filteredEditableEl.value = match[2];
                 }
@@ -392,6 +422,13 @@ export class TranslationPlugin extends Plugin {
                     const translation = spanEl.dataset.translation;
                     delete spanEl.dataset.translation;
                     spanEl.innerHTML = translation;
+                    if (translateEl.matches(".o_translated_image_to_save")) {
+                        if (this.imageTranslationsMap.has(translateEl)) {
+                            this.imageTranslationsMap.get(translateEl).push([attr, spanEl]);
+                        } else {
+                            this.imageTranslationsMap.set(translateEl, [[attr, spanEl]]);
+                        }
+                    }
                     dirtyEls.push(spanEl);
                 }
             }
@@ -406,6 +443,15 @@ export class TranslationPlugin extends Plugin {
         if (root.dataset.oeTranslationSaveSha) {
             root.dataset.oeTranslationSourceSha = root.dataset.oeTranslationSaveSha;
             delete root.dataset.oeTranslationSaveSha;
+        }
+    }
+
+    updateTranslationsOnImageSaved({ imageEl }) {
+        if (this.imageTranslationsMap.has(imageEl)) {
+            for (const [attr, spanEl] of this.imageTranslationsMap.get(imageEl)) {
+                spanEl.textContent = imageEl.getAttribute(attr) || spanEl.textContent;
+            }
+            this.imageTranslationsMap.delete(imageEl);
         }
     }
 }
