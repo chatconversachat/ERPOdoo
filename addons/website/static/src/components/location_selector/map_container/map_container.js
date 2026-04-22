@@ -1,48 +1,34 @@
 import { useState } from "@web/owl2/utils";
-import {
-    LocationSchedule
-} from '@website_sale_stock/js/location_selector/location_schedule/location_schedule';
-import { Map } from '@website_sale_stock/js/location_selector/map/map';
-import { Component, onWillStart } from '@odoo/owl';
-import { AssetsLoadingError, loadCSS, loadJS } from '@web/core/assets';
-import { _t } from '@web/core/l10n/translation';
+import { LocationSchedule } from "../location_schedule/location_schedule";
+import { Map } from "../map/map";
+import { Component, onWillStart } from "@odoo/owl";
+import { AssetsLoadingError, loadCSS, loadJS } from "@web/core/assets";
+import { _t } from "@web/core/l10n/translation";
 
 export class MapContainer extends Component {
     static components = { LocationSchedule, Map };
-    static template = 'website_sale_stock.locationSelector.mapContainer';
+    static template = "website.locationSelector.mapContainer";
     static props = {
-        locations: {
-            type: Array,
-            element: {
-                type: Object,
-                values: {
-                    type: Object,
-                    shape: {
-                        id: String,
-                        name: String,
-                        openingHours: {
-                            type: Object,
-                            values: {
-                                type: Array,
-                                element: String,
-                                optional: true,
-                            },
-                        },
-                        street: String,
-                        city: String,
-                        zip_code: String,
-                        state: { type: String, optional: true },
-                        country_code: String,
-                        additional_data: { type: Object, optional: true },
-                        latitude: String,
-                        longitude: String,
-                    },
-                },
-            },
-        },
+        locations: Array,
+        pressControlToZoom: { type: Boolean, optional: true },
         selectedLocationId: [String, { value: false }],
         setSelectedLocation: Function,
-        validateSelection: Function,
+        setVisibleLocations: { type: Function, optional: true },
+        validateSelection: { Function, optional: true },
+        showDetailsTooltip: { type: Boolean, optional: true },
+        showDetailsTextArea: { type: Boolean, optional: true },
+        mapZoom: { type: String, optional: true },
+        showIndexes: Boolean,
+        showEmail: { type: Boolean, optional: true },
+        showImage: { type: Boolean, optional: true },
+        showPhone: { type: Boolean, optional: true },
+        showWebsite: { type: Boolean, optional: true },
+        showLocationNameOnMarkerHover: { type: Boolean, optional: true },
+    };
+    static defaultProps = {
+        showDetailsTooltip: false,
+        showDetailsTextArea: true,
+        mapZoom: "13",
     };
 
     setup() {
@@ -59,9 +45,9 @@ export class MapContainer extends Component {
              */
             try {
                 await Promise.all([
-                    loadJS('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'),
-                    loadCSS('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'),
-                ])
+                    loadJS("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"),
+                    loadCSS("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"),
+                ]);
                 this.state.shouldLoadMap = true;
             } catch (error) {
                 if (!(error instanceof AssetsLoadingError)) {
@@ -88,7 +74,7 @@ export class MapContainer extends Component {
      * @return {Object} The selected location.
      */
     get selectedLocation() {
-        return this.props.locations.find(l => String(l.id) === this.props.selectedLocationId);
+        return this.props.locations.find((l) => String(l.id) === this.props.selectedLocationId);
     }
 
     get errorMessage() {
@@ -97,6 +83,13 @@ export class MapContainer extends Component {
 
     get chooseLocationButtonLabel() {
         return _t("Choose this location");
+    }
+
+    get hasOpeningHours() {
+        return (
+            this.selectedLocation.opening_hours &&
+            Object.keys(this.selectedLocation.opening_hours).length > 0
+        );
     }
 
     get openingHoursLabel() {
