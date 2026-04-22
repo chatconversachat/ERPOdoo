@@ -4,6 +4,7 @@ import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { deserializeDateTime } from "@web/core/l10n/dates";
+import { is24HourFormat } from "@web/core/l10n/time";
 import { rpc, ConnectionLostError } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { formatFloatTime } from "@web/views/fields/formatters";
@@ -56,16 +57,16 @@ export class ActivityMenu extends Component {
 
         this.hoursToday = formatFloatTime(this.employee.hours_today, { numeric: true });
 
+        const timeFormateOptions = {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: !is24HourFormat(),
+        }
+
         this.attendancesToday = (this.employee.today_attendance_ids || []).map((att) => {
-            const checkIn = deserializeDateTime(att.check_in).toLocaleString({
-                hour: "2-digit",
-                minute: "2-digit",
-            });
+            const checkIn = deserializeDateTime(att.check_in).toLocaleString(timeFormateOptions);
             const checkOut = att.check_out
-                ? deserializeDateTime(att.check_out).toLocaleString({
-                      hour: "2-digit",
-                      minute: "2-digit",
-                  })
+                ? deserializeDateTime(att.check_out).toLocaleString(timeFormateOptions)
                 : null;
             const duration = att.check_out
                 ? att.worked_hours
