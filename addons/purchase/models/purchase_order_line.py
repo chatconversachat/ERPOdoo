@@ -112,12 +112,10 @@ class PurchaseOrderLine(models.Model):
         string="Parent Section Line",
         compute='_compute_parent_id',
     )
-    price_unit_last_computed_vals = fields.Json(
-        help="Technical field storing last computed values for price_unit computation",
+    # Technical field storing last computed values for price_unit computation.
+    price_unit_json = fields.Json(
         compute='_compute_price_unit_and_date_planned_and_name',
-        readonly=False,
         store=True,
-        default={},
     )
 
     @api.depends('product_qty', 'price_unit', 'tax_ids', 'discount')
@@ -400,7 +398,8 @@ class PurchaseOrderLine(models.Model):
             return
 
         # Reset date, price and quantity since _onchange_quantity will provide default values
-        self.price_unit = self.product_qty = self.price_unit_last_computed_vals['price_unit'] = 0.0
+        self.price_unit = self.product_qty = 0.0
+        self.price_unit_json = {}
 
         self._product_id_change()
 
@@ -485,29 +484,14 @@ class PurchaseOrderLine(models.Model):
                 price_unit = line.selected_seller_id.uom_id._compute_price(price_unit, line.uom_id)
                 line.discount = line.selected_seller_id.discount or 0.0
 
-            # No recomputation needed when price_unit has been manually changed, unless the uom or product changes
-            if line.price_unit and (
-                line.price_unit != (line.price_unit_last_computed_vals or {}).get('price_unit')
-            ) and (
-                line.uom_id.id == (line.price_unit_last_computed_vals or {}).get('uom_id')
-            ) and (
-                line.product_id.id == (line.price_unit_last_computed_vals or {}).get('product_id')
-            ):
-                continue
+            line.price_unit = line.product_id._get_line_price_unit(line, 'purchase', price_unit)
 
-            price_from_product_opposite_tax_mode = line.product_id._get_opposite_tax_mode_price(line, price_unit)
-            product_tax_mode = line.company_id.account_price_include
-            if product_tax_mode == line.document_tax_mode:
-                line.price_unit = price_unit
-            else:
-                line.price_unit = price_from_product_opposite_tax_mode
-
-            line.price_unit_last_computed_vals = {
-                    'price_unit': line.price_unit,
-                    'product_id': line.product_id.id,
-                    'uom_id': line.uom_id.id,
-                    'document_tax_mode': line.document_tax_mode,
-                }
+            line.price_unit_json = {
+                'price_unit': line.price_unit,
+                'uom_id': line.product_uom_id.id,
+                'product_id': line.product_id.id,
+                'document_tax_mode': line.document_tax_mode,
+            }
 
     @api.depends('product_id')
     def _compute_translated_product_name(self):

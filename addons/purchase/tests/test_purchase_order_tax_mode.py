@@ -63,6 +63,6 @@ class TestPurchaseOrderTaxMode(TestDocumentTaxModeCommon):
         purchase_order = self.purchase_order_one_line_with_product
         self._test_tax_mode_change_uom_change_manual_price_unit_with_product(purchase_order, 'purchase_order')
 
-    def test_purchase_order_tax_mode_change_add_tax_with_product(self):
+    def test_purchase_order_tax_mode_change_add_tax_manual_price_unit_with_product(self):
         purchase_order = self.purchase_order_one_line_with_product
-        self._test_tax_mode_change_add_tax_with_product(purchase_order, 'purchase_order')
+        self._test_tax_mode_change_add_tax_manual_price_unit_with_product(purchase_order, 'purchase_order')
