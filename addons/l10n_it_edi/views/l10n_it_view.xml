@@ -112,7 +112,7 @@
                 <xpath expr="//header" position="inside">
                     <button name="action_l10n_it_edi_send"
                             type="object"
-                            string="Send Tax Integration"
+                            string="Send To SDI"
                             invisible="state != 'posted' or not l10n_it_edi_is_self_invoice or is_move_sent or country_code != 'IT'"
                             data-hotkey="y"/>
                 </xpath>
