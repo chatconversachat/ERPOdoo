@@ -323,6 +323,230 @@ class TestEdiZatca(TestSaEdiCommon):
                         move=refund_invoice,
                     )
 
+<<<<<<< 5fe4ccd907ec534348ad7f1ddcf084a9e5313722
+||||||| 2eccd193821e88bd3de27aecff49fac5a9f62eef
+    @freeze_time('2022-09-05')
+    def test_invoice_with_downpayment_individual_negative_zero(self):
+        """
+        Test invoice generation with downpayment scenarios.
+        In this scenario, the final downpayment create a -0.00 in the PayableAmount (BT-115).
+        This test if it was handled. Otherwise it won't match the QRCode BT-115 and therefore will be refused by ZATCA.
+        """
+        if 'sale' not in self.env["ir.module.module"]._installed():
+            self.skipTest("Sale module is not installed")
+
+        def get_order_line(amount):
+            return {
+                'product_id': self.product_a.id,
+                'price_unit': amount,
+                'product_uom_qty': 1,
+                'tax_id': [Command.set(tax_15_included.ids)],
+            }
+
+        # Helper to test generated files
+        saudi_pricelist = self.env['product.pricelist'].create({
+            'name': 'SAR',
+            'currency_id': self.env.ref('base.SAR').id
+        })
+        tax_15_included = self.env['account.tax'].create({
+            'name': '15% included',
+            'amount': 15,
+            'price_include': True,
+        })
+        self.partner_sa.company_type = 'person'
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner_sa.id,
+            'pricelist_id': saudi_pricelist.id,
+            'order_line': [
+                Command.create(line_vals) for line_vals in [
+                    get_order_line(225.40),
+                    get_order_line(180),
+                    get_order_line(300),
+                    get_order_line(-101.43),  # This line will create a -0.00 in the final invoice
+                ]
+            ]
+        })
+        sale_order.action_confirm()
+        # Context for wizards
+        context = {
+            'active_model': 'sale.order',
+            'active_ids': sale_order.ids,
+            'default_journal_id': self.customer_invoice_journal.id,
+        }
+
+        # Create downpayment invoice
+        downpayment_wizard = self.env['sale.advance.payment.inv'].with_context(context).create({
+            'advance_payment_method': 'percentage',
+            'amount': 100,
+            'deposit_taxes_id': [Command.set(tax_15_included.ids)],
+        })
+        downpayment = downpayment_wizard._create_invoices(sale_order)
+        downpayment.invoice_date_due = '2022-09-22'
+        # Create final invoice
+        final_wizard = self.env['sale.advance.payment.inv'].with_context(context).create({})
+        final = final_wizard._create_invoices(sale_order)
+        final.invoice_date_due = '2022-09-22'
+        # Test invoices
+        for move, test_file in [
+            (downpayment, "downpayment_invoice_minus_zero"),
+            (final, "final_invoice_minus_zero"),
+        ]:
+            with self.subTest(move=move, test_file=test_file):
+                self._test_document_generation(
+                    test_file_path=f'l10n_sa_edi/tests/test_files/{test_file}.xml',
+                    expected_xpath=self.invoice_applied_xpath,
+                    freeze_time_at='2022-09-05',
+                    move=move,
+                )
+
+=======
+    @freeze_time('2022-09-05')
+    def test_invoice_with_downpayment_individual_negative_zero(self):
+        """
+        Test invoice generation with downpayment scenarios.
+        In this scenario, the final downpayment create a -0.00 in the PayableAmount (BT-115).
+        This test if it was handled. Otherwise it won't match the QRCode BT-115 and therefore will be refused by ZATCA.
+        """
+        if 'sale' not in self.env["ir.module.module"]._installed():
+            self.skipTest("Sale module is not installed")
+
+        def get_order_line(amount):
+            return {
+                'product_id': self.product_a.id,
+                'price_unit': amount,
+                'product_uom_qty': 1,
+                'tax_id': [Command.set(tax_15_included.ids)],
+            }
+
+        # Helper to test generated files
+        saudi_pricelist = self.env['product.pricelist'].create({
+            'name': 'SAR',
+            'currency_id': self.env.ref('base.SAR').id
+        })
+        tax_15_included = self.env['account.tax'].create({
+            'name': '15% included',
+            'amount': 15,
+            'price_include': True,
+        })
+        self.partner_sa.company_type = 'person'
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner_sa.id,
+            'pricelist_id': saudi_pricelist.id,
+            'order_line': [
+                Command.create(line_vals) for line_vals in [
+                    get_order_line(225.40),
+                    get_order_line(180),
+                    get_order_line(300),
+                    get_order_line(-101.43),  # This line will create a -0.00 in the final invoice
+                ]
+            ]
+        })
+        sale_order.action_confirm()
+        # Context for wizards
+        context = {
+            'active_model': 'sale.order',
+            'active_ids': sale_order.ids,
+            'default_journal_id': self.customer_invoice_journal.id,
+        }
+
+        # Create downpayment invoice
+        downpayment_wizard = self.env['sale.advance.payment.inv'].with_context(context).create({
+            'advance_payment_method': 'percentage',
+            'amount': 100,
+            'deposit_taxes_id': [Command.set(tax_15_included.ids)],
+        })
+        downpayment = downpayment_wizard._create_invoices(sale_order)
+        downpayment.invoice_date_due = '2022-09-22'
+        # Create final invoice
+        final_wizard = self.env['sale.advance.payment.inv'].with_context(context).create({})
+        final = final_wizard._create_invoices(sale_order)
+        final.invoice_date_due = '2022-09-22'
+        # Test invoices
+        for move, test_file in [
+            (downpayment, "downpayment_invoice_minus_zero"),
+            (final, "final_invoice_minus_zero"),
+        ]:
+            with self.subTest(move=move, test_file=test_file):
+                self._test_document_generation(
+                    test_file_path=f'l10n_sa_edi/tests/test_files/{test_file}.xml',
+                    expected_xpath=self.invoice_applied_xpath,
+                    freeze_time_at='2022-09-05',
+                    move=move,
+                )
+
+    @freeze_time('2022-09-05')
+    def test_invoice_with_reversed_downpayment_invoice(self):
+        """ SO with a reversed downpayment + a new downpayment must
+        not crash when generating the ZATCA XML of the final invoice.
+        """
+        if 'sale' not in self.env["ir.module.module"]._installed():
+            self.skipTest("Sale module is not installed")
+
+        saudi_pricelist = self.env['product.pricelist'].create({
+            'name': 'SAR',
+            'currency_id': self.env.ref('base.SAR').id,
+        })
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner_sa.id,
+            'pricelist_id': saudi_pricelist.id,
+            'order_line': [Command.create({
+                'product_id': self.product_a.id,
+                'price_unit': 1000,
+                'product_uom_qty': 1,
+                'tax_id': [Command.set(self.tax_15.ids)],
+            })],
+        })
+        sale_order.action_confirm()
+
+        context = {
+            'active_model': 'sale.order',
+            'active_ids': [sale_order.id],
+            'active_id': sale_order.id,
+            'default_journal_id': self.customer_invoice_journal.id,
+        }
+
+        # Mark the product SOL as delivered so the final invoice contains it.
+        sale_order.order_line.filtered(lambda l: not l.is_downpayment).qty_delivered = 1
+
+        # 1. First downpayment, then reverse it through the Credit Note
+        dp1_wizard = self.env['sale.advance.payment.inv'].with_context(context).create({
+            'advance_payment_method': 'fixed',
+            'fixed_amount': 115,
+        })
+        dp1 = dp1_wizard._create_invoices(sale_order)
+        dp1.invoice_date_due = '2022-09-22'
+        dp1.action_post()
+
+        reversal_wizard = self.env['account.move.reversal'].with_context(
+            active_model='account.move',
+            active_ids=dp1.ids,
+        ).create({
+            'journal_id': dp1.journal_id.id,
+            'reason': 'Repro opw-6116265',
+        })
+        reversal_wizard.reverse_moves(is_modify=True)
+        self.assertEqual(dp1.payment_state, 'reversed')
+
+        # 2. DP2 is the draft produced by the reversal wizard; post it.
+        dp2 = reversal_wizard.new_move_ids
+        self.assertEqual(len(dp2), 1)
+        dp2.invoice_date_due = '2022-09-22'
+        dp2.action_post()
+
+        # 3. Final invoice — should not raise "Expected singleton" during XML generation
+        final_wizard = self.env['sale.advance.payment.inv'].with_context(context).create({})
+        final = final_wizard._create_invoices(sale_order)
+        final.invoice_line_ids.filtered('is_downpayment').name = 'Down Payment'
+        final.invoice_date_due = '2022-09-22'
+        final.action_post()
+        final.l10n_sa_confirmation_datetime = datetime.now()
+
+        # Must not raise: previously crashed with "Expected singleton: account.move(dp1, dp2)"
+        final._l10n_sa_generate_unsigned_data()
+        generated_file = self.env['account.edi.format']._l10n_sa_generate_zatca_template(final)
+        self.assertIn(dp2.name, generated_file.decode() if isinstance(generated_file, bytes) else generated_file)
+
+>>>>>>> 5791822dd15ff92977a62c8e5bd879e47760a6fe
     def testInvoiceWithRetention(self):
         """Test standard invoice generation."""
 
