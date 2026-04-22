@@ -75,6 +75,10 @@ class AccountMove(models.Model):
         "Valor Añadido. Artículo 80. Modificación de la base imponible.",
         copy=False,
     )
+    l10n_es_tbai_original_invoice_date = fields.Date(
+        string="Original Invoice Date (TicketBAI)",
+        copy=False,
+    )
     l10n_es_tbai_reversed_ids = fields.Many2many(
         'account.move', 'account_move_tbai_reversed_moves', 'refund_id', 'reversed_move_id',
         string="Refunded Vendor Bills",
@@ -314,12 +318,14 @@ class AccountMove(models.Model):
         }
 
     def _l10n_es_tbai_get_credit_note_values(self):
+        reversed_entry = self.reversed_entry_id
+        fallback_refunded_name = self.original_invoice_credited if 'original_invoice_credited' in self._fields else False
         return {
             'is_refund': self.move_type == 'out_refund',
             'refund_reason': self.l10n_es_tbai_refund_reason,
-            'refunded_doc': self.reversed_entry_id.l10n_es_tbai_post_document_id,
-            'refunded_doc_invoice_date': self.reversed_entry_id.invoice_date if self.reversed_entry_id else False,
-            'refunded_name': self.reversed_entry_id.name if self.reversed_entry_id else False,
+            'refunded_doc': reversed_entry.l10n_es_tbai_post_document_id,
+            'refunded_doc_invoice_date': reversed_entry.invoice_date if reversed_entry else self.l10n_es_tbai_original_invoice_date,
+            'refunded_name': reversed_entry.name if reversed_entry else fallback_refunded_name,
         }
 
     def _l10n_es_tbai_get_vendor_bill_values_batuz(self):
