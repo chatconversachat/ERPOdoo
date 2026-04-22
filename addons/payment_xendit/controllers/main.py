@@ -5,13 +5,13 @@ import pprint
 
 from werkzeug.exceptions import Forbidden
 
-from odoo import http
+from odoo import _, http
 from odoo.exceptions import ValidationError
 from odoo.http import request
-from odoo.tools import consteq, str2bool
+from odoo.tools import consteq, str2bool, float_round
 
 from odoo.addons.payment import utils as payment_utils
-
+from odoo.addons.payment_xendit import const
 
 _logger = logging.getLogger(__name__)
 
@@ -22,7 +22,7 @@ class XenditController(http.Controller):
     _return_url = '/payment/xendit/return'
 
     @http.route('/payment/xendit/payment', type='json', auth='public')
-    def xendit_payment(self, reference, token_ref, auth_id=None):
+    def xendit_payment(self, reference, token_ref, access_token, auth_id=None):
         """ Make a payment by token request and handle the response.
 
         :param str reference: The reference of the transaction.
@@ -31,6 +31,13 @@ class XenditController(http.Controller):
         :return: None
         """
         tx_sudo = request.env['payment.transaction'].sudo().search([('reference', '=', reference)])
+        if tx_sudo.currency_id.name in const.CURRENCY_DECIMALS:
+            rounding = const.CURRENCY_DECIMALS.get(tx_sudo.currency_id.name)
+        else:
+            rounding = tx_sudo.currency_id.decimal_places
+        rounded_amount = float_round(tx_sudo.amount, rounding, rounding_method='DOWN')
+        if not payment_utils.check_access_token(access_token, reference, rounded_amount):
+            raise ValidationError(_("Received tampered payment request data."))
         tx_sudo._xendit_create_charge(token_ref, auth_id=auth_id)
 
     @http.route(_webhook_url, type='http', methods=['POST'], auth='public', csrf=False)
