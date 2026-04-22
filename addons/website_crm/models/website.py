@@ -12,9 +12,9 @@ class Website(models.Model):
             return [('use_opportunities', '=', True)]
         return [('use_leads', '=', True)]
 
+    # TODO master: remove both fields, no longer used
     crm_default_team_id = fields.Many2one(
         'crm.team', string='Default Sales Teams',
-        default=lambda self: self.env['crm.team'].search([], limit=1),
         domain=lambda self: self._get_crm_default_team_domain(),
         help='Default Sales Team for new leads created through the Contact Us form.')
     crm_default_user_id = fields.Many2one(
