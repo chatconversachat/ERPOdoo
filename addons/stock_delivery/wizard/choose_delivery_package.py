@@ -25,6 +25,8 @@ class ChooseDeliveryPackage(models.TransientModel):
             move_line_ids = rec.picking_id._package_move_lines(
                 batch_pack=self.env.context.get('batch_pack')
             )
+            if (active_ids := self.env.context.get('active_ids')):
+                move_line_ids = move_line_ids.browse(active_ids)
             # Add package weights to shipping weight, package base weight is defined in package.type
             total_weight = rec.delivery_package_type_id.base_weight or 0.0
             for ml in move_line_ids:
