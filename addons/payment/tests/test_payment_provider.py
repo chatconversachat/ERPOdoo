@@ -17,26 +17,23 @@ from odoo.addons.payment.tests.common import PaymentCommon
 class TestPaymentProvider(PaymentCommon):
     def test_changing_provider_state_archives_tokens(self):
         """Test that all active tokens of a provider are archived when its state is changed."""
-        for old_state in ("enabled", "test"):  # No need to check when the provided was disabled.
-            for new_state in ("enabled", "test", "disabled"):
-                if old_state != new_state:  # No need to check when the state is unchanged.
-                    self.provider.state = old_state
-                    token = self._create_token()
-                    self.provider.state = new_state
-                    self.assertFalse(token.active)
+        self.provider.is_test = True
+        token = self._create_token()
+        self.provider.is_test = False
+        self.assertFalse(token.active)
 
     def test_enabling_provider_activates_default_payment_methods(self):
         """Test that the default payment methods of a provider are activated when it is
-        enabled."""
+        installed."""
         self.payment_methods.active = False
-        for new_state in ("enabled", "test"):
-            self.provider.state = "disabled"
+        for new_state in ("installed", "to_install"):
+            self.provider.module_state = "uninstalled"
             with patch(
                 "odoo.addons.payment.models.payment_provider.PaymentProvider"
                 "._get_default_payment_method_codes",
                 return_value={self.payment_method_code},
             ):
-                self.provider.state = new_state
+                self.provider.module_state = new_state
                 self.assertTrue(self.payment_methods.active)
 
     def test_enabling_manual_capture_provider_activates_compatible_default_pms(self):
@@ -47,7 +44,6 @@ class TestPaymentProvider(PaymentCommon):
             "code": "pm_with_manual_capture",
             "support_manual_capture": "full_only",
         })
-        self.provider.state = "disabled"
         self.provider.capture_manually = True
         self.provider.payment_method_ids = [
             Command.set([self.payment_method.id, payment_method_with_manual_capture.id])
@@ -59,43 +55,43 @@ class TestPaymentProvider(PaymentCommon):
             "._get_default_payment_method_codes",
             return_value=default_codes,
         ):
-            self.provider.state = "test"
+            self.provider.is_test = True
             self.assertFalse(self.payment_methods.active)
             self.assertTrue(payment_method_with_manual_capture.active)
 
-    def test_disabling_provider_deactivates_default_payment_methods(self):
+    def test_uninstalling_provider_deactivates_default_payment_methods(self):
         """Test that the default payment methods of a provider are deactivated when it is
-        disabled."""
+        uninstalled."""
         self.payment_methods.active = True
-        for old_state in ("enabled", "test"):
-            self.provider.state = old_state
-            with patch(
-                "odoo.addons.payment.models.payment_provider.PaymentProvider"
-                "._get_default_payment_method_codes",
-                return_value=self.payment_method_code,
-            ):
-                self.provider.state = "disabled"
-                self.assertFalse(self.payment_methods.active)
+
+        self.provider.module_state = "installed"
+        with patch(
+            "odoo.addons.payment.models.payment_provider.PaymentProvider"
+            "._get_default_payment_method_codes",
+            return_value=self.payment_method_code,
+        ):
+            self.provider.module_state = "uninstalled"
+            self.assertFalse(self.payment_methods.active)
 
     def test_enabling_provider_activates_processing_cron(self):
         """Test that the post-processing cron is activated when a provider is enabled."""
         self.env["payment.provider"].search([]).state = "disabled"  # Reset providers' state.
         post_processing_cron = self.env.ref("payment.cron_post_process_payment_tx")
-        for enabled_state in ("enabled", "test"):
-            post_processing_cron.active = False  # Reset the cron's active field.
-            self.provider.state = "disabled"  # Prepare the dummy provider for enabling.
-            self.provider.state = enabled_state
-            self.assertTrue(post_processing_cron.active)
+        post_processing_cron.active = False  # Reset the cron's active field.
+        self.provider.module_state = "uninstalled"  # Prepare the dummy provider for enabling.
+        self.provider.module_state = "installed"
+        self.assertTrue(post_processing_cron.active)
 
-    def test_disabling_provider_deactivates_processing_cron(self):
-        """Test that the post-processing cron is deactivated when a provider is disabled."""
-        self.env["payment.provider"].search([]).state = "disabled"  # Reset providers' state.
+    def test_uninstalling_provider_deactivates_processing_cron(self):
+        """Test that the post-processing cron is deactivated when a provider is uninstalled."""
+        self.env[
+            "payment.provider"
+        ].search([]).module_state = "uninstalled"  # Reset providers' state.
         post_processing_cron = self.env.ref("payment.cron_post_process_payment_tx")
-        for enabled_state in ("enabled", "test"):
-            post_processing_cron.active = True  # Reset the cron's active field.
-            self.provider.state = enabled_state  # Prepare the dummy provider for disabling.
-            self.provider.state = "disabled"
-            self.assertFalse(post_processing_cron.active)
+        post_processing_cron.active = True  # Reset the cron's active field.
+        self.provider.module_state = "installed"  # Prepare the dummy provider for disabling.
+        self.provider.module_state = "uninstalled"
+        self.assertFalse(post_processing_cron.active)
 
     def test_published_provider_compatible_with_all_users(self):
         """Test that a published provider is always available to all users."""
@@ -452,8 +448,14 @@ class TestPaymentProvider(PaymentCommon):
     def test_parsing_non_json_response_falls_back_to_text_response(self):
         """Test that a non-JSON response is smoothly parsed as a text response."""
         with (
-            MockHTTPClient(return_status=502, return_body=b"<html><body>Cloudflare Error</body></html>"),
-            patch.object(self.env.registry["payment.provider"], "_build_request_url", return_value="https://example.com/dummy"),
+            MockHTTPClient(
+                return_status=502, return_body=b"<html><body>Cloudflare Error</body></html>"
+            ),
+            patch.object(
+                self.env.registry["payment.provider"],
+                "_build_request_url",
+                return_value="https://example.com/dummy",
+            ),
             patch(
                 "odoo.addons.payment.models.payment_provider.PaymentProvider._parse_response_error",
                 new=lambda _self, response_: response_.json(),
