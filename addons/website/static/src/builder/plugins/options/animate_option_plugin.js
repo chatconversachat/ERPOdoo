@@ -58,7 +58,8 @@ export class AnimateOptionPlugin extends Plugin {
                 isAvailable: isHtmlContentSupported,
             },
         ],
-        system_classes: ["o_animating"],
+        system_classes: ["o_animating", "o_wanim_overflow_xy_hidden"],
+        system_style_properties: ["animation-name"],
         builder_actions: {
             SetAnimationModeAction,
             SetAnimateIntensityAction,
