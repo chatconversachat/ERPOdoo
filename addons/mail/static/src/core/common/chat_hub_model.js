@@ -82,7 +82,7 @@ export class ChatHub extends Record {
         await this.initPromise;
         const promises = [];
         for (const chatWindow of [...this.opened, ...this.folded]) {
-            promises.push(chatWindow.requestClose({ notifyState: false }));
+            promises.push(chatWindow.requestClose());
         }
         await Promise.all(promises);
         this.save(); // sync only once at the end
