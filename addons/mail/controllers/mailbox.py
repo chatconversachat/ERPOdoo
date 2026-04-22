@@ -13,16 +13,45 @@ class MailboxController(http.Controller):
         messages = res.pop("messages")
         # sudo: bus.bus: reading non-sensitive last id
         bus_last_id = request.env["bus.bus"].sudo()._bus_last_id()
-        store = Store().add(
+        store = Store()
+        store.add(
             messages,
             extra_fields=[
-                Store.One("thread", [
-                    # sudo: mail.thread: users can read their own message_needaction_counter on the thread
-                    Store.Attr("message_needaction_counter", sudo=True),
-                    Store.Attr("message_needaction_counter_bus_id", bus_last_id)
-                ], as_thread=True)
+                Store.One(
+                    "thread",
+                    [
+                        # sudo: mail.thread: users can read their own message_needaction_counter on the thread
+                        Store.Attr("message_needaction_counter", sudo=True),
+                        Store.Attr("message_needaction_counter_bus_id", bus_last_id),
+                        Store.Attr(
+                            "hasWriteAccess",
+                            lambda thread: thread.sudo(False).has_access("write"),
+                            predicate=lambda thread: store.target.is_current_user(
+                                self.env
+                            ),
+                        ),
+                        Store.Attr(
+                            "hasReadAccess",
+                            lambda thread: thread.sudo(False).has_access("read"),
+                            predicate=lambda thread: store.target.is_current_user(
+                                self.env
+                            ),
+                        ),
+                        Store.Attr(
+                            "canPostOnReadonly",
+                            lambda thread: thread._mail_get_operation_for_mail_message_operation(
+                                "create"
+                            ).get(thread)
+                            == "read",
+                            predicate=lambda thread: store.target.is_current_user(
+                                self.env
+                            ),
+                        ),
+                    ],
+                    as_thread=True,
+                )
             ],
-            add_followers=True
+            add_followers=True,
         )
         return {
             **res,

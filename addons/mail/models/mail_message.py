@@ -1339,7 +1339,9 @@ class MailMessage(models.Model):
                     [
                         Store.Attr(
                             "modelName",
-                            lambda thread: self.env["ir.model"]._get(thread._name).display_name,
+                            lambda thread: self.env["ir.model"]
+                            ._get(thread._name)
+                            .display_name,
                         ),
                         "display_name",
                     ],
