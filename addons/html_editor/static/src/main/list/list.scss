@@ -36,3 +36,9 @@ ul.o_checklist {
         }
     }
 }
+
+*:has(> .float-start) {
+    & ~ ul, & ~ ol {
+        float: inline-start;
+    }
+}
