@@ -147,6 +147,29 @@ class AccountMove(models.Model):
     # BUSINESS LOGIC
     # -------------------------------------------------------------------------
 
+    def action_l10n_es_sii_send_in_batch(self):
+        """ Groups selected invoices and sends them to SII via dictionary mapping. """
+        moves = self.filtered(lambda m: m.l10n_es_edi_is_required and m.state == 'posted')
+        batches = defaultdict(lambda: self.env['account.move'])
+
+        for move in moves:
+            batches[(move.company_id, move.is_sale_document(), 'A1' if move.l10n_es_edi_csv else 'A0')] |= move
+
+        for (company, is_sale, comm_type), batch_moves in batches.items():
+
+            move_payloads = {}
+            for move in batch_moves:
+                errors = move._l10n_es_sii_check_move_configuration()
+                if errors:
+                    move.message_post(body=self.env._("SII Configuration Error: %s") % "\n".join(errors))
+                    continue
+                move_payloads[move] = move._l10n_es_edi_get_invoices_info()[0]
+
+            if move_payloads:
+                self.env['l10n_es_edi_sii.document']._send_batch_to_sii(
+                    company, is_sale, comm_type, move_payloads
+                )
+
     def _send_l10n_es_sii_document(self, cancel=False):
         """ Creates doc, calls webservice and updates states. """
         self.ensure_one()
