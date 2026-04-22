@@ -42,6 +42,16 @@ class WebsiteSaleForm(WebsiteForm):
 
         return json.dumps({'id': order_sudo.id})
 
+    def _handle_website_form(self, model_name, **kwargs):
+        if model_name == 'res.partner':
+            parent_name = kwargs.get('parent_name')
+            if parent_name:
+                partner_id = request.env['res.partner'].search([('name', '=', parent_name)])
+                if not partner_id:
+                    partner_id = request.env['res.partner'].sudo().create({'name': parent_name})
+                kwargs['parent_id'] = partner_id.id
+        return super()._handle_website_form(model_name, **kwargs)
+
 
 class Website(main.Website):
 
