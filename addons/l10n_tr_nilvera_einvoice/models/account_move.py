@@ -1,7 +1,10 @@
 import uuid
+from datetime import datetime
+from urllib.parse import quote, urlencode, urlparse
+from zoneinfo import ZoneInfo
+
 from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
-from urllib.parse import quote, urlencode, urlparse
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
@@ -225,7 +228,10 @@ class AccountMove(models.Model):
         with _get_nilvera_client(self.env.company) as client:
             endpoint = f"/{invoice_channel}/{quote(document_category)}"
             start_date = self._get_nilvera_last_fetch_date(invoice_channel, journal_type)
-            end_date = fields.Datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+
+            # Nilvera expects datetimes in TR timezone. Convert end_date to Europe/Istanbul
+            # to avoid missing recently created documents due to timezone mismatch.
+            end_date = datetime.now(tz=ZoneInfo('Europe/Istanbul')).strftime("%Y-%m-%dT%H:%M:%S")
             page = 1
 
             # We filter documents by their CreatedDate on Nilvera, which represents when the document was created on
