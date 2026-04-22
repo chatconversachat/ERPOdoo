@@ -380,7 +380,50 @@ export class FormatPlugin extends Plugin {
                         isContentEditable(n)
                 )
         );
+<<<<<<< b6b40bc733bbcf2577b568368639a313689fd75e
         const unformattedTextNodes = selectedTextNodes.filter((n) => !formattedNodes.has(n));
+||||||| 88e9cc8697910ea88c1c8289f3c517073ef617c4
+        const unformattedTextNodes = selectedTextNodes.filter((n) => {
+            const listItem = closestElement(n, "li");
+            if (listItem && this.dependencies.selection.areNodeContentsFullySelected(listItem)) {
+                const hasFontSizeStyle =
+                    formatName === "setFontSizeClassName"
+                        ? listItem.classList.contains(formatProps?.className)
+                        : listItem.style.fontSize;
+                return !hasFontSizeStyle;
+            }
+            return true;
+        });
+
+        const tagetedFieldNodes = new Set(
+            this.dependencies.selection
+                .getTargetedNodes()
+                .map((n) => closestElement(n, "*[t-field],*[t-out],*[t-esc]"))
+                .filter(Boolean)
+        );
+=======
+        const unformattedTextNodes = selectedTextNodes.filter((n) => {
+            if (!(this.checkPredicates("is_formattable_node_predicates", n) ?? true)) {
+                return false;
+            }
+            const listItem = closestElement(n, "li");
+            if (listItem && this.dependencies.selection.areNodeContentsFullySelected(listItem)) {
+                const hasFontSizeStyle =
+                    formatName === "setFontSizeClassName"
+                        ? listItem.classList.contains(formatProps?.className)
+                        : listItem.style.fontSize;
+                return !hasFontSizeStyle;
+            }
+            return true;
+        });
+
+        const tagetedFieldNodes = new Set(
+            this.dependencies.selection
+                .getTargetedNodes()
+                .map((n) => closestElement(n, "*[t-field],*[t-out],*[t-esc]"))
+                .filter(Boolean)
+        );
+>>>>>>> a5b22a2dfda95cad5e2edf2e74385afe72bc7fcc
         const formatSpec = formatsSpecs[formatName];
         for (const node of unformattedTextNodes) {
             const inlineAncestors = [];

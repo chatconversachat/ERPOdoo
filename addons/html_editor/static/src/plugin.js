@@ -40,10 +40,16 @@ export class Plugin {
         this.triggerAsync = context.triggerAsync;
         /** @type { EditorContext['delegateTo'] } **/
         this.delegateTo = context.delegateTo;
+<<<<<<< b6b40bc733bbcf2577b568368639a313689fd75e
         /** @type { EditorContext['processThrough'] } **/
         this.processThrough = context.processThrough;
         /** @type { EditorContext['checkPredicates'] } **/
         this.checkPredicates = context.checkPredicates;
+||||||| 88e9cc8697910ea88c1c8289f3c517073ef617c4
+=======
+        /** @type { EditorContext['checkPredicates'] } **/
+        this.checkPredicates = context.checkPredicates;
+>>>>>>> a5b22a2dfda95cad5e2edf2e74385afe72bc7fcc
 
         this._cleanups = [];
         this.isDestroyed = false;

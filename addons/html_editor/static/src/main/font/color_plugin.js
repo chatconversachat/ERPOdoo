@@ -218,6 +218,33 @@ export class ColorPlugin extends Plugin {
                 ) {
                     return false;
                 }
+<<<<<<< b6b40bc733bbcf2577b568368639a313689fd75e
+||||||| 88e9cc8697910ea88c1c8289f3c517073ef617c4
+                if (mode === "backgroundColor" && color) {
+                    return !closestElement(node, "table.o_selected_table");
+                }
+                if (closestElement(node).classList.contains("o_default_color")) {
+                    return false;
+                }
+                const li = closestElement(node, "li");
+                if (li && color && this.dependencies.selection.areNodeContentsFullySelected(li)) {
+                    return rgbaToHex(li.style.color).toLowerCase() !== hexColor;
+                }
+=======
+                if (!(this.checkPredicates("is_formattable_node_predicates", node) ?? true)) {
+                    return false;
+                }
+                if (mode === "backgroundColor" && color) {
+                    return !closestElement(node, "table.o_selected_table");
+                }
+                if (closestElement(node).classList.contains("o_default_color")) {
+                    return false;
+                }
+                const li = closestElement(node, "li");
+                if (li && color && this.dependencies.selection.areNodeContentsFullySelected(li)) {
+                    return rgbaToHex(li.style.color).toLowerCase() !== hexColor;
+                }
+>>>>>>> a5b22a2dfda95cad5e2edf2e74385afe72bc7fcc
                 return true;
             })
             .map((node) => findTopMostDecoration(node));

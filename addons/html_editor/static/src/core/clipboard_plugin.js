@@ -210,10 +210,24 @@ export class ClipboardPlugin extends Plugin {
         // refresh selection after potential changes from `before_paste` handlers
         selection = this.dependencies.selection.getEditableSelection();
 
+<<<<<<< b6b40bc733bbcf2577b568368639a313689fd75e
         this.handlePasteUnsupportedHtml(selection, ev.clipboardData) ||
             this.handlePasteOdooEditorHtml(selection, ev.clipboardData) ||
             this.handlePasteHtml(selection, ev.clipboardData) ||
             this.handlePasteText(selection, ev.clipboardData);
+||||||| 88e9cc8697910ea88c1c8289f3c517073ef617c4
+        this.handlePasteUnsupportedHtml(selection, ev.clipboardData) ||
+            this.handlePasteOdooEditorHtml(ev.clipboardData) ||
+            this.handlePasteHtml(selection, ev.clipboardData) ||
+            this.handlePasteText(selection, ev.clipboardData);
+=======
+        if (!this.delegateTo("paste_overrides", selection, ev.clipboardData)) {
+            this.handlePasteUnsupportedHtml(selection, ev.clipboardData) ||
+                this.handlePasteOdooEditorHtml(ev.clipboardData) ||
+                this.handlePasteHtml(selection, ev.clipboardData) ||
+                this.handlePasteText(selection, ev.clipboardData);
+        }
+>>>>>>> a5b22a2dfda95cad5e2edf2e74385afe72bc7fcc
 
         this.trigger("on_pasted_handlers", selection);
         this.dependencies.history.addStep();
