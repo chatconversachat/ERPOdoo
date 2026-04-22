@@ -269,6 +269,63 @@ QUnit.module('partner_autocomplete', {
         }
     });
 
+    QUnit.test("res_partner_many2one: IAP quick-create does not add tags (no add_tags RPC, no category_id on save)", async function (assert) {
+        assert.expect(4);
+        makeViewParams.serverData.models["res.partner"].fields.category_id = {
+            string: "Tags",
+            type: "many2many",
+            relation: "res.partner.category",
+            searchable: true,
+        };
+        makeViewParams.serverData.models["res.partner.category"] = {
+            fields: {
+                name: { string: "Name", type: "char", searchable: true },
+                color: { string: "Color", type: "integer", searchable: true },
+            },
+            records: [],
+        };
+        const baseMock = makeViewParams.mockRPC;
+        makeViewParams.mockRPC = async function (route, rpcParams) {
+            const { method, args, model } = rpcParams;
+            if (method === "iap_partner_autocomplete_add_tags") {
+                assert.ok(false, "iap_partner_autocomplete_add_tags must not run (tags must not be created from UNSPSC)");
+            }
+            if (method === "web_save" && model === "res.partner" && args[0].length === 0 && args[1]) {
+                assert.strictEqual(
+                    args[1].category_id,
+                    undefined,
+                    "Quick-create save must not set category_id from DnB UNSPSC"
+                );
+                assert.step("web_save_create");
+            }
+            const result = await baseMock.call(this, route, rpcParams);
+            if (route === "/web/dataset/call_kw/res.partner/enrich_by_duns") {
+                return {
+                    ...result,
+                    unspsc_codes: [["11111", "Test UNSPSC Label"]],
+                };
+            }
+            return result;
+        };
+        await makeView(makeViewParams);
+
+        await editSelect(target, "[name='company_type'] > select", '"individual"');
+
+        const companyInput = target.querySelector("[name='parent_id'] input");
+        const autocompleteContainer = companyInput.parentElement;
+        await click(companyInput, null);
+        await editInputNoChangeEvent(companyInput, "company");
+        await click(autocompleteContainer.querySelectorAll("ul li.partner_autocomplete_dropdown_many2one")[0], null);
+
+        assert.ok(
+            target.querySelector(".modal-content"),
+            "Create-partner dialog should open after selecting an IAP suggestion"
+        );
+
+        await click(target.querySelector(".modal .o_form_button_save"));
+        assert.verifySteps(["web_save_create"]);
+    });
+
     QUnit.test("Partner autocomplete : Company type = Company / Name search", async function (assert) {
         assert.expect(11);
         await makeView(makeViewParams);
