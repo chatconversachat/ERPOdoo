@@ -1,0 +1,14 @@
+.o-mail-DiscussAvatar.o-isBrowserSafari g {
+    // Safari bug: it doesn't like opacity on foreignobject
+    // https://github.com/bkrem/react-d3-tree/issues/284
+    // https://bugs.webkit.org/show_bug.cgi?id=23113
+    // Trick here is moving the opacity classname to the parent svg, which is ok
+    @each $opacity_class, $opacity_value in ("opacity-25": .25, "opacity-50": .5, "opacity-75": .75) {
+        &:has(foreignObject .#{$opacity_class}) {
+            opacity: #{$opacity_value};
+            foreignObject .#{$opacity_class} {
+                opacity: 100% !important;
+            }
+        }
+    }
+}
