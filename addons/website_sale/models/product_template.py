@@ -461,6 +461,12 @@ class ProductTemplate(models.Model):
             'website_sale.group_product_price_comparison'
         ) else None
         list_price = product_or_template._price_compute('list_price')[product_or_template.id]
+        pricelist_rule = pricelist._get_applicable_rules(product_or_template, date)
+        base_pricelist = pricelist_rule.base_pricelist_id
+        if base_pricelist:
+            base_pricelist_rule = base_pricelist._get_applicable_rules(product_or_template, date)
+            if base_pricelist_rule.compute_price == 'fixed':
+                list_price = base_pricelist_rule.fixed_price
         price_extra = product_or_template._get_attributes_extra_price()
         if product_or_template.currency_id != currency:
             price_extra = product_or_template.currency_id._convert(
