@@ -1,7 +1,12 @@
 import { Plugin } from "@html_editor/plugin";
 import { isEditorTab, isEmptyBlock, isProtected } from "@html_editor/utils/dom_info";
 import { removeClass } from "@html_editor/utils/dom";
-import { descendants, selectElements } from "@html_editor/utils/dom_traversal";
+import {
+    closestElement,
+    descendants,
+    firstLeaf,
+    selectElements,
+} from "@html_editor/utils/dom_traversal";
 import { closestBlock } from "../utils/blocks";
 import { debounce } from "@web/core/utils/timing";
 
@@ -32,6 +37,13 @@ export class HintPlugin extends Plugin {
             this.updateHints();
         },
         on_content_updated_handlers: this.updateHints.bind(this),
+
+        /** Predicates */
+        should_show_power_buttons_predicates: ({ anchorNode }) => {
+            if (!closestElement(anchorNode, ".o-we-hint")) {
+                return false;
+            }
+        },
 
         /** Processors */
         clean_for_save_processors: (root) => this.clearHints(root),
@@ -114,8 +126,14 @@ export class HintPlugin extends Plugin {
     }
 
     makeHint(el, text) {
-        el.setAttribute("o-we-hint-text", text);
-        el.classList.add("o-we-hint");
+        const elStyle = getComputedStyle(el);
+        const hintFontSize = parseInt(elStyle.fontSize);
+        const childStyle = getComputedStyle(firstLeaf(el).parentElement);
+        const childFontSize = parseInt(childStyle.fontSize);
+        if (Math.abs(childFontSize - hintFontSize) < 2) {
+            el.setAttribute("o-we-hint-text", text);
+            el.classList.add("o-we-hint");
+        }
     }
 
     removeHint(el) {
