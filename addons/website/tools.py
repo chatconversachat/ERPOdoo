@@ -112,6 +112,12 @@ def get_base_domain(url, strip_www=False):
     return url
 
 
+def get_default_form_email_to(env_sudo, email_to_value):
+    if not email_to_value:
+        return env_sudo.company.email or ''
+    return email_to_value
+
+
 def add_form_signature(html_fragment, env_sudo):
     for form in html_fragment.iter('form'):
         if '/website/form/' not in form.attrib.get('action', ''):
@@ -127,14 +133,10 @@ def add_form_signature(html_fragment, env_sudo):
         if 'email_to' not in form_values:
             continue
 
-        email_to_value = form_values['email_to'].attrib.get('value')
-        if (not email_to_value
-            or (email_to_value == 'info@yourcompany.example.com'
-                and html_fragment.xpath('//span[@data-for="contactus_form"]')
-                and html_fragment.xpath('//form[@id="contactus_form"]'))):
-            # This means that the mail will be sent to the value of the dataFor
-            # which is the company email.
-            email_to_value = env_sudo.company.email or ''
+        email_to_value = get_default_form_email_to(
+            env_sudo,
+            form_values['email_to'].attrib.get('value'),
+        )
 
         has_cc = {'email_cc', 'email_bcc'} & form_values.keys()
         value = email_to_value + (':email_cc' if has_cc else '')

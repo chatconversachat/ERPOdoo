@@ -45,6 +45,7 @@ import { BuilderAction } from "@html_builder/core/builder_action";
 import { isSmallInteger } from "@html_builder/utils/utils";
 import { localization } from "@web/core/l10n/localization";
 import { formatDate } from "@web/core/l10n/dates";
+import { user } from "@web/core/user";
 import { getParsedDataFor } from "@website/js/utils";
 import { isTargetVisible } from "@html_builder/core/visibility_plugin";
 import { nodeSize } from "@html_editor/utils/position";
@@ -65,10 +66,9 @@ import { nodeSize } from "@html_editor/utils/position";
  * @property { FormOptionPlugin['clearValidationDataset'] } clearValidationDataset
  * @property { FormOptionPlugin['defaultMessage'] } defaultMessage
  * @property { FormOptionPlugin['fetchModels'] } fetchModels
+ * @property { FormOptionPlugin['getEmailToValue'] } getEmailToValue
  */
-
 const { DateTime } = luxon;
-const DEFAULT_EMAIL_TO_VALUE = "info@yourcompany.example.com";
 export class FormOptionPlugin extends Plugin {
     static id = "websiteFormOption";
     static dependencies = ["builderActions", "builderOptions", "savePlugin"];
@@ -87,6 +87,8 @@ export class FormOptionPlugin extends Plugin {
         "clearValidationDataset",
         "defaultMessage",
         "fetchModels",
+        "getDefaultEmailTo",
+        "getEmailToValue",
     ];
     /** @type {import("plugins").WebsiteResources} */
     resources = {
@@ -129,13 +131,13 @@ export class FormOptionPlugin extends Plugin {
                 const model = models?.find((model) => model.model === modelName);
                 const fieldName = getFieldName(el);
                 return model
-                        ? _t(
-                              'The field "%(fieldName)s" is mandatory for the action "%(actionName)s".',
-                              { fieldName, actionName: model.website_form_label }
-                          )
-                        : _t("The field “%(fieldName)s” is mandatory for the selected action.", {
-                              fieldName,
-                          });
+                    ? _t(
+                          'The field "%(fieldName)s" is mandatory for the action "%(actionName)s".',
+                          { fieldName, actionName: model.website_form_label }
+                      )
+                    : _t("The field “%(fieldName)s” is mandatory for the selected action.", {
+                          fieldName,
+                      });
             }
         },
         builder_actions: {
@@ -207,6 +209,7 @@ export class FormOptionPlugin extends Plugin {
     setup() {
         this.modelsCache = new SyncCache(this._fetchModels.bind(this));
         this.fieldRecordsCache = new SyncCache(this._fetchFieldRecords.bind(this));
+        this.defaultEmailTo = null;
         this.authorizedFieldsCache = new Cache(
             this._fetchAuthorizedFields.bind(this),
             ({ cacheKey }) => cacheKey
@@ -229,6 +232,34 @@ export class FormOptionPlugin extends Plugin {
     }
     async fetchModels(formEl) {
         return this.modelsCache.preload();
+    }
+    async getDefaultEmailTo() {
+        if (this.defaultEmailTo !== null) {
+            return this.defaultEmailTo;
+        }
+        const companies = await this.services.orm.read(
+            "res.company",
+            [user.activeCompany.id],
+            ["email"]
+        );
+        this.defaultEmailTo = companies[0]?.email;
+        if (!this.defaultEmailTo) {
+            const users = await this.services.orm.read("res.users", [user.userId], ["email"]);
+            this.defaultEmailTo = users[0]?.email;
+        }
+        return this.defaultEmailTo;
+    }
+    getDataForEmailTo(el) {
+        return getParsedDataFor(el.id, el.ownerDocument)?.["email_to"] || "";
+    }
+    getEmailToValue(el) {
+        return (
+            el.querySelector(`.s_website_form_dnone input[name="email_to"]`)?.value ||
+            this.getDataForEmailTo(el)
+        );
+    }
+    normalizeEmailToFieldValue(el, value) {
+        return value || this.getDataForEmailTo(el) || this.defaultEmailTo || "";
     }
     async _fetchModels() {
         return await this.services.orm.call("ir.model", "get_compatible_form_models");
@@ -297,14 +328,22 @@ export class FormOptionPlugin extends Plugin {
         const formKey = activeForm?.website_form_key;
         const formInfo = registry.category("website.form_editor_actions").get(formKey, null);
         if (formInfo) {
+            const defaultEmailTo = this.getDataForEmailTo(el) || (await this.getDefaultEmailTo());
+            const preparedFormInfo = {
+                ...formInfo,
+                fields: formInfo.fields?.map((field) =>
+                    field.name === "email_to" ? { ...field, defaultValue: defaultEmailTo } : field
+                ),
+            };
             const formatInfo = getDefaultFormat(el);
             await Promise.all(
-                formInfo.formFields.map((field) => {
+                preparedFormInfo.formFields.map((field) => {
                     field.formatInfo = formatInfo;
                     return this.fetchFieldRecords(field, formEl);
                 })
             );
-            await this.fetchFormInfoFields(formInfo);
+            await this.fetchFormInfoFields(preparedFormInfo);
+            return preparedFormInfo;
         }
         return formInfo;
     }
@@ -321,10 +360,8 @@ export class FormOptionPlugin extends Plugin {
         )) {
             hiddenEl.remove();
         }
-        // For the email_to field, we keep the field even if it has no value so
-        // that the email is sent to data-for value or to the default email.
-        if (fieldName === "email_to" && !value && !this.dataForEmailTo) {
-            value = DEFAULT_EMAIL_TO_VALUE;
+        if (fieldName === "email_to") {
+            value = this.normalizeEmailToFieldValue(el, value);
         }
         if (value || fieldName === "email_to") {
             const hiddenField = renderToElement("website.form_field_hidden", {
@@ -395,13 +432,12 @@ export class FormOptionPlugin extends Plugin {
                 );
                 locationEl.insertAdjacentElement("beforebegin", renderField(_field));
             });
-            // Special case: handle hidden fields separately.
-            // In some forms (e.g., contact forms), the "email_to" field must be included as hidden.
-            // For example, this may force the 'email_to' value to a dummy/default one on the
-            // contact us form just by interacting with it.
+            // Hidden action fields are rendered separately. email_to is always
+            // kept as a hidden field, but normalizeEmailToFieldValue()
+            // preserves dynamic data-for recipients when applicable.
             formInfo.fields?.forEach((field) => {
-                if (field.defaultValue) {
-                    this.addHiddenField(el, field.defaultValue, field.name);
+                if (field.defaultValue || field.name === "email_to") {
+                    this.addHiddenField(el, field.defaultValue || "", field.name);
                 }
             });
         }
@@ -990,23 +1026,12 @@ export class AddActionFieldAction extends BuilderAction {
     }
     // TODO clear ? if field is a boolean ?
     getValue({ editingElement: el, params }) {
+        if (params.fieldName === "email_to") {
+            return this.dependencies.websiteFormOption.getEmailToValue(el);
+        }
         const value = el.querySelector(
             `.s_website_form_dnone input[name="${params.fieldName}"]`
         )?.value;
-        if (params.fieldName === "email_to") {
-            // For email_to, we try to find a value in this order:
-            // 1. The current value of the input
-            // 2. The data-for value if it exists
-            // 3. The default value (`defaultEmailToValue`)
-            if (value && value !== DEFAULT_EMAIL_TO_VALUE) {
-                return value;
-            }
-            // Get the email_to value from the data-for attribute if it exists.
-            // We use it if there is no value on the email_to input.
-            const formId = el.id;
-            const dataForValues = getParsedDataFor(formId, el.ownerDocument);
-            return dataForValues?.["email_to"] || DEFAULT_EMAIL_TO_VALUE;
-        }
         if (value) {
             return value;
         } else {
