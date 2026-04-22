@@ -1,3 +1,7 @@
+// These labels are rendered for CMYK print/PDF output, where modern layout
+// features such as flexbox and CSS grid are unreliable. Keep the layout based
+// on fixed dimensions and table/table-cell rules so printed labels stay
+// predictable.
 .o_label_sheet {
     margin-left: -4mm;
     margin-right: -4mm;
@@ -5,87 +9,280 @@
     width: 210mm;
     height: 297mm;
     page-break-before: always;
-    &.o_label_dymo {
-        font-size:90%;
-        width: 57mm;
-        height: 32mm;
-    }
-    div {
-        padding: 2px 4px;
-    }
-    div.o_label_small_text {
-        font-size: 60%;
-        line-height: 130%;
-    }
-    div.o_label_name {
-        background-color: ghostwhite;
-        height: 3em;
-        overflow: hidden;
-    }
+
     div.o_label_full {
-        overflow: hidden;
-        padding: 0;
+        width: 100%;
+        height: 100%;
         margin: auto;
-    }
-    div.o_label_left_column {
-        float: left;
-        font-size: .6em;
-        overflow:hidden;
-        width: 40%;
-        &.o_label_full_with {
-            width: 100%
-        }
-    }
-    div.o_label_right_column {
-        float: right;
-    }
-    div.o_label_small_barcode {
-        font-size: .6em;
-        padding: 0 4px;
-        line-height: normal;
-    }
-    strong.o_label_price {
-        font-size: 2em;
-    }
-    strong.o_label_price_medium {
-        font-size: 1.3em;
-        line-height: normal;
         padding: 0;
-        padding-right: 2mm;
-    }
-    strong.o_label_price_small {
-        font-size: 0.9em;
-        padding: 0 4px;
-        padding-right: 2mm;
-    }
-    strong.o_label_unit_medium {
-        font-size: 0.8em;
-        padding: 0;
-    }
-    strong.o_label_unit_small {
-        font-size: 0.4em;
-        padding: 0;
-    }
-    div.o_label_extra_data {
         overflow: hidden;
-        height: 2.5em;
-        padding: 0;
-        .img {
-            max-height: 100%;
-            max-width: 100%;
+
+        div {
+            padding: 0;
         }
-    }
-    div.o_label_clear {
-        clear: both;
+
+        .o_label_content,
+        .o_label_barcode_block,
+        .o_label_barcode,
+        .o_label_table {
+            margin: 0;
+            padding: 0;
+        }
+
+        .o_label_barcode,
+        .o_label_barcode_text,
+        .o_label_code,
+        .o_label_price_block,
+        .o_label_price,
+        .o_label_unit_price {
+            line-height: 1;
+        }
+
+        .o_label_title,
+        .o_label_code,
+        .o_label_price,
+        .o_label_unit_price {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .o_label_title {
+            text-align: center;
+            line-height: 1;
+        }
+
+        .o_label_content {
+            overflow: hidden;
+        }
+
+        .o_label_barcode_block,
+        .o_label_barcode_text {
+            text-align: center;
+        }
+
+        .o_label_table {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+
+            > * {
+                display: table-cell;
+                vertical-align: top;
+                padding: 0;
+            }
+        }
+
+        .o_label_code {
+            text-align: left;
+            width: 42%;
+        }
+
+        .o_label_price_block {
+            text-align: right;
+            width: 58%;
+        }
+
+        .o_label_price {
+            display: block;
+            margin: 0;
+            padding: 0;
+        }
+
+        &.o_label_2x7 {
+            > .o_label_table {
+                height: 100%;
+            }
+
+            .o_label_title,
+            .o_label_price {
+                font-weight: 700;
+            }
+
+            .o_label_barcode_side {
+                width: 31%;
+                text-align: center;
+                padding: 3mm 0 0.2mm 2.5mm;
+            }
+
+            .o_label_info_side {
+                width: 69%;
+                padding: 3mm 3mm 2mm 2mm;
+            }
+
+            .o_label_barcode_text {
+                font-size: 0.75em;
+                margin-top: 0.4mm;
+            }
+
+            .o_label_title {
+                text-align: left;
+                font-size: 1em;
+                line-height: 1.05;
+                height: 1.35em;
+                margin: 0 0 1mm 0;
+            }
+
+            .o_label_code {
+                display: block;
+                width: auto;
+                font-size: 0.78em;
+                margin: 0 0 2.2mm 0;
+            }
+
+            .o_label_extra_content {
+                text-align: left;
+                font-size: 0.8em;
+                line-height: 1.1;
+                height: 8mm;
+                overflow: hidden;
+                margin: 0 0 1.5mm 0;
+            }
+
+            .o_label_price_section {
+                text-align: right;
+                line-height: 1;
+            }
+
+            .o_label_price {
+                font-size: 1.85em;
+            }
+
+            .o_label_unit_price {
+                font-size: 0.8em;
+                margin-top: 0.5mm;
+            }
+        }
+
+        &.o_label_4x7,
+        &.o_label_4x12 {
+            box-sizing: border-box;
+        }
+
+        &.o_label_4x7 {
+            padding: 1.5mm 2.2mm;
+
+            .o_label_barcode_text,
+            .o_label_code,
+            .o_label_unit_price {
+                font-size: 0.6em;
+            }
+
+            .o_label_title {
+                font-size: 0.75em;
+                height: 2.3em;
+                padding: 3.5mm 1mm 0 1mm;
+                margin: 0 0 4mm 0;
+            }
+
+            .o_label_barcode_text {
+                margin: 0.3mm 0 4mm 0;
+            }
+
+            .o_label_price {
+                font-size: 1em;
+            }
+
+            .o_label_unit_price {
+                margin-top: 0.25mm;
+            }
+        }
+
+        &.o_label_4x12 {
+            padding: 1.5mm;
+
+            .o_label_table {
+                .o_label_title,
+                .o_label_price {
+                    font-weight: 700;
+                }
+
+                .o_label_title {
+                    width: 58%;
+                    text-align: left;
+                    font-size: 0.55em;
+                    line-height: 1.05;
+                    height: 2.1em;
+                    padding-right: 1mm;
+                }
+
+                .o_label_price_block {
+                    width: 42%;
+                    text-align: right;
+                }
+
+                .o_label_barcode_text {
+                    width: 52%;
+                    text-align: left;
+                    font-size: 0.5em;
+                }
+
+                .o_label_code {
+                    width: 48%;
+                    text-align: right;
+                    font-size: 0.5em;
+                }
+            }
+
+            > .o_label_table {
+                margin: 0 0 0.4mm 0;
+            }
+
+            .o_label_content > .o_label_table {
+                margin: 0;
+            }
+
+            .o_label_price {
+                font-size: 0.9em;
+            }
+
+            .o_label_unit_price {
+                font-size: 0.5em;
+                margin-top: 0.15mm;
+            }
+
+            .o_label_barcode_block {
+                margin: 1mm 0 1mm 0;
+            }
+        }
     }
 
-    // generic 4x12 label w/ all same size font
-    div.o_label_4x12 {
-        padding:0;
-        line-height:1;
-        font-size:55%;
-        overflow:hidden;
-        white-space:nowrap;
-        text-overflow: ellipsis;
+    &.o_label_dymo {
+        font-size: 90%;
+        width: 57mm;
+        height: 32mm;
+
+        div.o_label_full {
+            .o_label_barcode_text,
+            .o_label_code,
+            .o_label_unit_price {
+                font-size: 0.6em;
+            }
+
+            .o_label_title {
+                font-size: 0.9em;
+                height: 2em;
+                padding: 1.4mm 0 0 0;
+                margin: 0 0 1.2mm 0;
+            }
+
+            .o_label_barcode_text {
+                margin: 0.2mm 0 1mm 0;
+            }
+
+            .o_label_no_unit_price_spacer {
+                height: 2mm;
+                font-size: 0;
+                line-height: 2mm;
+            }
+
+            .o_label_price {
+                font-size: 1.4em;
+            }
+
+            .o_label_unit_price {
+                margin-top: 0.2mm;
+            }
+        }
     }
 }
