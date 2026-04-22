@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="bank_it_b2b" model="res.partner.bank">
+            <field name="partner_id" ref="res_partner_it_b2b"/>
+            <field name="acc_number">IT62P0300203280491121199673</field>
+        </record>
+
+        <record id="bank_it_b2c" model="res.partner.bank">
+            <field name="partner_id" ref="res_partner_it_b2c"/>
+            <field name="acc_number">IT40H0300203280131617863276</field>
+        </record>
+
+        <record id="bank_it_pa" model="res.partner.bank">
+            <field name="partner_id" ref="res_partner_it_pa"/>
+            <field name="acc_number">IT28K0300203280151118269669</field>
+        </record>
+
+        <record id="bank_eu_b2b" model="res.partner.bank">
+            <field name="partner_id" ref="res_partner_eu_b2b"/>
+            <field name="acc_number">DE22500105171521155351</field>
+        </record>
+
+        <record id="bank_extraeu_b2b" model="res.partner.bank">
+            <field name="partner_id" ref="res_partner_extraeu_b2b"/>
+            <field name="acc_number">5790765029392936</field>
+        </record>
+
+    </data>
+</odoo>

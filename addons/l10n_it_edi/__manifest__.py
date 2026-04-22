@@ -26,6 +26,7 @@ E-invoice implementation
     ],
     'demo': [
         'data/account_invoice_demo.xml',
+        'data/demo_partners.xml',
     ],
     'license': 'LGPL-3',
     'uninstall_hook': 'uninstall_hook',

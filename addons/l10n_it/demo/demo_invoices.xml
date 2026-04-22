@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- IT B2B multi-line invoice: goods (22%), services (10%), exempt services (0%) -->
+        <record id="demo_inv_sale_multi_01" model="account.move" context="{'allowed_company_ids': [ref('base.demo_company_it')]}">
+            <field name="move_type">out_invoice</field>
+            <field name="partner_id" ref="res_partner_it_b2b"/>
+            <field name="invoice_date" eval="time.strftime('%Y-%m')+'-18'"/>
+            <field name="invoice_line_ids" eval="[
+                (0, 0, {
+                    'name': 'Server Dell PowerEdge',
+                    'quantity': 2,
+                    'price_unit': 1200.00,
+                    'tax_ids': [(6, 0, [ref('account.%s_22v' % ref('base.demo_company_it'))])],
+                }),
+                (0, 0, {
+                    'name': 'Installazione e cablaggio',
+                    'quantity': 1,
+                    'price_unit': 450.00,
+                    'tax_ids': [(6, 0, [ref('account.%s_10v' % ref('base.demo_company_it'))])],
+                }),
+                (0, 0, {
+                    'name': 'Corso di formazione personale',
+                    'quantity': 1,
+                    'price_unit': 300.00,
+                    'tax_ids': [(6, 0, [ref('account.%s_00v' % ref('base.demo_company_it'))])],
+                }),
+            ]"/>
+        </record>
+
+        <!-- IT PA invoice: split payment (22% SP) -->
+        <record id="demo_inv_sale_pa_02" model="account.move" context="{'allowed_company_ids': [ref('base.demo_company_it')]}">
+            <field name="move_type">out_invoice</field>
+            <field name="partner_id" ref="res_partner_it_pa"/>
+            <field name="invoice_date" eval="time.strftime('%Y-%m')+'-10'"/>
+            <field name="invoice_line_ids" eval="[
+                (0, 0, {
+                    'name': 'Sviluppo Portale Web Cittadino',
+                    'quantity': 1,
+                    'price_unit': 4500.00,
+                    'tax_ids': [(6, 0, [ref('account.%s_22vsp_group' % ref('base.demo_company_it'))])],
+                }),
+                (0, 0, {
+                    'name': 'Canone manutenzione annuale',
+                    'quantity': 1,
+                    'price_unit': 1200.00,
+                    'tax_ids': [(6, 0, [ref('account.%s_22vsp_group' % ref('base.demo_company_it'))])],
+                }),
+            ]"/>
+        </record>
+
+        <!-- EU B2B invoice: intra-EU reverse charge services (0%) and Art.15 non-taxable -->
+        <record id="demo_inv_sale_eu_rc_03" model="account.move" context="{'allowed_company_ids': [ref('base.demo_company_it')]}">
+            <field name="move_type">out_invoice</field>
+            <field name="partner_id" ref="res_partner_eu_b2b"/>
+            <field name="invoice_date" eval="time.strftime('%Y-%m')+'-1'"/>
+            <field name="invoice_line_ids" eval="[
+                (0, 0, {
+                    'name': 'Servizi di Marketing (Reverse Charge UE)',
+                    'quantity': 1,
+                    'price_unit': 2500.00,
+                    'tax_ids': [(6, 0, [ref('account.%s_00eus' % ref('base.demo_company_it'))])],
+                }),
+                (0, 0, {
+                    'name': 'Rimborso spese di trasferta',
+                    'quantity': 1,
+                    'price_unit': 350.00,
+                    'tax_ids': [(6, 0, [ref('account.%s_00art15v' % ref('base.demo_company_it'))])],
+                }),
+            ]"/>
+        </record>
+
+        <!-- Extra-EU B2B invoice: export (0%) -->
+        <record id="demo_inv_sale_extraeu_04" model="account.move" context="{'allowed_company_ids': [ref('base.demo_company_it')]}">
+            <field name="move_type">out_invoice</field>
+            <field name="partner_id" ref="res_partner_extraeu_b2b"/>
+            <field name="invoice_date" eval="time.strftime('%Y-%m')+'-5'"/>
+            <field name="invoice_line_ids" eval="[
+                (0, 0, {
+                    'name': 'Licenza Software Enterprise',
+                    'quantity': 5,
+                    'price_unit': 1000.00,
+                    'tax_ids': [(6, 0, [ref('account.%s_00ex' % ref('base.demo_company_it'))])],
+                }),
+            ]"/>
+        </record>
+
+        <!-- IT B2B invoice: internal reverse charge construction services (0% RC N6.7) -->
+        <record id="demo_inv_sale_it_rc_05" model="account.move" context="{'allowed_company_ids': [ref('base.demo_company_it')]}">
+            <field name="move_type">out_invoice</field>
+            <field name="partner_id" ref="res_partner_it_b2b"/>
+            <field name="invoice_date" eval="time.strftime('%Y-%m')+'-20'"/>
+            <field name="invoice_line_ids" eval="[
+                (0, 0, {
+                    'name': 'Servizi in appalto (Reverse Charge Interno)',
+                    'quantity': 1,
+                    'price_unit': 800.00,
+                    'tax_ids': [(6, 0, [ref('account.%s_0rc_n67' % ref('base.demo_company_it'))])],
+                }),
+            ]"/>
+        </record>
+
+        <!-- IT B2C invoice: standard 22% -->
+        <record id="demo_inv_sale_b2c_06" model="account.move" context="{'allowed_company_ids': [ref('base.demo_company_it')]}">
+            <field name="move_type">out_invoice</field>
+            <field name="partner_id" ref="res_partner_it_b2c"/>
+            <field name="invoice_date" eval="time.strftime('%Y-%m')+'-15'"/>
+            <field name="invoice_line_ids" eval="[
+                (0, 0, {
+                    'name': 'Riparazione Notebook',
+                    'quantity': 1,
+                    'price_unit': 150.00,
+                    'tax_ids': [(6, 0, [ref('account.%s_22v' % ref('base.demo_company_it'))])],
+                }),
+            ]"/>
+        </record>
+
+        <function model="account.move" name="action_post">
+            <value eval="[
+                ref('demo_inv_sale_multi_01'),
+                ref('demo_inv_sale_pa_02'),
+                ref('demo_inv_sale_eu_rc_03'),
+                ref('demo_inv_sale_extraeu_04'),
+                ref('demo_inv_sale_it_rc_05'),
+                ref('demo_inv_sale_b2c_06'),
+            ]"/>
+        </function>
+
+    </data>
+</odoo>

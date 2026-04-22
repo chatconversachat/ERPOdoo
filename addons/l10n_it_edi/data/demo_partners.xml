@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="l10n_it.res_partner_it_b2b" model="res.partner">
+            <field name="l10n_it_codice_fiscale">01234560157</field>
+            <field name="l10n_it_pa_index">M5UXCR1</field>
+        </record>
+
+        <record id="l10n_it.res_partner_it_b2c" model="res.partner">
+            <field name="l10n_it_codice_fiscale">RSSMRA80A01F205X</field>
+        </record>
+
+        <record id="l10n_it.res_partner_it_pa" model="res.partner">
+            <field name="l10n_it_codice_fiscale">01199250158</field>
+            <field name="l10n_it_pa_index">UFJ9DC</field>
+        </record>
+
+    </data>
+</odoo>
