@@ -10,6 +10,7 @@ from odoo import tools, models, fields, api, _
 from odoo.addons.mail.tools import link_preview
 from odoo.exceptions import UserError
 from odoo.osv import expression
+from odoo.tools import SQL
 from odoo.tools.mail import validate_url
 
 LINK_TRACKER_UNIQUE_FIELDS = ('url', 'campaign_id', 'medium_id', 'source_id', 'label')
@@ -36,7 +37,7 @@ class LinkTracker(models.Model):
     # URL info
     url = fields.Char(string='Target URL', required=True)
     absolute_url = fields.Char("Absolute URL", compute="_compute_absolute_url")
-    short_url = fields.Char(string='Tracked URL', compute='_compute_short_url')
+    short_url = fields.Char(string='Tracked URL', compute='_compute_short_url', search='_search_short_url')
     redirected_url = fields.Char(string='Redirected URL', compute='_compute_redirected_url')
     short_url_host = fields.Char(string='Host of the short URL', compute='_compute_short_url_host')
     title = fields.Char(string='Page Title', store=True)
@@ -50,6 +51,21 @@ class LinkTracker(models.Model):
     campaign_id = fields.Many2one(ondelete='set null')
     medium_id = fields.Many2one(ondelete='set null')
     source_id = fields.Many2one(ondelete='set null')
+
+    def _search_short_url(self, operator, value):
+        if operator in ('like', 'ilike', 'not like', 'not ilike'):
+            operator = SQL(operator)
+        else:
+            return NotImplemented
+
+        query = value if isinstance(value, str) else ''
+        base_url = self.env['link.tracker'].get_base_url()
+
+        return [('id', 'in', SQL("""
+            SELECT link_tracker.id FROM link_tracker
+            JOIN link_tracker_code ON link_tracker_code.link_id = link_tracker.id
+            WHERE (%s || '/r/' || link_tracker_code.code) %s %s
+            """, base_url, operator, f'%{query}%'))]
 
     @api.depends("url")
     def _compute_absolute_url(self):
