@@ -25,6 +25,7 @@
                         <i class="fa fa-plus-circle o-discuss-ChannelInvitation-iconPlus position-absolute bg-white rounded-circle"/>
                     </div>
                 </div>
+<<<<<<< b6b40bc733bbcf2577b568368639a313689fd75e
                 <div class="d-flex flex-column pt-1">
                     <p t-if="this.selectablePartners.length === 0 and this.state.selectableEmails.length === 0" class="mx-1 my-0 smaller text-muted opacity-50">
                         <t t-if="this.props.channel">No one found to invite.</t>
@@ -36,6 +37,27 @@
                             <t t-call="discuss.ChannelInvitation-selectableItem">
                                 <t t-set="selectableItemIndex" t-value="selectablePartner_index"/>
                             </t>
+||||||| 87c20bc7653a536bae1d0398715ee49c5baf8b60
+                <ul class="d-flex flex-column mx-0 pt-1 pb-0 overflow-auto o-scrollbar-thin list-group border-0 flex-grow-1" t-att-class="{ 'align-items-center justify-content-center': selectablePartners.length === 0 and state.selectableEmails.length === 0 }">
+                    <div t-if="selectablePartners.length === 0 and state.selectableEmails.length === 0" class="smaller text-muted mx-1 opacity-50">
+                        <t t-if="props.channel">No one found to invite.</t>
+                        <t t-else="">No user found.</t>
+                    </div>
+                    <div t-if="state.searchResultCount > selectablePartners.length" class="smaller text-muted mx-1 mb-1 fst-italic" t-esc="showingResultNarrowText"/>
+                    <t t-foreach="selectablePartners" t-as="selectablePartner" t-key="selectablePartner.id">
+                        <t t-call="discuss.ChannelInvitation-selectableItem">
+                            <t t-set="selectableItemIndex" t-value="selectablePartner_index"/>
+=======
+                <ul class="d-flex flex-column mx-0 pt-1 pb-0 overflow-auto o-scrollbar-thin list-group border-0 flex-grow-1" t-att-class="{ 'align-items-center justify-content-center': selectablePartners.length === 0 and state.selectableEmails.length === 0 }">
+                    <div t-if="selectablePartners.length === 0 and state.selectableEmails.length === 0" class="smaller text-muted mx-1 opacity-50">
+                        <t t-if="props.channel">No one found to invite.</t>
+                        <t t-else="">No user found.</t>
+                    </div>
+                    <div t-if="state.searchResultCount > this.searchLimit" class="smaller text-muted mx-1 mb-1 fst-italic" t-esc="showingResultNarrowText"/>
+                    <t t-foreach="selectablePartners" t-as="selectablePartner" t-key="selectablePartner.id">
+                        <t t-call="discuss.ChannelInvitation-selectableItem">
+                            <t t-set="selectableItemIndex" t-value="selectablePartner_index"/>
+>>>>>>> da902d1f8cd0e7c53ed9436bae863c18ceb48e5b
                         </t>
                         <t t-foreach="this.state.selectableEmails" t-as="selectableEmailAddress" t-key="selectableEmailAddress">
                             <t t-call="discuss.ChannelInvitation-selectableItem">
