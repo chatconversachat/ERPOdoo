@@ -2,10 +2,27 @@ import { Plugin } from "../plugin";
 
 export class InputPlugin extends Plugin {
     static id = "input";
-    static dependencies = ["history"];
+    static dependencies = ["history", "selection"];
     setup() {
         this.addDomListener(this.editable, "beforeinput", this.onBeforeInput);
+        this.addDomListener(this.editable, "keydown", this.onKeyDown);
         this.addDomListener(this.editable, "input", this.onInput);
+    }
+
+    onKeyDown() {
+        const selection = this.document.getSelection();
+        if (selection?.rangeCount) {
+            const range = selection.getRangeAt(0);
+            this.dependencies.selection.setCachedSelection({
+                anchorNode: selection.anchorNode,
+                anchorOffset: selection.anchorOffset,
+                focusNode: selection.focusNode,
+                focusOffset: selection.focusOffset,
+                rangeCount: 1,
+                isCollapsed: selection.isCollapsed,
+                getRangeAt: () => range.cloneRange(),
+            });
+        }
     }
 
     onBeforeInput(ev) {
@@ -16,6 +33,7 @@ export class InputPlugin extends Plugin {
         }
         this.dependencies.history.stageSelection();
         this.dispatchTo("beforeinput_handlers", ev);
+        this.dependencies.selection.setCachedSelection(null);
     }
 
     onInput(ev) {
