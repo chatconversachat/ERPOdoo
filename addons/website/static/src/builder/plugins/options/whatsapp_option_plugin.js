@@ -38,11 +38,11 @@ class WhatsappOptionPlugin extends Plugin {
             }
         },
         on_snippet_dropped_handlers: ({ snippetEl }) => {
-            // Open chatbox when whatsapp snippet is dropped.
-            snippetEl.querySelector(".s_whatsapp .chatbox")?.classList.remove("d-none");
-        },
-        clean_for_save_processors: (root) => {
-            root.querySelector(".s_whatsapp .chatbox")?.classList.add("d-none");
+            // Chatbox is rendered by the interaction, so we use a 'temporary'
+            // flag to make it open by default on initialization.
+            if (snippetEl.matches(".s_whatsapp")) {
+                snippetEl.dataset.shouldShowChatbox = "true";
+            }
         },
     };
     applyImagesMediaDialogParams(params) {
@@ -59,10 +59,11 @@ class WhatsappOptionPlugin extends Plugin {
             newMediaEl?.nodeType === Node.ELEMENT_NODE &&
             newMediaEl.matches(".s_whatsapp .wa-agent-img")
         ) {
-            newMediaEl
-                .closest(".s_whatsapp")
-                ?.querySelector(".chatbox")
-                ?.classList.remove("d-none");
+            const whatsappEl = newMediaEl.closest(".s_whatsapp");
+            if (whatsappEl) {
+                whatsappEl.dataset.agentAvatarSrc = newMediaEl.getAttribute("src") || "";
+                whatsappEl.querySelector(".chatbox")?.classList.remove("d-none");
+            }
         }
     }
 }
@@ -94,6 +95,12 @@ export class WhatsappNumberAction extends BuilderAction {
     apply({ editingElement, value }) {
         // Prevent clearing: only update if a non-empty value is provided
         if (value) {
+            // A WhatsApp number is now configured, so hide warning and enable
+            // the chatbox input for user interaction.
+            const warningEl = editingElement.querySelector(".wa-warning");
+            const userInputEl = editingElement.querySelector(".wa-user-input");
+            warningEl?.classList.add("d-none");
+            userInputEl?.classList.remove("d-none");
             editingElement.dataset.whatsappNumber = value;
         }
     }

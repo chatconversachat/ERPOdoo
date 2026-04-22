@@ -31,7 +31,7 @@
 		</BuilderRow>
 
 		<BuilderRow label.translate="Default Message">
-			<BuilderTextInput dataAttributeAction="'defaultMessage'" action="'setChatboxContent'" actionParam="'.wa-agent-msg'" default.translate="Hi there 👋 how can I help you?"/>
+			<BuilderTextInput dataAttributeAction="'agentMessage'" action="'setChatboxContent'" actionParam="'.wa-agent-msg'" default.translate="Hi there 👋 how can I help you?"/>
 		</BuilderRow>
 
 		<BuilderRow label.translate="Show on">
