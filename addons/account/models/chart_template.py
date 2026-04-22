@@ -26,6 +26,7 @@ TEMPLATE_MODELS = (
     'account.tax',
     'account.journal',
     'account.reconcile.model',
+    'account.cash.rounding',
 )
 
 TEMPLATE_DATA_KEYS = frozenset({'name', 'country', 'code_digits', 'parent', 'sequence', 'visible'})
