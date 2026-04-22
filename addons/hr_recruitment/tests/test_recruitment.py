@@ -511,6 +511,7 @@ class TestRecruitment(MailCase, TransactionCase):
         applicant_get_refuse_reason._prepare_send_refusal_mails()
         mail = self.env['mail.mail'].search([('subject', '=', 'Application refused: Mario')], limit=1)
         self.assertEqual(mail.partner_ids, app_1.partner_id)
+<<<<<<< dcc7e5e78619f367c84872acdee597fd27ad54cd
 
     def test_create_and_get_alias_for_source(self):
         """Test that create and get alias on a recruitment source."""
@@ -525,3 +526,35 @@ class TestRecruitment(MailCase, TransactionCase):
             f"{source.job_id.name}+{source.source_id.name}"
         )
         self.assertEqual(source.alias_id.alias_name, expected_alias_name)
+||||||| 7b2317712a87c34cb850c8f4d8073ef6c6649037
+=======
+
+    def test_default_template_applicant_refuse_reason_when_archived(self):
+        """
+        Ensure that an archived email template linked to a refuse reason
+        is not automatically set on the refuse wizard
+        """
+        email_template = self.env['mail.template'].create({
+            'model_id': self.env['ir.model']._get('hr.applicant').id,
+            'name': 'template1',
+        })
+        application = self.env['hr.applicant'].create({'partner_name': 'Test'})
+        refuse_reason = self.env['hr.applicant.refuse.reason'].create({
+            'name': 'Fired',
+            'template_id': email_template.id,
+        })
+        wizard = self.env['applicant.get.refuse.reason'].create({
+            'refuse_reason_id': refuse_reason.id,
+            'applicant_ids': [application.id],
+        })
+
+        self.assertEqual(wizard.template_id, email_template)
+
+        email_template.active = False
+        wizard = self.env['applicant.get.refuse.reason'].create({
+            'refuse_reason_id': refuse_reason.id,
+            'applicant_ids': [application.id],
+        })
+
+        self.assertFalse(wizard.template_id)
+>>>>>>> 34384b9efef1a7490e4c4ac297c3155935891180
