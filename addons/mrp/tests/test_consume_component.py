@@ -472,12 +472,38 @@ class TestConsumeComponent(TestConsumeComponentCommon):
 
         mo = self.create_mo(self.mo_serial_tmpl, 1)
         mo.action_confirm()
+<<<<<<< e2ea9a5d186a4523f5134db75a7a10a07f3263c1
         mo.move_raw_line_ids.quantity = 1
         details_form = Form.from_action(self.env, mo.move_raw_ids.action_show_details())
         with details_form.move_line_ids.new() as move_line:
             move_line.lot_id = quants[1].lot_id
             move_line.quantity = 1
         details_form.save()
+||||||| cfc63060926db4cec773c159b8ecf97dc0b36d1a
+        mo.move_raw_line_ids.quantity = 1
+        mo.move_raw_ids.write({
+            'move_line_ids': [
+                Command.create({
+                    'quantity': 1,
+                    'product_id': self.raw_lot.id,
+                    'product_uom_id': self.raw_lot.uom_id.id,
+                    'lot_id': quants[1].lot_id.id
+                })
+            ]
+        })
+=======
+        mo.move_raw_ids.move_line_ids.quantity = 1
+        mo.move_raw_ids.write({
+            'move_line_ids': [
+                Command.create({
+                    'quantity': 1,
+                    'product_id': self.raw_lot.id,
+                    'product_uom_id': self.raw_lot.uom_id.id,
+                    'lot_id': quants[1].lot_id.id
+                })
+            ]
+        })
+>>>>>>> c5622be7b13c2115ea0930a372142bcccd8903ff
         mo.button_mark_done()
         mo.invalidate_recordset()
         self.assertRecordValues(mo.move_raw_line_ids, [
