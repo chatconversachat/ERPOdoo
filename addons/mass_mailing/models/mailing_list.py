@@ -56,10 +56,8 @@ class MailingList(models.Model):
     mailing_model_real = fields.Char(
         string='Recipients Real Model', compute='_compute_mailing_model_real')
     mailing_list_type = fields.Selection([('manual', 'Manual'), ('dynamic', 'Dynamic')], string="List Type",
-        required=True, help='The mailing list is either manual, or dymamic (based on a domain)', default='manual')
-    mailing_domain = fields.Char(
-        string='Domain',
-        compute='_compute_mailing_domain', readonly=False, store=True, compute_sudo=False)
+        required=True, default='manual')
+    mailing_domain = fields.Char(string='Domain', readonly=False, store=True, compute_sudo=False)
 
     # ------------------------------------------------------
     # COMPUTE / ONCHANGE
@@ -136,14 +134,6 @@ class MailingList(models.Model):
             self.mailing_list_type = 'dynamic'
         elif self.mailing_model_name == 'mailing.list':
             self.mailing_list_type = 'manual'
-
-    @api.depends('mailing_model_id')
-    def _compute_mailing_domain(self):
-        for mailing_list in self:
-            if not mailing_list.mailing_model_id:
-                mailing_list.mailing_domain = ''
-            else:
-                mailing_list.mailing_domain = repr(Domain.TRUE)
 
     # ------------------------------------------------------
     # TOOLS
@@ -225,6 +215,7 @@ class MailingList(models.Model):
         self.ensure_one()
         if self.mailing_list_type == 'dynamic':
             target_model = self.mailing_model_id
+            context = {**self.env.context, 'is_dynamic': True, 'create': False}
             action = {
                 'type': 'ir.actions.act_window',
                 'name': target_model.name,
@@ -232,7 +223,7 @@ class MailingList(models.Model):
                 'views': [(False, 'list')],
                 'target': 'current',
                 'domain': literal_eval(self.mailing_domain),
-                'context': dict(self.env.context),
+                'context': context,
             }
             return action
 

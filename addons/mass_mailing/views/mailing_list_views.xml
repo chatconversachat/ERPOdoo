@@ -105,11 +105,14 @@
         <field name="priority" eval="25"/>
         <field name="arch" type="xml">
             <form string="Contact List">
-                <div class="oe_title">
-                    <label for="name" string="List Name"/>
-                    <h1>
-                        <field name="name" placeholder="e.g. Monthly Newsletter"/>
-                    </h1>
+                <div class="oe_title d-flex align-items-center gap-3">
+                    <div class="flex-grow-1">
+                        <label for="name" string="List Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Monthly Newsletter"/>
+                        </h1>
+                    </div>
+                    <field name="color" widget="color_picker"/>
                 </div>
                 <group>
                     <group>
@@ -118,14 +121,12 @@
                     <group>
                         <field name="mailing_list_type" readonly="mailing_model_name != 'mailing.contact'" widget="radio" options="{'horizontal': true}" force_save="1" class="oe_inline mb-0"/>
                     </group>
-                    <group>
-                        <field name="color" widget="color_picker"/>
-                    </group>
                 </group>
                 <group invisible="mailing_list_type == 'dynamic'">
                     <field name="is_public" widget="boolean_toggle" options="{'autosave': False}"/>
                 </group>
                 <group invisible="mailing_list_type != 'dynamic'">
+                    <label for="mailing_domain" string="Domain"/>
                     <div class="col-md-auto flex-grow-1 pt-1" invisible="mailing_list_type == 'manual' or not mailing_model_id">
                         <field name="mailing_domain" widget="domain"
                             options="{'model': 'mailing_model_real', 'foldable': True}"/>
