@@ -2,7 +2,7 @@ import base64
 import json
 import requests
 
-from odoo import models, fields
+from odoo import api, models, fields
 from odoo.tools import html_escape, zeep
 from odoo.addons.certificate.tools import CertificateAdapter
 
@@ -127,10 +127,6 @@ class L10nEsEdiSiiDocument(models.Model):
             "test_url": f"{test_base_url}/{test_path}",
         }
 
-    # -------------------------------------------------------------------------
-    # WEB SERVICE LOGIC
-    # -------------------------------------------------------------------------
-
     def _get_web_service_header(self, communication_type):
         company = self.company_id
         return {
@@ -141,6 +137,66 @@ class L10nEsEdiSiiDocument(models.Model):
             },
             'TipoComunicacion': communication_type,
         }
+
+    @api.model
+    def _execute_sii_web_service_call(self, company, is_sale, target_state, communication_type, info_list):
+        """
+        Unified method to handle the Zeep connection and HTTP request to AEAT.
+        Used by both single-send and batch-send methods.
+        """
+        agency = company.l10n_es_sii_tax_agency
+        BASE_URLS = {
+            "aeat":     (AEAT_BASE_URL, AEAT_TEST_BASE_URL),
+            "bizkaia":  (BIZKAIA_BASE_URL, BIZKAIA_TEST_BASE_URL),
+            "gipuzkoa": (GIPUZKOA_BASE_URL, GIPUZKOA_TEST_BASE_URL),
+        }
+
+        if agency not in BASE_URLS:
+            raise ValueError(self.env._("SII Error: Unknown tax agency."))
+
+        base_url, test_base_url = BASE_URLS[agency]
+        suffix = "Emitidas" if is_sale else "Recibidas"
+        test_path = "fe/SiiFactFEV1SOAP" if is_sale else "fr/SiiFactFRV1SOAP"
+
+        connection_vals = {
+            "url": f"{base_url}/SuministroFact{suffix}.wsdl",
+            "test_url": f"{test_base_url}/{test_path}",
+        }
+
+        header = {
+            'IDVersionSii': '1.1',
+            'Titular': {
+                'NombreRazon': company.name[:120],
+                'NIF': company.vat[2:] if company.vat and company.vat.startswith('ES') else company.vat,
+            },
+            'TipoComunicacion': communication_type,
+        }
+
+        with requests.Session() as session:
+            session.cert = company.l10n_es_sii_certificate_id
+            session.mount('https://', CertificateAdapter(ciphers=EUSKADI_CIPHERS))
+            client = zeep.Client(connection_vals['url'], operation_timeout=30, timeout=30, session=session)
+
+            service_name = f'SuministroFact{suffix}'
+            if company.l10n_es_sii_test_env and not connection_vals.get('test_url'):
+                service_name += 'Pruebas'
+
+            serv = client.bind('siiService', service_name)
+            if company.l10n_es_sii_test_env and connection_vals.get('test_url'):
+                serv._binding_options['address'] = connection_vals['test_url']
+
+            if target_state == 'to_cancel':
+                if is_sale:
+                    res = serv.AnulacionLRFacturasEmitidas(header, info_list)
+                else:
+                    res = serv.AnulacionLRFacturasRecibidas(header, info_list)
+            else:
+                if is_sale:
+                    res = serv.SuministroLRFacturasEmitidas(header, info_list)
+                else:
+                    res = serv.SuministroLRFacturasRecibidas(header, info_list)
+
+        return res, header
 
     def _post_to_web_service(self, info_list, communication_type='A0'):
         self.ensure_one()
@@ -198,44 +254,19 @@ class L10nEsEdiSiiDocument(models.Model):
     def _post_to_agency(self, communication_type, info_list):
         self.ensure_one()
         company = self.company_id
-        connection_vals = self._get_agency_urls()
+        is_sale = self.move_id.is_sale_document()
+        target_state = self.state
 
-        with requests.Session() as session:
-            try:
-                session.cert = company.l10n_es_sii_certificate_id
-                session.mount('https://', CertificateAdapter(ciphers=EUSKADI_CIPHERS))
+        try:
+            res, header = self._execute_sii_web_service_call(company, is_sale, target_state, communication_type, info_list)
+        except requests.exceptions.SSLError:
+            return False, {'response_message': self.env._("The SSL certificate could not be validated.")}
+        except (zeep.exceptions.Error, requests.exceptions.ConnectionError) as error:
+            return False, {'response_message': self.env._("Networking error:\n%s", error)}
+        except Exception as error:  # noqa: BLE001
+            return False, {'response_message': str(error)}
 
-                client = zeep.Client(connection_vals['url'], operation_timeout=30, timeout=30, session=session)
-
-                is_sale = self.move_id.is_sale_document()
-                service_name = 'SuministroFactEmitidas' if is_sale else 'SuministroFactRecibidas'
-                header = self._get_web_service_header(communication_type)
-                if company.l10n_es_sii_test_env and not connection_vals.get('test_url'):
-                    service_name += 'Pruebas'
-
-                serv = client.bind('siiService', service_name)
-                if company.l10n_es_sii_test_env and connection_vals.get('test_url'):
-                    serv._binding_options['address'] = connection_vals['test_url']
-
-                if self.state == 'to_cancel':
-                    if is_sale:
-                        res = serv.AnulacionLRFacturasEmitidas(header, info_list)
-                    else:
-                        res = serv.AnulacionLRFacturasRecibidas(header, info_list)
-                else:
-                    if is_sale:
-                        res = serv.SuministroLRFacturasEmitidas(header, info_list)
-                    else:
-                        res = serv.SuministroLRFacturasRecibidas(header, info_list)
-
-            except requests.exceptions.SSLError:
-                return False, {'response_message': self.env._("The SSL certificate could not be validated.")}
-            except (zeep.exceptions.Error, requests.exceptions.ConnectionError) as error:
-                return False, {'response_message': self.env._("Networking error:\n%s", error)}
-            except Exception as error:  # noqa: BLE001
-                return False, {'response_message': str(error)}
-
-        if not res or not res.RespuestaLinea:
+        if not res or not hasattr(res, 'RespuestaLinea'):
             return False, {'response_message': self.env._("The web service is not responding")}
 
         return self._process_response(res)
@@ -282,3 +313,61 @@ class L10nEsEdiSiiDocument(models.Model):
                 }
 
         return False, {'response_message': self.env._("Unknown response state")}
+
+    @api.model
+    def _send_batch_to_sii(self, company, is_sale, comm_type, move_payloads):
+        """ Processes the dictionary of moves and payloads synchronously. """
+        frozen = {move: json.dumps(payload) for move, payload in move_payloads.items()}
+
+        try:
+            res, _ = self._execute_sii_web_service_call(company, is_sale, 'to_send', comm_type, list(move_payloads.values()))
+        except Exception as e:
+            for move in move_payloads:
+                move.message_post(body=self.env._("SII Connection Error: %s") % e)
+            return
+
+        if not hasattr(res, 'RespuestaLinea'):
+            for move in move_payloads:
+                move.message_post(body=self.env._("SII Error: Invalid response structure from AEAT."))
+            return
+
+        csv_number = getattr(res, 'CSV', False)
+
+        for move, line_resp in zip(move_payloads.keys(), res.RespuestaLinea):
+            estado = getattr(line_resp, 'EstadoRegistro', 'Desconocido')
+            err_code = getattr(line_resp, 'CodigoErrorRegistro', '')
+            err_desc = getattr(line_resp, 'DescripcionErrorRegistro', 'Unknown Error')
+
+            if estado in ('Correcto', 'Correcta'):
+                state, msg = 'accepted', "SII: Invoice accepted successfully."
+            elif estado == 'AceptadoConErrores':
+                state, msg = 'accepted_with_errors', f"Accepted with errors: {err_code} - {err_desc}"
+            else:
+                state, msg = 'to_send', f"Rejected: {err_code} - {err_desc}"
+
+            move.message_post(body=self.env._(msg))
+
+            new_doc = self.sudo().create({
+                'move_id': move.id, 'csv': csv_number, 'state': state, 'response_message': msg
+            })
+
+            if state in ('accepted', 'accepted_with_errors'):
+                header = {
+                    'IDVersionSii': '1.1',
+                    'Titular': {
+                        'NombreRazon': company.name[:120] if company.name else '',
+                        'NIF': company.vat[2:] if company.vat and company.vat.startswith('ES') else company.vat,
+                    },
+                    'TipoComunicacion': comm_type,
+                }
+
+                full_payload = json.dumps({'Cabecera': header, 'Cuerpo': [json.loads(frozen[move])]}, indent=4)
+
+                attachment = self.env['ir.attachment'].sudo().create({
+                    'name': new_doc._get_attachment_name(),
+                    'raw': full_payload.encode('utf-8'),
+                    'mimetype': 'application/json',
+                    'res_model': 'account.move',
+                    'res_id': move.id,
+                })
+                new_doc.sudo().write({'attachment_id': attachment.id})
