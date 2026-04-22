@@ -1,5 +1,5 @@
 import { closestElement } from "@html_editor/utils/dom_traversal";
-import { Component, onMounted, onWillUpdateProps, useExternalListener, useRef } from "@odoo/owl";
+import { Component, onMounted, useEffect, useExternalListener, useRef } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { _t } from "@web/core/l10n/translation";
@@ -32,6 +32,7 @@ export class TableMenu extends Component {
 
     setup() {
         this.dropdownRef = useRef("dropdown");
+<<<<<<< 339ec30e872cd2d68d9889541fabaaa1ab22b079
         if (this.props.type === "column") {
             this.isFirst = this.props.target.cellIndex === 0;
             this.isLast = !this.props.target.nextElementSibling;
@@ -45,13 +46,42 @@ export class TableMenu extends Component {
         onWillUpdateProps((newProps) => {
             this.updatePosition(newProps);
         });
+||||||| 6948b20644942acbe6b4174df9c10d070ef05558
+        if (this.props.type === "column") {
+            this.isFirst = this.props.target.cellIndex === 0;
+            this.isLast = !this.props.target.nextElementSibling;
+        } else {
+            const tr = this.props.target.parentElement;
+            this.isFirst = !tr.previousElementSibling;
+            this.isLast = !tr.nextElementSibling;
+        }
+        this.items = this.props.type === "column" ? this.colItems() : this.rowItems();
+        onWillUpdateProps((newProps) => {
+            this.updatePosition(newProps);
+        });
+=======
+>>>>>>> c965d2f8a28625e4962c11b786d0b94b1553032d
         onMounted(() => {
             this.overlayEl = this.dropdownRef.el;
-            this.updatePosition(this.props);
         });
+        useEffect(
+            () => {
+                if (this.props.type === "column") {
+                    this.isFirst = this.props.target.cellIndex === 0;
+                    this.isLast = !this.props.target.nextElementSibling;
+                } else {
+                    const tr = this.props.target.parentElement;
+                    this.isFirst = !tr.previousElementSibling;
+                    this.isLast = !tr.nextElementSibling;
+                }
+                this.items = this.props.type === "column" ? this.colItems() : this.rowItems();
+                this.updatePosition();
+            },
+            () => [this.props.target]
+        );
         if (this.props.document.defaultView.frameElement) {
             useExternalListener(this.props.document, "scroll", () => {
-                this.updatePosition(this.props);
+                this.updatePosition();
             });
             useExternalListener(this.props.document, "pointerdown", (ev) => {
                 if (!this.overlayEl.contains(ev.target)) {
@@ -84,7 +114,8 @@ export class TableMenu extends Component {
         );
     }
 
-    updatePosition({ target, type, direction }) {
+    updatePosition() {
+        const { target, type, direction } = this.props;
         if (!this.overlayEl || !target) {
             return;
         }
