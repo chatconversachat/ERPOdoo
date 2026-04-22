@@ -31,7 +31,7 @@ class TestProcessingFlows(XenditCommon, PaymentHttpCommon):
         self.assertEqual(process_mock.call_count, 1)
 
     @mute_logger("odoo.addons.payment_xendit.controllers.main")
-    def test_webhook_notification_triggers_signature_check_with_correct_parameters(self):
+    def test_webhook_notification_triggers_signature_check(self):
         """Test that receiving a webhook notification triggers a signature check."""
         self._create_transaction("redirect")
         url = self._build_url(XenditController._webhook_url)

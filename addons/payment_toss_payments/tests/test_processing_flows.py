@@ -75,7 +75,7 @@ class TestProcessingFlows(TossPaymentsCommon, PaymentHttpCommon):
         self.assertEqual(process_mock.call_count, 1)
 
     @mute_logger("odoo.addons.payment_toss_payments.controllers.main")
-    def test_webhook_notification_triggers_signature_check_with_correct_parameters(self):
+    def test_webhook_notification_triggers_signature_check(self):
         self._create_transaction("direct")
         url = self._build_url(const.WEBHOOK_ROUTE)
         with (
@@ -83,4 +83,4 @@ class TestProcessingFlows(TossPaymentsCommon, PaymentHttpCommon):
             patch("odoo.addons.payment.models.payment_transaction.PaymentTransaction._process"),
         ):
             self._make_json_request(url, data=self.webhook_data)
-        self.assertEqual(signature_check_mock.call_args[0][0], self.signature)
+        self.assertEqual(signature_check_mock.call_args[0][0], self.webhook_data_signature)

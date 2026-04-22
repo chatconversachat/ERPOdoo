@@ -41,15 +41,15 @@ class TestProcessingFlows(WorldlineCommon, PaymentHttpCommon):
             self.assertEqual(process_mock.call_count, 1)
 
     @mute_logger("odoo.addons.payment_worldline.controllers.main")
-    def test_webhook_notification_triggers_signature_check_with_correct_parameters(self):
+    def test_webhook_notification_triggers_signature_check(self):
         self._create_transaction("redirect")
         url = self._build_url(WorldlineController._webhook_url)
         with (
             patch("odoo.addons.payment.utils.verify_signature") as signature_check_mock,
             patch("odoo.addons.payment.models.payment_transaction.PaymentTransaction._process"),
         ):
-            self.opener.headers["X-GCS-Signature"] = self.signature
+            self.opener.headers["X-GCS-Signature"] = self.payment_data_signature
             self._make_json_request(url, data=self.payment_data)
             self.opener.headers.pop("X-GCS-Signature")
 
-            self.assertEqual(signature_check_mock.call_args[0][0], self.signature)
+            self.assertEqual(signature_check_mock.call_args[0][0], self.payment_data_signature)

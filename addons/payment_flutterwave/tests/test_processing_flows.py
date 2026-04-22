@@ -60,7 +60,7 @@ class TestProcessingFlows(FlutterwaveCommon, PaymentHttpCommon):
         self.assertEqual(signature_check_mock.call_count, 1)
 
     @mute_logger("odoo.addons.payment_flutterwave.controllers.main")
-    def test_webhook_notification_triggers_signature_check_with_correct_parameters(self):
+    def test_webhook_notification_triggers_signature_check(self):
         self._create_transaction("redirect")
         url = self._build_url(FlutterwaveController._webhook_url)
         with (

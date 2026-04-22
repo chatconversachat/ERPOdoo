@@ -29,8 +29,8 @@ class RedsysCommon(PaymentCommon):
         cls.encoded_merchant_parameter = base64.b64encode(
             json.dumps(cls.merchant_parameters).encode()
         ).decode()
-        cls.signature = "upzUj96lLgOEUP5lvaj7lz0Se4MXmc5_GoJ32ACqZ3A="
+        cls.payment_data_signature = "upzUj96lLgOEUP5lvaj7lz0Se4MXmc5_GoJ32ACqZ3A="
         cls.payment_data = {
             "Ds_MerchantParameters": cls.encoded_merchant_parameter,
-            "Ds_Signature": cls.signature,
+            "Ds_Signature": cls.payment_data_signature,
         }
