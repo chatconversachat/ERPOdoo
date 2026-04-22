@@ -1,4 +1,4 @@
-import { HtmlField } from "@html_editor/fields/html_field";
+import { HtmlField, forceCodeView } from "@html_editor/fields/html_field";
 import { MediaDialog } from "@html_editor/main/media/media_dialog/media_dialog";
 import { stripHistoryIds } from "@html_editor/others/collaboration/collaboration_odoo_plugin";
 import {
@@ -2918,4 +2918,17 @@ test("html field is forced readonly in list views", async () => {
     expect(".odoo-editor-editable").toHaveCount(0);
     expect(`[name="txt"] .o_readonly`).toHaveCount(2);
     expect(queryAllTexts(`[name="txt"] .o_readonly`)).toEqual(["first", "second"]);
+});
+
+test("should not render xml template as html in specific invalid cases", async () => {
+    var values = [
+        [`<table><tr><td><t></t></td></tr></table>`, true],
+        [`<t><table><tr><td></td></tr></table></t>`, true],
+        [`<table><t><tr><td></td></tr></t></table>`, false],
+        [`<table><tr><t><td></td></t></tr></table>`, false],
+    ];
+    for (const [xmlString, expected] of values) {
+        var isValid = !forceCodeView(xmlString);
+        expect(isValid).toBe(expected);
+    }
 });
