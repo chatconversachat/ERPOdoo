@@ -1432,10 +1432,9 @@ class Website(models.CachedModel):
         The context value are automatically set set in env['ir.http']._match
         and env['ir.http']._pre_dispatch
 
-        If it's not found, and the fallback is not False, get
-        'fallback_website_id'.
+        If it's not found, and the fallback is not False, get 'host_id'.
 
-        If the 'fallback_website_id' is not present in the context then check
+        If the 'host_id' is not present in the context then check
         the url directely on the current thread.
 
         If the website is not found, and the fallback is True, then search the
@@ -1454,15 +1453,15 @@ class Website(models.CachedModel):
         if fallback is False:
             return self.browse(False)
 
-        if 'fallback_website_id' in self.env.context:
+        if 'host_id' in self.env.context:
             # during the match of env['ir.http'], the website information was
             # added from the request.
-            website_id = self.env.context.get('fallback_website_id')
+            website_id = self.env.context.get('host_id')
         else:
             # The request is not currently accessible for this route; you must
             # call the fallback which will be done with respect to the URL on
             # the current thread.
-            website_id = self.env['ir.http']._get_current_website_fallback()
+            website_id = self.env['ir.http']._get_host()
 
         if website_id not in existing_ids:
             if fallback and existing_ids:

@@ -20,7 +20,7 @@ def _request_update_context_website_id(env, website_id):
     if website_id not in env['website'].get_all().ids:
         raise AccessError(error_msg)
 
-    if (website_id not in (env.context.get('website_id'), env.context.get('fallback_website_id'))
+    if (website_id not in (env.context.get('website_id'), env.context.get('host_id'))
         and not (
             (user := env.user or env['res.users'].sudo().browse(request.session.uid))
             and user.has_group('website.group_multi_website')
@@ -91,7 +91,7 @@ class WebsiteWebHome(Home):
     def web_client(self, s_action=None, *, website_id=None, **kw):
         if kw.get('subpath') == 'action-website.website_preview':
             _request_update_context_website_id(self.env, website_id)
-        request.update_context(website_id=request.env.context.get('fallback_website_id'))
+        request.update_context(website_id=request.env.context.get('host_id'))
         return super().web_client(s_action, **kw)
 
 

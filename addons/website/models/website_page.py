@@ -490,7 +490,7 @@ class WebsitePage(models.Model):
         tools.ormcache(
             'request.httprequest.path',
             'self.env.context.get("website_id") or None',
-            'self.env.context.get("fallback_website_id") or None',
+            'self.env.context.get("host_id") or None',
             cache='templates.cached_values'
         ),
     )

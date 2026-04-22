@@ -215,20 +215,20 @@ class IrHttp(models.AbstractModel):
             return None
 
         website_id = get_current_website_id()
-        # TODO: inline _get_current_website_fallback
-        fallback_website_id = request.env['ir.http']._get_current_website_fallback()
+        # TODO: inline get_host
+        host_id = request.env['ir.http']._get_host()
 
         # set website into the context, used by match for the default lang
-        if website_id or fallback_website_id:
-            request.update_context(website_id=website_id or fallback_website_id)
+        if website_id or host_id:
+            request.update_context(website_id=website_id or host_id)
 
         rule, args = super()._match(path)
 
         if (not rule.endpoint.routing.get('website', False)
-            and (website_id or fallback_website_id)
+            and (website_id or host_id)
         ):
             context = dict(request.env.context)
-            context['fallback_website_id'] = website_id or fallback_website_id
+            context['host_id'] = website_id or host_id
             del context['website_id']
             request.update_env(context=context)
 
@@ -251,7 +251,7 @@ class IrHttp(models.AbstractModel):
                     raise werkzeug.exceptions.Forbidden()
 
     @api.model
-    def _get_current_website_fallback(self):
+    def _get_host(self):
         """ The current fallback website is return in the following order:
 
         - (if frontend or fallback) the website matching the request's "domain"
@@ -272,11 +272,11 @@ class IrHttp(models.AbstractModel):
             (request and request.httprequest.host)
             or getattr(threading.current_thread(), 'url', None)
             or '')
-        return self._get_current_website_id_from_domain(domain_name)
+        return self._get_website_id_from_domain(domain_name)
 
     @api.model
     @tools.ormcache('domain_name')
-    def _get_current_website_id_from_domain(self, domain_name):
+    def _get_website_id_from_domain(self, domain_name):
         """Get the current website id.
 
         First find the website for which the configured ``domain`` (after
@@ -436,7 +436,7 @@ class IrHttp(models.AbstractModel):
 
         # minimal setup to serve frontend pages
         if not request.env.context.get('website_id'):
-            request.update_context(website_id=request.env.context.get('fallback_website_id'))
+            request.update_context(website_id=request.env.context.get('host_id'))
         cls._frontend_pre_dispatch()
         cls._handle_debug()
 
