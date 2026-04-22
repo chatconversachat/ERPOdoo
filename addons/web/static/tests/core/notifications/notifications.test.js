@@ -1,4 +1,4 @@
-import { expect, test } from "@odoo/hoot";
+import { expect, queryRect, test } from "@odoo/hoot";
 import { click, hover, leave, waitFor } from "@odoo/hoot-dom";
 import { advanceTime, animationFrame, runAllTimers } from "@odoo/hoot-mock";
 import { markup } from "@odoo/owl";
@@ -346,4 +346,20 @@ test("no spam markup'd notifications", async () => {
     await waitFor(".o_notification");
 
     expect(".o_notification").toHaveCount(1);
+});
+
+test.tags("mobile");
+test("notification must be on the bottom of the screen in mobile", async () => {
+    await makeMockEnv();
+    const { Component: NotificationContainer, props } = registry
+        .category("main_components")
+        .get("NotificationContainer");
+    await mountWithCleanup(NotificationContainer, { props, noMainContainer: true });
+    getService("notification").add("I'm a basic notification");
+    await animationFrame();
+
+    const notificationManagerRect = queryRect(".o_notification_manager");
+    const viewportHeight = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+
+    expect(viewportHeight - notificationManagerRect.bottom).toBeLessThan(15);
 });
