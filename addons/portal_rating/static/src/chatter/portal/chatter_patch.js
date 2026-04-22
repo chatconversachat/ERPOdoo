@@ -2,15 +2,28 @@ import { Chatter } from "@mail/chatter/web_portal_project/chatter";
 import { patch } from "@web/core/utils/patch";
 
 const chatterPatch = {
+    setup() {
+        super.setup(...arguments);
+        this.state.showReviewComposer = false;
+    },
+
+    async _reloadReviews(thread) {
+        const fetched = await thread.fetchMessages();
+        thread.loadOlder = fetched.length > this.store.FETCH_LIMIT;
+        thread.messages = fetched.slice(-this.store.FETCH_LIMIT);
+    },
+
+    async onReviewPostCallback() {
+        this.state.showReviewComposer = false;
+        const { thread } = this.state;
+        Object.assign(thread, { loadOlder: false, selectedRating: false, messages: [] });
+        await this._reloadReviews(thread);
+    },
+
     async onClickStarDomain(star) {
         const { thread } = this.state;
-        Object.assign(thread, {
-            loadOlder: false,
-            rating_stats: this.ratingStats,
-            selectedRating: star,
-        });
-        thread.messages = await thread.fetchMessages();
-        thread.loadOlder = thread.messages.length === this.store.FETCH_LIMIT;
+        Object.assign(thread, { loadOlder: false, selectedRating: star });
+        await this._reloadReviews(thread);
     },
 
     async onClickStarDomainReset() {
@@ -19,12 +32,11 @@ const chatterPatch = {
             loadOlder: false,
             selectedRating: false,
         });
-        thread.messages = await thread.fetchMessages();
-        thread.loadOlder = thread.messages.length === this.store.FETCH_LIMIT;
+        await this._reloadReviews(thread);
     },
 
     get ratingStats() {
-        return this.state.thread?.messages.at(-1)?.rating_stats || this.state.thread?.rating_stats;
+        return this.state.thread?.messages.at(-1)?.rating_stats;
     },
 };
 
