@@ -10,8 +10,12 @@ class PurchaseOrderLine(models.Model):
     def _compute_analytic_distribution(self):
         ctx_project = self.env['project.project'].browse(self.env.context.get('project_id'))
         project_lines = self.filtered(lambda l: not l.display_type and (ctx_project or l.order_id.project_id))
-        empty_project_lines = project_lines.filtered(lambda l: not l.analytic_distribution)
-        super(PurchaseOrderLine, (self - project_lines) + empty_project_lines)._compute_analytic_distribution()
+        lines = self.filtered(lambda l: (not any(l.mapped('analytic_distribution')) and not any(l._origin.mapped('analytic_distribution')))
+            or (not bool(l._origin) and len(self) == 1)
+            or (l.product_id != l.product_id._origin or l.order_id.partner_id != l.order_id.partner_id._origin)
+            or (model := self.env['account.analytic.distribution.model'].search([('product_id', '=', l.product_id.id)]))
+                and str(model.distribution_analytic_account_ids.mapped('id')) not in (l.analytic_distribution or {}))
+        super(PurchaseOrderLine, lines)._compute_analytic_distribution()
 
         for line in project_lines:
             project = ctx_project or line.order_id.project_id
