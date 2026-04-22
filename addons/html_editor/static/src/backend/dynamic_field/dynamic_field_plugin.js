@@ -164,6 +164,10 @@ export class DynamicFieldPlugin extends Plugin {
 
                     if (label !== initialLabel) {
                         target.setAttribute("data-oe-demo", label);
+                        // target shall be a qweb node, If this ever has nested
+                        // elements like `<br>`, spans, etc, textContent seems
+                        // incorrect here, but I don't think qweb nodes have
+                        // nested elements.
                         const prevText = target.textContent;
                         this.dependencies.history.applyCustomMutation({
                             apply: () => {
@@ -209,7 +213,7 @@ export class DynamicFieldPlugin extends Plugin {
                     const fullPath = this.getFieldPath(target, path);
                     await this.setFieldAttributes(el, path, fullPath, fieldInfo);
                     el.setAttribute("data-oe-demo", label);
-                    el.innerText = label;
+                    el.textContent = label;
 
                     await this.config.dynamicFieldPostprocess?.({
                         path: fullPath,
