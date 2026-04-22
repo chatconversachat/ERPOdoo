@@ -69,6 +69,12 @@
             <t t-snippet="website.s_motto" string="Motto" group="intro">
                 <keywords>cite, slogan, tagline, mantra, catchphrase, statements, sayings, comments, mission, citations, maxim, quotes, principle, ethos, values</keywords>
             </t>
+            <t t-snippet="website.s_hero_about" string="Hero About" group="intro">
+                <keywords>hero, jumbotron, headline, header, introduction, home, content, picture, photo, illustration, media, visual, article, combination, trendy, pattern, design, centered</keywords>
+            </t>
+            <t t-snippet="website.s_banner_contained" string="Banner contained" group="intro">
+                <keywords>content, picture, photo, connection, cover, shape, background, image, headings, hero, light, experience, parallax</keywords>
+            </t>
             <t t-snippet="website.s_banner_connected" string="Banner connected" group="intro">
                 <keywords>content, picture, photo, connection, cover, shape, background, image, headings, hero, light, experience, parallax</keywords>
             </t>
@@ -121,6 +127,9 @@
             </t>
             <t t-snippet="website.s_key_images" string="Key Images" group="columns">
                 <keywords>columns, gallery, pictures, photos, media, text, content, album, showcase, visuals, portfolio, arrangement, collection, visual-grid, split, alignment, added value</keywords>
+            </t>
+            <t t-snippet="website.s_duo_images" string="Duo Images" group="columns">
+                <keywords>content, picture, photo, illustration, media, visual, article, story, combination, showcase, announcement, reveal, trendy, design, shape, geometric, engage, call to action, cta, button</keywords>
             </t>
             <t t-snippet="website.s_wavy_grid" string="Wavy Grid" group="columns">
                 <keywords>reveal, showcase, launch, presentation, announcement, content, picture, photo, illustration, media, visual, combination</keywords>
@@ -204,8 +213,17 @@
             <t t-snippet="website.s_features" string="Features" group="content">
                 <keywords>promotion, characteristic, quality, highlights, specs, advantages, functionalities, exhibit, details, capabilities, attributes, promotion</keywords>
             </t>
+            <t t-snippet="website.s_manifesto" string="Manifesto" group="content">
+                <keywords>promotion, characteristic, quality, highlights, specs, advantages, functionalities, exhibit, details, capabilities, attributes, promotion, manifesto, mission, vision, values, principles, core values, core principles</keywords>
+            </t>
+            <t t-snippet="website.s_features_bento" string="Features Bento" group="content">
+                <keywords>promotion, characteristic, quality, highlights, specs, advantages, functionalities, exhibit, details, capabilities, attributes, promotion, features, benefits, advantages, features, benefits</keywords>
+            </t>
             <t t-snippet="website.s_features_wave" string="Features Wave" group="content">
                 <keywords>promotion, characteristic, quality, highlights, specs, advantages, functionalities, exhibit, details, capabilities, attributes, promotion, headline, content, overview, spotlight</keywords>
+            </t>
+            <t t-snippet="website.s_projects_grid" string="Projects Grid" group="content">
+                <keywords>promotion, characteristic, quality, highlights, specs, advantages, functionalities, exhibit, details, capabilities, attributes, promotion, projects, list, showcase, portfolio, gallery, images, images-grid, mixed, collection, stacking, visual-grid</keywords>
             </t>
             <t t-snippet="website.s_media_list" string="Media List" group="content">
                 <keywords>block, blog, post, catalog, feed, items, entries, entry, collection</keywords>
@@ -360,6 +378,9 @@
             <t t-snippet="website.s_text_block" string="Text" group="text">
                 <keywords>content, paragraph, article, body, description, information</keywords>
             </t>
+            <t t-snippet="website.s_text_block_split" string="Text Split" group="text">
+                <keywords>content, paragraph, article, body, description, information, split, split text, split content, split paragraph, split article, split description, split information</keywords>
+            </t>
             <t t-snippet="website.s_faq_collapse" string="FAQ Block" group="text">
                 <keywords>common answers, common questions</keywords>
             </t>
@@ -389,6 +410,9 @@
             <t t-snippet="website.s_opening_hours" string="Opening Hours" group="contact_and_forms"/>
             <t t-snippet="website.s_contact_info" string="Contact Info" group="contact_and_forms"/>
             <t t-snippet="website.s_website_form_overlay" string="Form Overlay" t-forbid-sanitize="form" group="contact_and_forms" label="Form">
+                <keywords>contact, collect, submission, input, fields, questionnaire, survey, registration, request</keywords>
+            </t>
+            <t t-snippet="website.s_website_form_bold" string="Form Bold" t-forbid-sanitize="form" group="contact_and_forms" label="Form">
                 <keywords>contact, collect, submission, input, fields, questionnaire, survey, registration, request</keywords>
             </t>
             <t t-snippet="website.s_website_form_info" string="Form Info" t-forbid-sanitize="form" group="contact_and_forms" label="Form">

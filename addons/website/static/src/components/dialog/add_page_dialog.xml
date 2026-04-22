@@ -76,9 +76,9 @@
     <div class="overflow-hidden w-100" t-att-class="{o_loading: this.state.loading}">
         <!-- Do not rely on Notebook to avoid pages from needing reload -->
         <div class="d-flex w-100 h-100 vertical flex-row">
-            <aside class="border-end overflow-auto">
+            <aside class="border-end overflow-auto d-flex flex-column">
                 <div t-custom-ref="tabs"
-                    class="list-group list-group-flush flex-column flex-nowrap overflow-y-auto"
+                    class="list-group list-group-flush flex-column flex-nowrap overflow-y-auto flex-grow-1"
                     role="tablist"
                     aria-orientation="vertical"
                     aria-label="Page categories">
@@ -99,6 +99,11 @@
                         </button>
                     </t>
                 </div>
+                <button type="button"
+                    class="btn btn-secondary m-3"
+                    t-on-click="() => this.addBlankPage()">
+                    <i class="fa fa-plus me-2" role="img" aria-hidden="true"/>Add Blank
+                </button>
             </aside>
             <div t-custom-ref="panes" class="position-relative flex-grow-1 flex-shrink-1 bg-200">
                 <t t-foreach="this.state.pages" t-as="page" t-key="page.id">
