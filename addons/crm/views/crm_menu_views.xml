@@ -23,7 +23,7 @@
         id="menu_crm_opportunities"
         name="My Pipeline"
         parent="crm_menu_sales"
-        action="crm.crm_lead_action_pipeline"
+        action="crm.action_open_my_pipeline"
         sequence="1"/>
     <menuitem
         id="crm_lead_menu_my_activities"

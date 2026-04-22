@@ -31,6 +31,7 @@
         'data/crm_stage_data.xml',
         'data/crm_team_data.xml',
         'data/digest_data.xml',
+        'data/ir_action_data.xml',
         'data/ir_cron_data.xml',
         'data/mail_message_subtype_data.xml',
         'data/crm_recurring_plan_data.xml',
@@ -72,10 +73,16 @@
     'assets': {
         'web.assets_backend': [
             'crm/static/src/**',
+            ('remove', 'crm/static/src/views/crm_activity/**'),
+            ('remove', 'crm/static/src/views/crm_graph/**'),
+            ('remove', 'crm/static/src/views/crm_pivot/**'),
             ('remove', 'crm/static/src/views/forecast_graph/**'),
             ('remove', 'crm/static/src/views/forecast_pivot/**'),
         ],
         'web.assets_backend_lazy': [
+            'crm/static/src/views/crm_activity/**',
+            'crm/static/src/views/crm_graph/**',
+            'crm/static/src/views/crm_pivot/**',
             'crm/static/src/views/forecast_graph/**',
             'crm/static/src/views/forecast_pivot/**',
         ],
