@@ -33,9 +33,8 @@ export class PaymentPineLabs extends PaymentInterface {
     }
 
     _callPineLabs(data, action) {
-        return this.pos.data
-            .call("pos.payment.method", action, [[this.payment_method_id.id], data])
-            .catch((error) => {
+        return this.callPaymentMethod(action, [[this.payment_method_id.id], data]).catch(
+            (error) => {
                 const line = this.pendingPineLabsPaymentLine();
                 if (line) {
                     line.setPaymentStatus("force_done");
@@ -47,7 +46,8 @@ export class PaymentPineLabs extends PaymentInterface {
                 } else {
                     throw error;
                 }
-            });
+            }
+        );
     }
 
     /**
@@ -208,9 +208,10 @@ export class PaymentPineLabs extends PaymentInterface {
             clearTimeout(this.pollingTimeout);
 
             // If the user navigates to another screen, stop the polling
-            if (this.pos.router.state.current !== "PaymentScreen") {
+            const currentScreen = this.pos?.router?.state?.current;
+            if (currentScreen && currentScreen !== "PaymentScreen") {
                 this._removePaymentHandler();
-                return;
+                return resolve(false);
             }
 
             if (this.payment_stopped) {
