@@ -1,5 +1,4 @@
 import { rpc } from "@web/core/network/rpc";
-import { Deferred } from "@web/core/utils/concurrency";
 import { browser } from "@web/core/browser/browser";
 
 export const STREAM_TYPE = Object.freeze({
@@ -115,7 +114,7 @@ export class Peer {
         this.hasPriority = hasPriority;
         this.connectRetryDelay = connectRetryDelay;
         this.sequence = sequence;
-        this.ready = new Deferred();
+        this.ready = Promise.withResolvers();
     }
 
     disconnect() {

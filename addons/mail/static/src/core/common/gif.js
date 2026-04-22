@@ -1,7 +1,7 @@
 import { useState } from "@web/owl2/utils";
 import { Component } from "@odoo/owl";
 
-import { Deferred, KeepLast } from "@web/core/utils/concurrency";
+import { KeepLast } from "@web/core/utils/concurrency";
 import { memoize } from "@web/core/utils/functions";
 
 /**
@@ -31,7 +31,7 @@ export class Gif extends Component {
     static components = {};
 
     generateGifSnapshot = memoize(async (src) => {
-        const deferred = new Deferred();
+        const deferred = Promise.withResolvers();
         const image = document.createElement("img");
         if (new URL(src).origin !== location.origin) {
             image.crossOrigin = "anonymous";

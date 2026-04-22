@@ -13,7 +13,7 @@ import {
     waitFor,
     waitForNone,
 } from "@odoo/hoot-dom";
-import { Deferred, animationFrame } from "@odoo/hoot-mock";
+import { animationFrame } from "@odoo/hoot-mock";
 import {
     contains,
     makeMockServer,
@@ -52,7 +52,7 @@ beforeEach(() => {
 });
 
 test("media dialog: upload", async function () {
-    const isUploaded = new Deferred();
+    const isUploaded = Promise.withResolvers();
     patchWithCleanup(FileSelector.prototype, {
         async onUploaded() {
             await super.onUploaded(...arguments);

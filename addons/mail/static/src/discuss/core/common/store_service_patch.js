@@ -10,7 +10,7 @@ const storeServicePatch = {
     /** @override */
     setup() {
         super.setup();
-        /** @type {Map<number, Deferred>} */
+        /** @type {Map<number, PromiseWithResolvers<DiscussChannel | undefined>>} */
         this.channelIdsFetchingDeferred = new Map();
         /**
          * Defines channel types that have the message seen indicator/info feature.

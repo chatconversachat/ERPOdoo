@@ -1,5 +1,4 @@
 import { browser } from "@web/core/browser/browser";
-import { Deferred } from "@web/core/utils/concurrency";
 import { EventBus } from "@odoo/owl";
 
 const STATE = Object.freeze({
@@ -69,7 +68,7 @@ export const multiTabSharedWorkerService = {
                 if (state === STATE.INIT) {
                     await startWorker();
                 }
-                responseDeferred = new Deferred();
+                responseDeferred = Promise.withResolvers();
                 workerService.send("ELECTION:IS_MASTER?");
                 return responseDeferred;
             },

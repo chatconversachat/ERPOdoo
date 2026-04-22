@@ -9,7 +9,7 @@ import {
     waitStoreFetch,
 } from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test } from "@odoo/hoot";
-import { Deferred, advanceTime } from "@odoo/hoot-mock";
+import { advanceTime } from "@odoo/hoot-mock";
 
 import { DELAY_FOR_SPINNER } from "@mail/chatter/web_portal_project/chatter";
 
@@ -143,7 +143,7 @@ test("attachment counter with attachments", async () => {
 });
 
 test("attachment counter while loading attachments", async () => {
-    const def = new Deferred();
+    const def = Promise.withResolvers();
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({});
     listenStoreFetch("mail.thread", {
@@ -164,7 +164,7 @@ test("attachment counter while loading attachments", async () => {
 });
 
 test("attachment counter transition when attachments become loaded", async () => {
-    const def = new Deferred();
+    const def = Promise.withResolvers();
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({});
     listenStoreFetch("mail.thread", {

@@ -12,7 +12,7 @@ import {
     WORKER_STATE,
 } from "@bus/workers/websocket_worker";
 import { advanceTime, describe, expect, test } from "@odoo/hoot";
-import { Deferred, manuallyDispatchProgrammaticEvent, runAllTimers, waitFor } from "@odoo/hoot-dom";
+import { manuallyDispatchProgrammaticEvent, runAllTimers, waitFor } from "@odoo/hoot-dom";
 import { mockWebSocket } from "@odoo/hoot-mock";
 import {
     contains,
@@ -300,7 +300,7 @@ test("can reconnect after late close event", async () => {
         ["BUS:RECONNECT", () => expect.step("BUS:RECONNECT")],
         ["BUS:RECONNECTING", () => expect.step("BUS:RECONNECTING")]
     );
-    const closeDeferred = new Deferred();
+    const closeDeferred = Promise.withResolvers();
     await makeMockEnv();
     startBusService();
     await expect.waitForSteps(["BUS:CONNECT"]);

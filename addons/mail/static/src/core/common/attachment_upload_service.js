@@ -1,7 +1,6 @@
 import { EventBus } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
-import { Deferred } from "@web/core/utils/concurrency";
 
 export class AttachmentUploadService {
     constructor(env, services) {
@@ -144,7 +143,7 @@ export class AttachmentUploadService {
                     throw e;
                 }
             });
-        const uploadDoneDeferred = new Deferred();
+        const uploadDoneDeferred = Promise.withResolvers();
         this.deferredByAttachmentId.set(tmpId, uploadDoneDeferred);
         return uploadDoneDeferred;
     }

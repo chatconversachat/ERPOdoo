@@ -14,7 +14,7 @@ import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
-import { Deferred, Mutex } from "@web/core/utils/concurrency";
+import { Mutex } from "@web/core/utils/concurrency";
 import { renderToElement } from "@web/core/utils/render";
 import { debounce } from "@web/core/utils/timing";
 import { getOrigin } from "@web/core/utils/urls";
@@ -38,7 +38,7 @@ export class Store extends BaseStore {
     bookmarkBox = fields.One("mail.thread");
     history = fields.One("mail.thread");
     inbox = fields.One("mail.thread");
-    isReady = new Deferred();
+    isReady = Promise.withResolvers();
     self_guest = fields.One("mail.guest");
     self_user = fields.One("res.users");
     /** This is the current logged partner / guest */
@@ -204,7 +204,7 @@ export class Store extends BaseStore {
                     return def;
                 }
                 r.status = "fetching";
-                def = new Deferred();
+                def = Promise.withResolvers();
                 this.fetchStoreData(name, params).then(
                     (result) => {
                         r.status = "fetched";

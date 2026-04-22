@@ -1,7 +1,7 @@
 import { browser } from "@web/core/browser/browser";
 import { fields, Record } from "@mail/model/export";
 
-import { Deferred, Mutex } from "@web/core/utils/concurrency";
+import { Mutex } from "@web/core/utils/concurrency";
 
 export const CHAT_HUB_DEFAULT_BUBBLE_START = 15;
 export const CHAT_HUB_KEY = "mail.ChatHub";
@@ -74,8 +74,8 @@ export class ChatHub extends Record {
     });
     /** From top to bottom. Bottom-most will actually be hidden */
     folded = fields.Many("ChatWindow", { inverse: "hubAsFolded" });
-    initPromise = new Deferred();
-    preFirstFetchPromise = new Deferred();
+    initPromise = Promise.withResolvers();
+    preFirstFetchPromise = Promise.withResolvers();
     loadMutex = new Mutex();
 
     async closeAll() {

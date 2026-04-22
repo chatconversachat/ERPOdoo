@@ -9,7 +9,7 @@ import {
     test,
 } from "@odoo/hoot";
 import { hover as hootHover, queryFirst, resize } from "@odoo/hoot-dom";
-import { Deferred, microTick } from "@odoo/hoot-mock";
+import { microTick } from "@odoo/hoot-mock";
 import {
     MockServer,
     authenticate,
@@ -564,7 +564,7 @@ export async function makeMockRtcNetwork({ env, channelId }) {
     const dispatchUpdate = (payload) => {
         mockNetwork.dispatchEvent(new CustomEvent("update", { detail: payload }));
     };
-    const rtcServiceIsListening = new Deferred();
+    const rtcServiceIsListening = Promise.withResolvers();
     patchWithCleanup(Network.prototype, {
         addEventListener(name, f) {
             if (name === "update") {
@@ -730,7 +730,7 @@ export function observeRenders() {
 export async function isInViewportOf(childSelector, parentSelector) {
     await contains(parentSelector);
     await contains(childSelector);
-    const inViewportDeferred = new Deferred();
+    const inViewportDeferred = Promise.withResolvers();
     const failTimeout = setTimeout(() => check({ crashOnFail: true }), 3000);
     const check = ({ crashOnFail = false } = {}) => {
         const parent = queryFirst(parentSelector);
